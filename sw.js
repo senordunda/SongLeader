@@ -1,4 +1,4 @@
-const CACHE_NAME = 'songleader-core-v27';
+const CACHE_NAME = 'songleader-core-v28';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
@@ -73,7 +73,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Strategy B1: Network-first for public changelog so updates surface promptly
-  if (url.origin === self.location.origin && url.pathname === '/changelog.html') {
+  if (url.origin === self.location.origin && (url.pathname === '/changelog.html' || url.pathname === '/guide.html')) {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
