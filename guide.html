@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide | Song Leader</title>
+  <meta name="description" content="Complete visual user guide for Song Leader: hymnal search, custom tags, chromatic pitch pipe, worship songlists, sheet music, singing history, and Google cloud sync." />
+  <link rel="canonical" href="https://songleaderapp.com/guide.html" />
+  <style>
+    :root {
+      --bg-paper: #FAF7F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EEE6;
+      --ink-primary: #1F1D1A;
+      --ink-secondary: #5A544C;
+      --ink-muted: #8A8277;
+      --border-hairline: #E2DBD0;
+      --border-strong: #CFC6B8;
+      --accent: #7A1F2B;
+      --accent-dark: #5C151F;
+      --accent-tint: #F7ECEE;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--accent);
+      color: #FAF7F2;
+      border-bottom: 1px solid var(--accent-dark);
+      padding: 14px 18px;
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-link {
+      color: #FAF7F2;
+      text-decoration: none;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .back-app {
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 3px;
+    }
+    .back-app:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 26px 18px 48px;
+    }
+    .kicker {
+      margin: 0 0 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      line-height: 1.2;
+    }
+    .intro {
+      margin: 0 0 18px;
+      color: var(--ink-secondary);
+      font-size: 0.98rem;
+      max-width: 68ch;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 28px;
+      padding: 0;
+      list-style: none;
+    }
+    .toc a {
+      display: inline-block;
+      padding: 6px 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .toc a:hover {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+    }
+    .section-heading {
+      margin: 34px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-strong);
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      color: var(--ink-primary);
+      scroll-margin-top: 72px;
+    }
+    .guide-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 18px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    .guide-card.is-wide {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .guide-media {
+      margin: 0;
+      text-align: center;
+    }
+    .guide-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 14px rgba(31, 29, 26, 0.08);
+      cursor: zoom-in;
+      background: var(--bg-subtle);
+    }
+    .guide-card:not(.is-wide) .guide-media img {
+      max-width: 260px;
+      margin: 0 auto;
+    }
+    .guide-copy h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      color: var(--ink-primary);
+    }
+    .guide-copy p {
+      margin: 0 0 10px;
+      color: var(--ink-secondary);
+      font-size: 0.94rem;
+    }
+    .guide-copy p:last-child {
+      margin-bottom: 0;
+    }
+    .guide-copy a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .zoom-hint {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+    .closing-card {
+      margin-top: 32px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 22px 20px;
+      text-align: center;
+    }
+    .closing-card p {
+      margin: 0 0 14px;
+      color: var(--ink-secondary);
+      font-size: 0.95rem;
+    }
+    .closing-card a.email-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .cta-btn {
+      display: inline-block;
+      margin: 4px 0 12px;
+      padding: 11px 22px;
+      background: var(--accent);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: 4px;
+      border: 1px solid var(--accent-dark);
+    }
+    .cta-btn:hover {
+      background: var(--accent-dark);
+    }
+    .updated-note {
+      margin: 6px 0 0 !important;
+      font-size: 0.8rem !important;
+      color: var(--ink-muted) !important;
+    }
+    footer {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 18px 28px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    /* Lightbox modal for tapping screenshots */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 13, 11, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .lightbox.hidden {
+      display: none;
+    }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.55);
+      color: #FFFFFF;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    @media (max-width: 680px) {
+      .guide-card {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 15px;
+      }
+      .guide-card:not(.is-wide) .guide-media img {
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand-link">Song Leader</a>
+      <a href="/" class="back-app">Open App</a>
+    </div>
+  </header>
+
+  <main>
+    <p class="kicker">User Guide</p>
+    <h1>Song Leader Feature Overview</h1>
+    <p class="intro">
+      Song Leader is a digital hymnal directory, pitch pipe, and worship planner for a cappella song leaders in the church. Scroll through the screenshots and captions below for an overview of all available features and settings. Tap any screenshot to view it full size.
+    </p>
+
+    <ul class="toc" aria-label="Guide sections">
+      <li><a href="#search-browse">Search &amp; Browse</a></li>
+      <li><a href="#song-page">Song Page &amp; Pitch Pipe</a></li>
+      <li><a href="#songlists-scans">Songlists &amp; Sheet Music</a></li>
+      <li><a href="#history-settings">History, Settings &amp; Sync</a></li>
+    </ul>
+
+    <h2 id="search-browse" class="section-heading">Search &amp; Browse</h2>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/01-search-tags.webp" width="760" height="1528" alt="Hymnal search bar, quick filters, and custom tags dropdown" loading="eager" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Instant Search &amp; Custom Tags</h3>
+        <p>Robust search by multiple datapoints including hymn numbers, titles, topics, and first line lyrics. You can even create your own custom tags for personalized searches.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/02-dark-mode-psalms.webp" width="760" height="1528" alt="Dark mode hymnal list filtered by Psalms scripture references" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Dark Mode &amp; Scripture Filters</h3>
+        <p>Enable dark mode for more eye-friendly colors. In this screenshot, the songs are also filtered by scripture references from Psalms.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/03-browse-topics.webp" width="760" height="1528" alt="Browse modal showing hymn topics and song counts" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Browse by Topic</h3>
+        <p>You can quickly browse hymns by topic or category to fit specific themes for your worship service.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/04-browse-bible.webp" width="760" height="1528" alt="Browse modal listing books of the Bible with hymn counts" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Browse by Book of the Bible</h3>
+        <p>You can also browse by book of the Bible to find hymns connected to specific scriptures.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/07-rotation-filter.webp" width="760" height="1528" alt="Rotation tab showing hymns not sung in 60 or 90 days" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Song Rotation Filters</h3>
+        <p>Once you log your led songs, you can browse by songs which haven't been in recent rotation, useful for keeping services fresh with musical variety.</p>
+      </div>
+    </article>
+
+    <h2 id="song-page" class="section-heading">Song Page &amp; Pitch Pipe</h2>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/05-song-page-pitch.webp" width="760" height="1527" alt="Song detail page with custom tags, personal notes, cross-references, and pitch toolbar" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Song Details, Notes &amp; Pitch Toolbar</h3>
+        <p>From the song page, use the icons near the top to quickly add a hymn to a service songlist or log it as sung. The star icon on the top right saves it as a favorite.</p>
+        <p>You can also see song topics, scriptures, and cross-reference numbers from other hymnals, and easily add custom tags and personal notes.</p>
+        <p>At the bottom, you'll see a pitch toolbar for playback of the key, starting pitch, and key arpeggio, with an option to transpose up or down for adjusting the range. On the bottom left is a full pop-up pitch pipe button.</p>
+      </div>
+    </article>
+
+    <article class="guide-card is-wide">
+      <figure class="guide-media">
+        <img src="guide-images/06-widescreen-view.webp" width="1280" height="813" alt="Widescreen desktop layout showing Singing History alongside song details" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Responsive Widescreen Layout</h3>
+        <p>The app dynamically fits any size screen, with widescreen optimized views for tablets and computers. You can also see a history of when you led the song previously right on the song page.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/08-scripture-popup.webp" width="760" height="1528" alt="Inline scripture passage popup showing 1 Samuel 7:12 in KJV" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Inline Scripture Reader</h3>
+        <p>Tap the scripture references to open a popup of the full text. You can change the translation in Settings, and click the Bible.com link to read more context around the verses.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/09-youtube-listen.webp" width="760" height="1528" alt="Inline YouTube player showing four-part harmony audio for Tis So Sweet to Trust in Jesus" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Four-Part Learning Videos</h3>
+        <p>Open an inline YouTube video teaching the music with all four parts without leaving the app.</p>
+      </div>
+    </article>
+
+    <h2 id="songlists-scans" class="section-heading">Songlists &amp; Sheet Music</h2>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/10-songlist-planner.webp" width="760" height="1528" alt="Sunday AM songlist planner with song roles, worship elements, and key progression" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Worship Songlists &amp; Lead Service Mode</h3>
+        <p>Create songlists for worship services with specific song roles (like Invitation). You can even add other worship elements into the schedule, like Opening Prayer or Announcements, along with custom service notes at the top.</p>
+        <p>Once you're ready, tap <strong>Lead Service</strong> to open a slideshow-like focused view of each song and element in order to use from the podium.</p>
+        <p>You can also copy the full schedule to your clipboard to send to the bulletin or a worship deacon.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/11-sheet-music.webp" width="760" height="1528" alt="Fullscreen public domain sheet music viewer for Praise Him! Praise Him!" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Public Domain Sheet Music &amp; Pre-Caching</h3>
+        <p>For select hymnals and public domain songs, you can view sheet music directly from the song page and in Lead Service mode.</p>
+        <p>It can zoom in and out and includes options for high-res images, which can be pre-cached for quick, offline loading.</p>
+      </div>
+    </article>
+
+    <h2 id="history-settings" class="section-heading">History, Settings &amp; Sync</h2>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/12-singing-history.webp" width="760" height="1528" alt="Log Song as Sung modal with date and service fields" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Singing History Log</h3>
+        <p>Easily log songs after leading to create a searchable history of your services.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/13-settings-hymnals.webp" width="760" height="1528" alt="Settings screen showing hymnal picker, multi-book mode, dark mode, and display preferences" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Personalized Settings &amp; Multi-Hymnal Support</h3>
+        <p>View Settings to personalize your app experience. You can even enable multiple hymnals to search across several if your congregation uses more than one.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/14-stats-cloud-sync.webp" width="760" height="1528" alt="Personal library stats, Google Cloud Backup and Sync, and bulk Import Favorites" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Library Stats, Favorites Import &amp; Cloud Sync</h3>
+        <p>See your data stats, import favorites in bulk, and backup or sync all data either locally or in the cloud via Google sign-in. The app does not handle or see any personal credentials, so your accounts stay protected.</p>
+      </div>
+    </article>
+
+    <article class="guide-card is-wide">
+      <figure class="guide-media">
+        <img src="guide-images/15-desktop-sync.webp" width="1280" height="583" alt="Desktop browser view of Song Leader for planning services" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Plan on Desktop, Lead on Mobile</h3>
+        <p>With Google sync, you can plan services from your computer Saturday and then lead from your device Sunday. Works great on any browser at <a href="https://songleaderapp.com/">songleaderapp.com</a>.</p>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <figure class="guide-media">
+        <img src="guide-images/16-install-pwa.webp" width="760" height="1519" alt="Mobile browser menu highlighting Install and create shortcut option" loading="lazy" />
+        <span class="zoom-hint">Tap to enlarge</span>
+      </figure>
+      <div class="guide-copy">
+        <h3>Install to Your Home Screen</h3>
+        <p>Use your browser menu to install Song Leader as a PWA app right on your home screen for a native fullscreen experience.</p>
+      </div>
+    </article>
+
+    <section class="closing-card">
+      <p>
+        Please don't hesitate to contact me at <a href="mailto:help@songleaderapp.com" class="email-link">help@songleaderapp.com</a> with any suggestions or feedback. I want this to be a great weekly tool for the church.
+      </p>
+      <a href="/" class="cta-btn">Open Song Leader App</a>
+      <p class="updated-note">User guide last updated November 28, 2026</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Song Leader: Digital Hymnal Directory &amp; Pitch Pipe</span>
+    <span><a href="/">App</a> &middot; <a href="/changelog.html">Changelog</a> &middot; <a href="/privacy.html">Privacy Policy</a></span>
+  </footer>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full-size screenshot">
+    <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Close image">&times;</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    (function () {
+      var box = document.getElementById("lightbox");
+      var img = document.getElementById("lightboxImg");
+      var closeBtn = document.getElementById("lightboxClose");
+
+      function closeBox() {
+        box.classList.add("hidden");
+        img.src = "";
+      }
+
+      document.querySelectorAll(".guide-media img").forEach(function (thumb) {
+        thumb.addEventListener("click", function () {
+          img.src = thumb.src;
+          img.alt = thumb.alt;
+          box.classList.remove("hidden");
+        });
+      });
+
+      closeBtn.addEventListener("click", closeBox);
+      box.addEventListener("click", function (e) {
+        if (e.target === box) closeBox();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !box.classList.contains("hidden")) closeBox();
+      });
+    })();
+  </script>
+</body>
+</html>
