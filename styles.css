@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Praise for the Lord — Clothbound Burgundy & Warm Paper Theme (Stage 2 v3)
+   Song Leader — Clothbound Burgundy & Warm Paper Theme
    Natural editorial/print utility aesthetic (no pill clutter or neon effects)
    ========================================================================== */
 
@@ -4649,4 +4649,156 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
   display: block;
   font-size: 0.68rem;
   line-height: 1.05;
+}
+
+/* ==========================================================================
+   Song Credits & Copyright Metadata
+   ========================================================================== */
+
+.meta-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.meta-group-head .meta-label {
+  margin: 0;
+}
+
+.copyright-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.copyright-badge.is-pd {
+  color: #2A5B3C;
+  background: #EBF5EE;
+  border: 1px solid #BCDCC6;
+}
+
+.copyright-badge.is-copyrighted {
+  color: #7A4B16;
+  background: #FDF4E7;
+  border: 1px solid #E8CFA8;
+}
+
+[data-theme="dark"] .copyright-badge.is-pd {
+  color: #9EE0B4;
+  background: rgba(42, 91, 60, 0.28);
+  border-color: rgba(158, 224, 180, 0.35);
+}
+
+[data-theme="dark"] .copyright-badge.is-copyrighted {
+  color: #F0C484;
+  background: rgba(145, 92, 24, 0.28);
+  border-color: rgba(240, 196, 132, 0.35);
+}
+
+.credits-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.credits-list dt {
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.credits-list dd {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Public Domain Lyrics Card
+   ========================================================================== */
+
+.lyrics-details {
+  width: 100%;
+}
+
+.lyrics-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.lyrics-summary::-webkit-details-marker {
+  display: none;
+}
+
+.lyrics-summary .meta-label {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lyrics-summary .meta-label::before {
+  content: "▸";
+  font-size: 0.78rem;
+  color: var(--accent);
+  transition: transform 0.15s ease;
+}
+
+.lyrics-details[open] .lyrics-summary .meta-label::before {
+  transform: rotate(90deg);
+}
+
+.lyrics-count-badge {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.lyrics-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lyric-section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.lyric-section-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--ink-primary);
+  white-space: pre-line;
+}
+
+.lyric-section.is-chorus {
+  padding-left: 12px;
+  border-left: 2px solid var(--border-strong);
+}
+
+.lyric-section.is-chorus .lyric-section-text {
+  font-style: italic;
 }
