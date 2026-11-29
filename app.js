@@ -612,6 +612,11 @@
     detailCopyrightBadge: document.getElementById("detailCopyrightBadge"),
     detailCreditsList: document.getElementById("detailCreditsList"),
 
+    lyricsGroup: document.getElementById("lyricsGroup"),
+    lyricsDetails: document.getElementById("lyricsDetails"),
+    lyricsCountBadge: document.getElementById("lyricsCountBadge"),
+    detailLyrics: document.getElementById("detailLyrics"),
+
     manualKeyWrap: document.getElementById("manualKeyWrap"),
     manualKeySelect: document.getElementById("manualKeySelect"),
     stepButtons: Array.from(document.querySelectorAll(".btn-step")),
@@ -1285,6 +1290,7 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
         scriptures,
         scan_urls: visibleScanUrls,
         has_scan: visibleScanUrls.length > 0,
+        is_public_domain: isPublicDomain,
         _numStr: numStr.toLowerCase(),
         _titleNorm: normalizeForSearch(h.title),
         _altNorm: normalizeForSearch(altTitles.join(" ")),
@@ -1304,6 +1310,101 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     state.bookCache.set(bookId, cleaned);
     cleaned.forEach((h) => state.hymnMap.set(h.id, h));
     return cleaned;
+  }
+
+  let pdLyricsCache = null;
+  let pdLyricsPromise = null;
+
+  async function loadPdLyrics() {
+    if (pdLyricsCache) return pdLyricsCache;
+    if (!pdLyricsPromise) {
+      pdLyricsPromise = fetch("./pd_lyrics.json")
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          pdLyricsCache = data || { by_id: {}, lyrics: {} };
+          return pdLyricsCache;
+        })
+        .catch(() => {
+          pdLyricsPromise = null;
+          return null;
+        });
+    }
+    return pdLyricsPromise;
+  }
+
+  async function renderPublicDomainLyrics(hymn) {
+    if (!el.lyricsGroup || !el.detailLyrics || !el.lyricsDetails) return;
+
+    // Reset immediately when switching songs
+    el.lyricsDetails.open = false;
+    el.detailLyrics.innerHTML = "";
+    if (el.lyricsCountBadge) el.lyricsCountBadge.textContent = "";
+
+    // Strict fail-closed copyright guard
+    if (!hymn || !hymn.is_public_domain) {
+      el.lyricsGroup.classList.add("hidden");
+      return;
+    }
+
+    const expectedId = hymn.id;
+    const data = await loadPdLyrics();
+
+    // Guard against rapid song switching while pd_lyrics.json is loading
+    if (!data || !state.currentSong || state.currentSong.id !== expectedId) {
+      return;
+    }
+
+    const bookCode = String(hymn.book || state.currentBook || "").toLowerCase();
+    const numStr = String(hymn.number_str || hymn.number || "").trim();
+    const lookupKeys = [
+      `${bookCode}:${numStr}`,
+      String(hymn.id || "").toLowerCase(),
+    ];
+
+    let slug = null;
+    for (const k of lookupKeys) {
+      if (data.by_id && data.by_id[k]) {
+        slug = data.by_id[k];
+        break;
+      }
+    }
+
+    const entry = slug && data.lyrics ? data.lyrics[slug] : null;
+    const sections = entry && Array.isArray(entry.sections) ? entry.sections : [];
+
+    if (sections.length === 0) {
+      el.lyricsGroup.classList.add("hidden");
+      return;
+    }
+
+    sections.forEach((sec) => {
+      const wrap = document.createElement("div");
+      const labelTxt = String(sec.label || "").trim();
+      const isChorus = /chorus|refrain/i.test(labelTxt);
+      wrap.className = isChorus ? "lyric-section is-chorus" : "lyric-section";
+
+      if (labelTxt) {
+        const lbl = document.createElement("div");
+        lbl.className = "lyric-section-label";
+        lbl.textContent = labelTxt;
+        wrap.appendChild(lbl);
+      }
+
+      const p = document.createElement("p");
+      p.className = "lyric-section-text";
+      p.textContent = sec.text || "";
+      wrap.appendChild(p);
+
+      el.detailLyrics.appendChild(wrap);
+    });
+
+    if (el.lyricsCountBadge) {
+      el.lyricsCountBadge.textContent = `${sections.length} ${sections.length === 1 ? "section" : "sections"}`;
+    }
+    el.lyricsGroup.classList.remove("hidden");
   }
 
   async function loadBook(bookId) {
@@ -3678,6 +3779,7 @@ Add it to this songlist anyway?`
         el.creditsGroup.classList.add("hidden");
       }
     }
+    renderPublicDomainLyrics(hymn);
   }
 
   // =========================================================================
