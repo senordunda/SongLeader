@@ -612,6 +612,18 @@
             <button type="button" id="clearDataBtn" class="btn-danger-outline">Reset All Personal Data</button>
           </div>
 
+          <div class="settings-section" id="installAppSection">
+  <h3 class="settings-subheading">Install This App</h3>
+  <p class="setting-desc" style="margin-bottom: 10px;">
+    Add Song Leader to your home screen for one-tap access, even offline.
+  </p>
+  <button type="button" id="installAppBtn" class="btn-primary hidden">Install Song Leader</button>
+  <p id="installAppStatus" class="backup-status" aria-live="polite"></p>
+  <p class="about-text about-contact" style="margin-top: 8px;">
+    <a href="/guide.html" class="about-email-link">How to install on iPhone &amp; other devices</a>
+  </p>
+</div>
+
           <div class="settings-section about-section">
             <h3 class="settings-subheading">About This App</h3>
             <p class="about-text">
@@ -833,6 +845,14 @@
                   </svg>
                 </a>
               </div>
+
+<div id="creditsGroup" class="meta-group hidden">
+  <div class="meta-group-head">
+    <h4 class="meta-label">Credits &amp; Copyright</h4>
+    <span id="detailCopyrightBadge" class="copyright-badge hidden"></span>
+  </div>
+  <dl id="detailCreditsList" class="credits-list"></dl>
+</div>
 
               <div class="meta-group start-note-group">
                 <div class="start-note-row">
