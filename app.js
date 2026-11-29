@@ -1262,6 +1262,12 @@
       const topics = Array.isArray(h.topics) ? h.topics : [];
       const scriptures = Array.isArray(h.scriptures) ? h.scriptures : [];
       const scanUrls = Array.isArray(h.scan_urls) ? h.scan_urls : [];
+// Copyright guard: sheet music is shown only for public-domain songs.
+// Any other status (copyrighted, blank, or unknown) is treated exactly
+// as if the song had no scan URLs at all.
+const isPublicDomain =
+  String(h.copyright_status || "").trim().toLowerCase() === "public_domain";
+const visibleScanUrls = isPublicDomain ? scanUrls : [];
 
       return {
         ...h,
@@ -1277,8 +1283,8 @@
         key: h.key || "",
         topics,
         scriptures,
-        scan_urls: scanUrls,
-        has_scan: scanUrls.length > 0,
+        scan_urls: visibleScanUrls,
+        has_scan: visibleScanUrls.length > 0,
         _numStr: numStr.toLowerCase(),
         _titleNorm: normalizeForSearch(h.title),
         _altNorm: normalizeForSearch(altTitles.join(" ")),
