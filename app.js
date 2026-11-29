@@ -415,6 +415,10 @@
     isFullscreen: false,
   };
 
+  // Holds the browser's install prompt until the user taps our Install button.
+  // Stays null on iPhone/Firefox, where the browser never offers a prompt.
+  let deferredInstallPrompt = null;
+
   // =========================================================================
   // DOM References
   // =========================================================================
@@ -524,6 +528,9 @@
     backupStatusMsg: document.getElementById("backupStatusMsg"),
     clearDataBtn: document.getElementById("clearDataBtn"),
 
+    installAppBtn: document.getElementById("installAppBtn"),
+    installAppStatus: document.getElementById("installAppStatus"),
+
     navItems: Array.from(document.querySelectorAll(".nav-item")),
     tabPanes: {
       hymnal: document.getElementById("view-hymnal"),
@@ -600,6 +607,10 @@
     detailTopics: document.getElementById("detailTopics"),
     scripturesGroup: document.getElementById("scripturesGroup"),
     detailScriptures: document.getElementById("detailScriptures"),
+
+    creditsGroup: document.getElementById("creditsGroup"),
+    detailCopyrightBadge: document.getElementById("detailCopyrightBadge"),
+    detailCreditsList: document.getElementById("detailCreditsList"),
 
     manualKeyWrap: document.getElementById("manualKeyWrap"),
     manualKeySelect: document.getElementById("manualKeySelect"),
@@ -3619,6 +3630,52 @@ Add it to this songlist anyway?`
     } else {
       el.scripturesGroup.classList.add("hidden");
     }
+    } else {
+      el.scripturesGroup.classList.add("hidden");
+    }
+
+    if (el.creditsGroup && el.detailCreditsList && el.detailCopyrightBadge) {
+      el.detailCreditsList.innerHTML = "";
+
+      const rows = [];
+      if (hymn.author && hymn.author.trim()) rows.push(["Words", hymn.author.trim()]);
+      if (hymn.composer && hymn.composer.trim()) rows.push(["Music", hymn.composer.trim()]);
+      if (hymn.year && String(hymn.year).trim()) rows.push(["Year", String(hymn.year).trim()]);
+      if (hymn.copyright_holder && hymn.copyright_holder.trim()) {
+        rows.push(["Copyright", hymn.copyright_holder.trim()]);
+      }
+      if (hymn.ccli && String(hymn.ccli).trim()) rows.push(["CCLI", `#${String(hymn.ccli).trim()}`]);
+
+      const status = String(hymn.copyright_status || "").toLowerCase();
+      el.detailCopyrightBadge.classList.remove("is-pd", "is-copyrighted");
+      if (status === "public_domain") {
+        el.detailCopyrightBadge.textContent = "Public Domain";
+        el.detailCopyrightBadge.classList.add("is-pd");
+        el.detailCopyrightBadge.classList.remove("hidden");
+      } else if (status === "copyrighted") {
+        el.detailCopyrightBadge.textContent = "Copyrighted";
+        el.detailCopyrightBadge.classList.add("is-copyrighted");
+        el.detailCopyrightBadge.classList.remove("hidden");
+      } else {
+        el.detailCopyrightBadge.textContent = "";
+        el.detailCopyrightBadge.classList.add("hidden");
+      }
+
+      if (rows.length > 0 || status === "public_domain" || status === "copyrighted") {
+        rows.forEach(([label, val]) => {
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+          const dd = document.createElement("dd");
+          dd.textContent = val;
+          el.detailCreditsList.appendChild(dt);
+          el.detailCreditsList.appendChild(dd);
+        });
+        el.creditsGroup.classList.remove("hidden");
+      } else {
+        el.creditsGroup.classList.add("hidden");
+      }
+    }
+  }
   }
 
   // =========================================================================
@@ -4256,6 +4313,53 @@ let subLabel = "";
     window.addEventListener("blur", endHold);
   }
 
+  function isAppInstalled() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function setInstallStatus(msg) {
+  if (el.installAppStatus) el.installAppStatus.textContent = msg;
+}
+
+function updateInstallUI() {
+  if (!el.installAppBtn) return;
+  if (isAppInstalled()) {
+    el.installAppBtn.classList.add("hidden");
+    setInstallStatus("Song Leader is already installed on this device.");
+    return;
+  }
+  // Only show the button once the browser has actually offered the prompt.
+  el.installAppBtn.classList.toggle("hidden", !deferredInstallPrompt);
+}
+
+async function promptInstall() {
+  if (!deferredInstallPrompt) return;
+  const evt = deferredInstallPrompt;
+  deferredInstallPrompt = null; // a prompt can only be used once
+  el.installAppBtn.classList.add("hidden");
+  evt.prompt();
+  const choice = await evt.userChoice;
+  if (choice && choice.outcome === "accepted") {
+    setInstallStatus("Thanks — Song Leader is installing.");
+  } else {
+    setInstallStatus("No problem — you can install anytime from Settings.");
+  }
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault(); // hold Chrome's own mini-banner; we show our own button
+  deferredInstallPrompt = e;
+  updateInstallUI();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  updateInstallUI();
+});
+
   function bindEvents() {
     // Search & Filters
     el.searchInput.addEventListener("input", () => {
@@ -4699,6 +4803,9 @@ let subLabel = "";
       });
     }
     el.clearDataBtn.addEventListener("click", resetAllPersonalData);
+
+    if (el.installAppBtn) el.installAppBtn.addEventListener("click", promptInstall);
+    updateInstallUI(); // hides the button if already installed
 
     // List click delegation
     el.hymnList.addEventListener("click", (e) => {
