@@ -2,16 +2,52 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://songleaderapp.com/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://songleaderapp.com/privacy.html</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.3</priority>
   </url>
-  <url><loc>https://songleaderapp.com/changelog.html</loc>
-    <lastmod>2026-11-26</lastmod>
+  <url>
+    <loc>https://songleaderapp.com/changelog.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.5</priority>
   </url>
-  <url><loc>[https://songleaderapp.com/guide.html](https://songleaderapp.com/guide.html)</loc><lastmod>2026-11-28</lastmod></url>
+  <url>
+    <loc>https://songleaderapp.com/guide.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://songleaderapp.com/praise-for-the-lord-song-index.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://songleaderapp.com/songs-of-faith-and-praise-song-index.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://songleaderapp.com/hymns-for-worship-song-index.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://songleaderapp.com/sacred-selections-song-index.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://songleaderapp.com/psalms-hymns-and-spiritual-songs-song-index.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://songleaderapp.com/songs-of-the-church-song-index.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.7</priority>
+  </url>
 </urlset>

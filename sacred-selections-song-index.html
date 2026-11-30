@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sacred Selections Song Index &mdash; All 669 Songs with Numbers &amp; First Lines | Song Leader</title>
+  <meta name="description" content="Browse all 669 songs in Sacred Selections by number, title, and first line. Find sheet music, starting pitches, and lyrics in the free Song Leader app for Church of Christ song leaders." />
+  <link rel="canonical" href="https://songleaderapp.com/sacred-selections-song-index.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sacred Selections Song Index &mdash; All 669 Songs | Song Leader" />
+  <meta property="og:description" content="Browse all 669 songs in Sacred Selections by number, title, and first line. Find sheet music, starting pitches, and lyrics in the free Song Leader app for Church of Christ song leaders." />
+  <meta property="og:url" content="https://songleaderapp.com/sacred-selections-song-index.html" />
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Song Leader", "item": "https://songleaderapp.com/"},
+    {"@type": "ListItem", "position": 2, "name": "Song Indexes", "item": "https://songleaderapp.com/sacred-selections-song-index.html"},
+    {"@type": "ListItem", "position": 3, "name": "Sacred Selections"}
+  ]}
+  </script>
+  <style>
+    :root {
+      --bg-paper: #FAF7F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EEE6;
+      --ink-primary: #1F1D1A;
+      --ink-secondary: #5A544C;
+      --ink-muted: #8A8277;
+      --border-hairline: #E2DBD0;
+      --border-strong: #CFC6B8;
+      --accent: #7A1F2B;
+      --accent-dark: #5C151F;
+      --accent-tint: #F7ECEE;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+    header {
+      background: var(--accent);
+      color: #FAF7F2;
+      border-bottom: 1px solid var(--accent-dark);
+      padding: 14px 18px;
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-link {
+      color: #FAF7F2;
+      text-decoration: none;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .back-app {
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 3px;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+    .kicker {
+      margin: 0 0 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      line-height: 1.2;
+    }
+    .intro {
+      margin: 0 0 8px;
+      color: var(--ink-secondary);
+      font-size: 0.95rem;
+    }
+    .meta {
+      margin: 0 0 20px;
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+    }
+    .meta a { color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      background: var(--bg-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+    td.num {
+      width: 64px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td.title a { color: var(--ink-primary); text-decoration: none; }
+    td.title a:hover { color: var(--accent); text-decoration: underline; }
+    td.first { color: var(--ink-secondary); }
+    td.first .dash { color: var(--ink-muted); }
+    .index-nav {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .index-nav h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+    }
+    .index-nav ul { margin: 0; padding-left: 20px; color: var(--ink-secondary); font-size: 0.92rem; }
+    .index-nav li { margin-bottom: 4px; }
+    .index-nav a { color: var(--accent); }
+    footer {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 18px 28px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand-link">Song Leader</a>
+      <a href="/" class="back-app">Open App</a>
+    </div>
+  </header>
+  <main>
+    <p class="kicker">Song Index</p>
+    <h1>Sacred Selections &mdash; Song Index</h1>
+    <p class="intro">Every song in <strong>Sacred Selections</strong> &mdash; all 669 of them &mdash; listed in hymnal order with number, title, and first line. Song Leader is a free web app for Church of Christ song leaders: search all six hymnals, view public-domain sheet music, sound starting pitches with the built-in pitch pipe, and plan worship service songlists.</p>
+    <p class="meta">669 songs &middot; listed in hymnal order &middot; song titles link to their Hymnary pages &middot; last updated 2026-11-30</p>
+    <table>
+      <thead>
+        <tr><th scope="col" class="num">#</th><th scope="col">Title</th><th scope="col">First line</th></tr>
+      </thead>
+      <tbody>
+      <tr><td class="num">1</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/1" target="_blank" rel="noopener">The Church</a></td><td class="first">The church of Christ follows Christ&#x27;s Word</td></tr>
+      <tr><td class="num">2</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/2" target="_blank" rel="noopener">We&#x27;re Marching to Zion</a></td><td class="first">Come we that love the Lord</td></tr>
+      <tr><td class="num">3</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/3" target="_blank" rel="noopener">Upon the First Day of the Week</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">4</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/4" target="_blank" rel="noopener">I Am Thine, O Lord</a></td><td class="first">I am Thine O Lord, I have heard Thy voice</td></tr>
+      <tr><td class="num">5</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/5" target="_blank" rel="noopener">Worthy Art Thou</a></td><td class="first">Worthy of praise is Christ our Redeemer</td></tr>
+      <tr><td class="num">6</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/6" target="_blank" rel="noopener">We Shall See the King Some Day</a></td><td class="first">Tho&#x27; the way we journey may be often drear</td></tr>
+      <tr><td class="num">7</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/7" target="_blank" rel="noopener">We&#x27;ll Be Like Him</a></td><td class="first">When the Savior comes for His chosen ones</td></tr>
+      <tr><td class="num">8</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/8" target="_blank" rel="noopener">When Love Shines In</a></td><td class="first">Jesus comes with pow&#x27;r to gladden</td></tr>
+      <tr><td class="num">9</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/9" target="_blank" rel="noopener">True Worship</a></td><td class="first">Oft we come together</td></tr>
+      <tr><td class="num">10</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/10" target="_blank" rel="noopener">In the Service of My King</a></td><td class="first">To the harvest fields I will gladly go</td></tr>
+      <tr><td class="num">11</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/11" target="_blank" rel="noopener">Praise Him! Praise Him!</a></td><td class="first">Praise Him! Praise Him! Jesus, our blessed Redeemer</td></tr>
+      <tr><td class="num">12</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/12" target="_blank" rel="noopener">Sing On</a></td><td class="first">Sing on, ye joyful pilgrims</td></tr>
+      <tr><td class="num">13</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/13" target="_blank" rel="noopener">Wonderful Words of Life</a></td><td class="first">Sing them over again to me</td></tr>
+      <tr><td class="num">14</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/14" target="_blank" rel="noopener">Higher Ground</a></td><td class="first">I&#x27;m pressing on the upward way</td></tr>
+      <tr><td class="num">15</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/15" target="_blank" rel="noopener">&quot;Whosoever&quot; Meaneth Me</a></td><td class="first">I am happy today and the sun shines bright</td></tr>
+      <tr><td class="num">16</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/16" target="_blank" rel="noopener">Marching On</a></td><td class="first">We are marching to eternity</td></tr>
+      <tr><td class="num">17</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/17" target="_blank" rel="noopener">Revive Us Again</a></td><td class="first">We praise Thee, O God! for the Son of Thy love</td></tr>
+      <tr><td class="num">18</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/18" target="_blank" rel="noopener">All Hail the Power</a></td><td class="first">All hail the pow&#x27;r of Jesus&#x27; name</td></tr>
+      <tr><td class="num">19</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/19" target="_blank" rel="noopener">All Hail the Power</a></td><td class="first">All hail the pow&#x27;r of Jesus&#x27; name</td></tr>
+      <tr><td class="num">20</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/20" target="_blank" rel="noopener">Softly Now the Light of Day</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">21</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/21" target="_blank" rel="noopener">Safely Through Another Week</a></td><td class="first">Safely thru another week</td></tr>
+      <tr><td class="num">22</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/22" target="_blank" rel="noopener">I Will Sing the Wondrous Story</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">23</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/23" target="_blank" rel="noopener">Sweet Hour of Prayer</a></td><td class="first">Sweet hour of prayer! &#x27;Sweet hour of prayer!</td></tr>
+      <tr><td class="num">24</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/24" target="_blank" rel="noopener">&#x27;Tis the Blessed Hour of Prayer</a></td><td class="first">&#x27;Tis the blessed hour of pray&#x27;r; when our hearts lowly bend</td></tr>
+      <tr><td class="num">25</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/25" target="_blank" rel="noopener">The Beautiful Garden of Prayer</a></td><td class="first">There&#x27;s a garden where Jesus is waiting</td></tr>
+      <tr><td class="num">26</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/26" target="_blank" rel="noopener">In the Garden</a></td><td class="first">I come to the garden alone</td></tr>
+      <tr><td class="num">27</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/27" target="_blank" rel="noopener">Be With Me, Lord</a></td><td class="first">Be with me, Lord, I cannot live without Thee</td></tr>
+      <tr><td class="num">28</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/28" target="_blank" rel="noopener">My Jesus, I Love Thee</a></td><td class="first">My Jesus, I love Thee, I know Thou art mine</td></tr>
+      <tr><td class="num">29</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/29" target="_blank" rel="noopener">Savior, More than Life</a></td><td class="first">Savior, more than life to me</td></tr>
+      <tr><td class="num">30</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/30" target="_blank" rel="noopener">Pray All the Time</a></td><td class="first">The world has lost the right of prayer</td></tr>
+      <tr><td class="num">31</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/31" target="_blank" rel="noopener">Watch and Pray</a></td><td class="first">Watch and pray, for the Lord is coming</td></tr>
+      <tr><td class="num">32</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/32" target="_blank" rel="noopener">A Beautiful Prayer</a></td><td class="first">In the Bible we read of a beautiful pray&#x27;r</td></tr>
+      <tr><td class="num">33</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/33" target="_blank" rel="noopener">My Faith Looks Up to Thee</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">34</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/34" target="_blank" rel="noopener">A Blessing in Prayer</a></td><td class="first">There is rest, sweet rest, at the Master&#x27;s feet</td></tr>
+      <tr><td class="num">35</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/35" target="_blank" rel="noopener">An Evening Prayer</a></td><td class="first">If I have wounded any soul today</td></tr>
+      <tr><td class="num">36</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/36" target="_blank" rel="noopener">Close to Thee</a></td><td class="first">Thou, my everlasting portion</td></tr>
+      <tr><td class="num">37</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/37" target="_blank" rel="noopener">Closer to Thee</a></td><td class="first">Closer to Thee, near to Thy side</td></tr>
+      <tr><td class="num">38</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/38" target="_blank" rel="noopener">I Would Be True</a></td><td class="first">I would be true, for there are those who trust me</td></tr>
+      <tr><td class="num">39</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/39" target="_blank" rel="noopener">Is Thy Heart Right With God?</a></td><td class="first">Have thine affections been nailed to the cross?</td></tr>
+      <tr><td class="num">40</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/40" target="_blank" rel="noopener">Guide Me, O Thou Great Jehovah</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">41</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/41" target="_blank" rel="noopener">What Shall It Profit?</a></td><td class="first">Not all earth&#x27;s gold and silver</td></tr>
+      <tr><td class="num">42</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/42" target="_blank" rel="noopener">I Will Pray</a></td><td class="first">Father, in the morning</td></tr>
+      <tr><td class="num">43</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/43" target="_blank" rel="noopener">More About Jesus</a></td><td class="first">More about Jesus would I know</td></tr>
+      <tr><td class="num">44</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/44" target="_blank" rel="noopener">More Holiness Give Me</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">45</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/45" target="_blank" rel="noopener">More Love to Thee</a></td><td class="first">More love to Thee, O Christ</td></tr>
+      <tr><td class="num">46</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/46" target="_blank" rel="noopener">Near the Cross</a></td><td class="first">Jesus keep me near the cross</td></tr>
+      <tr><td class="num">47</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/47" target="_blank" rel="noopener">No, Not One</a></td><td class="first">There&#x27;s not a friend like the lowly Jesus</td></tr>
+      <tr><td class="num">48</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/48" target="_blank" rel="noopener">Hallelujah! What a Savior!</a></td><td class="first">Man of Sorrows! what a name</td></tr>
+      <tr><td class="num">49</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/49" target="_blank" rel="noopener">Kneel at the Cross</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">50</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/50" target="_blank" rel="noopener">He Leadeth Me</a></td><td class="first">He leadeth me! O blessed tho&#x27;t!</td></tr>
+      <tr><td class="num">51</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/51" target="_blank" rel="noopener">Break Thou the Bread of Life</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">52</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/52" target="_blank" rel="noopener">I Need Thee Every Hour</a></td><td class="first">I need thee ev&#x27;ry hour</td></tr>
+      <tr><td class="num">53</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/53" target="_blank" rel="noopener">Purer in Heart, O God</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">54</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/54" target="_blank" rel="noopener">Did You Think to Pray?</a></td><td class="first">Ere you left your room this morning</td></tr>
+      <tr><td class="num">55</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/55" target="_blank" rel="noopener">Take Time to Be Holy</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">56</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/56" target="_blank" rel="noopener">Nearer, My God, to Thee</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">57</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/57" target="_blank" rel="noopener">My Jesus, As Thou Wilt!</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">58</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/58" target="_blank" rel="noopener">Hear Me Now</a></td><td class="first">Hear me now, O gentle Savior</td></tr>
+      <tr><td class="num">59</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/59" target="_blank" rel="noopener">Holy, Holy, Holy</a></td><td class="first">Holy, holy, holy! Lord God Almighty</td></tr>
+      <tr><td class="num">60</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/60" target="_blank" rel="noopener">Hold Thou My Hand</a></td><td class="first">Hold Thou my hand; so weak I am, and helpless</td></tr>
+      <tr><td class="num">61</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/61" target="_blank" rel="noopener">Sitting At the Feet of Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">62</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/62" target="_blank" rel="noopener">Take My Hand, Precious Lord</a></td><td class="first">When my way groweth drear, precious Lord, linger near</td></tr>
+      <tr><td class="num">63</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/63" target="_blank" rel="noopener">What a Friend We Have in Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">64</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/64" target="_blank" rel="noopener">For Me He Careth</a></td><td class="first">Yes, for me, for me He careth</td></tr>
+      <tr><td class="num">65</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/65" target="_blank" rel="noopener">Open My Eyes that I May See</a></td><td class="first">Open my eyes, that I may see</td></tr>
+      <tr><td class="num">66</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/66" target="_blank" rel="noopener">All People that on Earth Do Dwell</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">67</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/67" target="_blank" rel="noopener">Praise God</a></td><td class="first">Praise God from whom all blessings flow</td></tr>
+      <tr><td class="num">68</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/68" target="_blank" rel="noopener">Count Your Blessings</a></td><td class="first">When upon life&#x27;s billows you are tempest tossed</td></tr>
+      <tr><td class="num">69</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/69" target="_blank" rel="noopener">Praise the Lord</a></td><td class="first">Praise the Lord; ye heav&#x27;ns adore Him</td></tr>
+      <tr><td class="num">70</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/70" target="_blank" rel="noopener">Ivory Palaces</a></td><td class="first">My Lord has garments so wondrous fine</td></tr>
+      <tr><td class="num">71</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/71" target="_blank" rel="noopener">The Lord Is My Shepherd</a></td><td class="first">The Lord is my Shepherd, my joy and my song</td></tr>
+      <tr><td class="num">72</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/72" target="_blank" rel="noopener">The Lord My Shepherd Is</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">73</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/73" target="_blank" rel="noopener">The Lord&#x27;s My Shepherd, I&#x27;ll Not Want</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">74</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/74" target="_blank" rel="noopener">The Lord&#x27;s My Shepherd</a></td><td class="first">The Lord&#x27;s my Shepherd, I&#x27;ll not want</td></tr>
+      <tr><td class="num">75</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/75" target="_blank" rel="noopener">The Law of the Lord</a></td><td class="first">The law of the Lord is perfect</td></tr>
+      <tr><td class="num">76</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/76" target="_blank" rel="noopener">O How Love I Thy Law</a></td><td class="first">Unspotted is the fear of God</td></tr>
+      <tr><td class="num">77</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/77" target="_blank" rel="noopener">Hallelujah, Praise Jehovah!</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">78</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/78" target="_blank" rel="noopener">Hark, the Gentle Voice</a></td><td class="first">Hark! the gentle voice of Jesus falleth</td></tr>
+      <tr><td class="num">79</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/79" target="_blank" rel="noopener">O, the Things We May Do</a></td><td class="first">Have you lifted a stone from your brother&#x27;s way</td></tr>
+      <tr><td class="num">80</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/80" target="_blank" rel="noopener">Room in God&#x27;s Kingdom</a></td><td class="first">There is room in the kingdom of God, my brother</td></tr>
+      <tr><td class="num">81</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/81" target="_blank" rel="noopener">Lord, Send Me</a></td><td class="first">There is much to do, there&#x27;s work on ev&#x27;ry hand</td></tr>
+      <tr><td class="num">82</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/82" target="_blank" rel="noopener">Brighten the Corner Where You Are</a></td><td class="first">Do not wait until some deed of greatness you may do</td></tr>
+      <tr><td class="num">83</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/83" target="_blank" rel="noopener">Somebody Did a Golden Deed</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">84</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/84" target="_blank" rel="noopener">Have Thine Own Way, Lord</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">85</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/85" target="_blank" rel="noopener">Don&#x27;t Let Your Light Burn Low</a></td><td class="first">O would you be a blessing true</td></tr>
+      <tr><td class="num">86</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/86" target="_blank" rel="noopener">Be a Light for Jesus</a></td><td class="first">O ye Christian soldiers, as you march along</td></tr>
+      <tr><td class="num">87</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/87" target="_blank" rel="noopener">Ye Are the Light of the World</a></td><td class="first">O Christian, do not hide your light</td></tr>
+      <tr><td class="num">88</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/88" target="_blank" rel="noopener">Is Your Lamp Still Burning?</a></td><td class="first">Are you Christ&#x27;s light bearer?</td></tr>
+      <tr><td class="num">89</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/89" target="_blank" rel="noopener">Will You Not Tell it Today</a></td><td class="first">If the name of the Savior is precious to you</td></tr>
+      <tr><td class="num">90</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/90" target="_blank" rel="noopener">Into Our Hands</a></td><td class="first">Swiftly we&#x27;re turning life&#x27;s daily pages</td></tr>
+      <tr><td class="num">91</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/91" target="_blank" rel="noopener">You Can Lead Some One to Jesus</a></td><td class="first">There is a wonderful story to tell</td></tr>
+      <tr><td class="num">92</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/92" target="_blank" rel="noopener">You Never Mentioned Him to Me</a></td><td class="first">When in that better land before the bar we stand</td></tr>
+      <tr><td class="num">93</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/93" target="_blank" rel="noopener">A Soul Winner for Jesus</a></td><td class="first">I want to be a soul winner for Jesus ev&#x27;ry day</td></tr>
+      <tr><td class="num">94</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/94" target="_blank" rel="noopener">Carry Your Cross With a Smile</a></td><td class="first">Tho&#x27; your heart may be heavy with sorrow and care</td></tr>
+      <tr><td class="num">95</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/95" target="_blank" rel="noopener">The Last Mile of the Way</a></td><td class="first">If I walk in the pathway of duty</td></tr>
+      <tr><td class="num">96</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/96" target="_blank" rel="noopener">Make Me a Channel of Blessing</a></td><td class="first">Is your life a channel of blessing?</td></tr>
+      <tr><td class="num">97</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/97" target="_blank" rel="noopener">Give of Your Best to the Master</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">98</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/98" target="_blank" rel="noopener">I Surrender All</a></td><td class="first">All to Jesus, I surrender</td></tr>
+      <tr><td class="num">99</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/99" target="_blank" rel="noopener">I&#x27;ll Live for Him</a></td><td class="first">My life, my love I give to Thee</td></tr>
+      <tr><td class="num">100</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/100" target="_blank" rel="noopener">Take My Life, and Let It Be</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">101</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/101" target="_blank" rel="noopener">Live For Jesus</a></td><td class="first">Live for Jesus, O my brother</td></tr>
+      <tr><td class="num">102</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/102" target="_blank" rel="noopener">Living For Jesus</a></td><td class="first">Living for Jesus a life that is true</td></tr>
+      <tr><td class="num">103</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/103" target="_blank" rel="noopener">A Beautiful Life</a></td><td class="first">Each day I&#x27;ll do a golden deed</td></tr>
+      <tr><td class="num">104</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/104" target="_blank" rel="noopener">I Am Praying for You</a></td><td class="first">I have a Savior, He&#x27;s pleading in glory</td></tr>
+      <tr><td class="num">105</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/105" target="_blank" rel="noopener">Help Somebody Today</a></td><td class="first">Look all around you, find someone in need</td></tr>
+      <tr><td class="num">106</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/106" target="_blank" rel="noopener">While the Days Are Going By</a></td><td class="first">There are lonely hearts to cherish</td></tr>
+      <tr><td class="num">107</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/107" target="_blank" rel="noopener">Go Into the Field</a></td><td class="first">Stand no longer idle, heed the call</td></tr>
+      <tr><td class="num">108</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/108" target="_blank" rel="noopener">The Call for Reapers</a></td><td class="first">Far and near the fields are teeming</td></tr>
+      <tr><td class="num">109</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/109" target="_blank" rel="noopener">Beautiful Gleanings Bring</a></td><td class="first">Go, in early morning, into the harvest white</td></tr>
+      <tr><td class="num">110</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/110" target="_blank" rel="noopener">Ready</a></td><td class="first">Ready to suffer grief or pain</td></tr>
+      <tr><td class="num">111</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/111" target="_blank" rel="noopener">Yield Not to Temptation</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">112</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/112" target="_blank" rel="noopener">Angry Words! O Let Them Never</a></td><td class="first">Angry words, O let them never</td></tr>
+      <tr><td class="num">113</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/113" target="_blank" rel="noopener">To the Work</a></td><td class="first">To the work! to the work! we are servants of God</td></tr>
+      <tr><td class="num">114</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/114" target="_blank" rel="noopener">I Want to Be a Worker</a></td><td class="first">I want to be a worker for the Lord</td></tr>
+      <tr><td class="num">115</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/115" target="_blank" rel="noopener">We&#x27;ll Work Till Jesus Comes</a></td><td class="first">O land of rest, for thee I sigh</td></tr>
+      <tr><td class="num">116</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/116" target="_blank" rel="noopener">Work for the Night Is Coming</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">117</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/117" target="_blank" rel="noopener">I Am Clinging to the Rock</a></td><td class="first">I am clinging to the Rock, blessed saving Rock</td></tr>
+      <tr><td class="num">118</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/118" target="_blank" rel="noopener">A Shelter in the Time of Storm</a></td><td class="first">The Lord&#x27;s our Rock, in Him we hide</td></tr>
+      <tr><td class="num">119</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/119" target="_blank" rel="noopener">Rock of Ages</a></td><td class="first">Rock of Ages, cleft for me</td></tr>
+      <tr><td class="num">120</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/120" target="_blank" rel="noopener">The Solid Rock</a></td><td class="first">My hope is built on nothing less</td></tr>
+      <tr><td class="num">121</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/121" target="_blank" rel="noopener">The Sheltering Rock</a></td><td class="first">There is a Rock in a weary land</td></tr>
+      <tr><td class="num">122</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/122" target="_blank" rel="noopener">There Stands a Rock</a></td><td class="first">There stands a Rock, on shores of time</td></tr>
+      <tr><td class="num">123</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/123" target="_blank" rel="noopener">Mighty Rock, Whose Towering Form</a></td><td class="first">Mighty Rock, whose tow&#x27;ring form</td></tr>
+      <tr><td class="num">124</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/124" target="_blank" rel="noopener">He Will Hide Me</a></td><td class="first">When the storms of life are raging</td></tr>
+      <tr><td class="num">125</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/125" target="_blank" rel="noopener">Hiding in Thee</a></td><td class="first">O safe to the Rock that is higher than I</td></tr>
+      <tr><td class="num">126</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/126" target="_blank" rel="noopener">The Rock that is Higher than I</a></td><td class="first">O, sometimes the shadows are deep</td></tr>
+      <tr><td class="num">127</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/127" target="_blank" rel="noopener">He Hideth My Soul</a></td><td class="first">A wonderful Savior is Jesus my Lord</td></tr>
+      <tr><td class="num">128</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/128" target="_blank" rel="noopener">What a Savior</a></td><td class="first">Once I was straying in sin&#x27;s dark valley</td></tr>
+      <tr><td class="num">129</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/129" target="_blank" rel="noopener">Wonderful Jesus</a></td><td class="first">Wonderful Jesus! glorious friend!</td></tr>
+      <tr><td class="num">130</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/130" target="_blank" rel="noopener">Wonderful Man of Galilee</a></td><td class="first">I met Him one day on a lonely road</td></tr>
+      <tr><td class="num">131</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/131" target="_blank" rel="noopener">Jesus, Rose of Sharon</a></td><td class="first">Jesus, Rose of Sharon, bloom within my heart</td></tr>
+      <tr><td class="num">132</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/132" target="_blank" rel="noopener">Jesus, and Shall it Ever Be</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">133</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/133" target="_blank" rel="noopener">Jesus, Meek and Gentle</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">134</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/134" target="_blank" rel="noopener">Blessed Be the Name</a></td><td class="first">O, for a thousand tongues to sing</td></tr>
+      <tr><td class="num">135</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/135" target="_blank" rel="noopener">So Tender, So Precious</a></td><td class="first">So tender, so precious, my Savior to me</td></tr>
+      <tr><td class="num">136</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/136" target="_blank" rel="noopener">He Loves Me</a></td><td class="first">Alas, and did my Savior bleed?</td></tr>
+      <tr><td class="num">137</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/137" target="_blank" rel="noopener">The Name of Jesus</a></td><td class="first">The name of Jesus is so sweet</td></tr>
+      <tr><td class="num">138</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/138" target="_blank" rel="noopener">More Like the Master</a></td><td class="first">More like the Master I would ever be</td></tr>
+      <tr><td class="num">139</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/139" target="_blank" rel="noopener">I Need Jesus</a></td><td class="first">I need Jesus, my need I now confess</td></tr>
+      <tr><td class="num">140</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/140" target="_blank" rel="noopener">Just When I Need Him Most</a></td><td class="first">Just when I need Him, Jesus is near</td></tr>
+      <tr><td class="num">141</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/141" target="_blank" rel="noopener">No One Ever Cared for Me Like Jesus</a></td><td class="first">I would love to tell you what I think of Jesus</td></tr>
+      <tr><td class="num">142</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/142" target="_blank" rel="noopener">I&#x27;ll Put Jesus First</a></td><td class="first">The world all about me has now no allure</td></tr>
+      <tr><td class="num">143</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/143" target="_blank" rel="noopener">I Will Tell the Love of Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">144</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/144" target="_blank" rel="noopener">Nearer, Still Nearer</a></td><td class="first">Nearer, still nearer, close to Thy heart</td></tr>
+      <tr><td class="num">145</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/145" target="_blank" rel="noopener">Jesus Paid It All</a></td><td class="first">Gone is all my debt of sin</td></tr>
+      <tr><td class="num">146</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/146" target="_blank" rel="noopener">What Did He Do?</a></td><td class="first">O listen to our wondrous story</td></tr>
+      <tr><td class="num">147</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/147" target="_blank" rel="noopener">Jesus, Hold My Hand</a></td><td class="first">As I travel thru this pilgrim land</td></tr>
+      <tr><td class="num">148</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/148" target="_blank" rel="noopener">I Hold His Hand</a></td><td class="first">I hold to the hand of my Savior and friend</td></tr>
+      <tr><td class="num">149</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/149" target="_blank" rel="noopener">Hand in Hand With Jesus</a></td><td class="first">Once from my poor sin sick soul</td></tr>
+      <tr><td class="num">150</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/150" target="_blank" rel="noopener">I&#x27;d Rather Have Jesus</a></td><td class="first">Men strive for the wealth of this wide, wicked world</td></tr>
+      <tr><td class="num">151</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/151" target="_blank" rel="noopener">Sun of My Soul</a></td><td class="first">Sun of my soul, Thou Savior dear</td></tr>
+      <tr><td class="num">152</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/152" target="_blank" rel="noopener">Jesus Through Samaria</a></td><td class="first">Our Savior once wandered on earth as a man</td></tr>
+      <tr><td class="num">153</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/153" target="_blank" rel="noopener">Nobody Knows But Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">154</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/154" target="_blank" rel="noopener">He Lives</a></td><td class="first">I serve a risen Savior, He&#x27;s in the world today</td></tr>
+      <tr><td class="num">155</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/155" target="_blank" rel="noopener">Christ Arose</a></td><td class="first">Low in the grave He lay</td></tr>
+      <tr><td class="num">156</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/156" target="_blank" rel="noopener">He Included Me</a></td><td class="first">I am so happy in Christ today</td></tr>
+      <tr><td class="num">157</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/157" target="_blank" rel="noopener">He Keeps Me Singing</a></td><td class="first">There&#x27;s within my heart a melody</td></tr>
+      <tr><td class="num">158</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/158" target="_blank" rel="noopener">He Lifted Me</a></td><td class="first">In loving kindness Jesus came</td></tr>
+      <tr><td class="num">159</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/159" target="_blank" rel="noopener">He&#x27;s a Wonderful Savior to Me</a></td><td class="first">I was lost in sin, but Jesus rescued me</td></tr>
+      <tr><td class="num">160</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/160" target="_blank" rel="noopener">There is a Fountain</a></td><td class="first">There is a fountain filled with blood</td></tr>
+      <tr><td class="num">161</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/161" target="_blank" rel="noopener">I Am the Vine</a></td><td class="first">I am the vine, and ye are the branches</td></tr>
+      <tr><td class="num">162</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/162" target="_blank" rel="noopener">I Love Thee So</a></td><td class="first">My Savior dear, I love Thee, O I love Thee</td></tr>
+      <tr><td class="num">163</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/163" target="_blank" rel="noopener">Near to the Heart of God</a></td><td class="first">There is a place of quiet rest</td></tr>
+      <tr><td class="num">164</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/164" target="_blank" rel="noopener">O Master, Let Me Walk With Thee</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">165</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/165" target="_blank" rel="noopener">Savior, Like a Shepherd Lead us</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">166</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/166" target="_blank" rel="noopener">Jesus Will Come Again</a></td><td class="first">Jesus is our loving Shepherd</td></tr>
+      <tr><td class="num">167</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/167" target="_blank" rel="noopener">Jesus, the Loving Shepherd</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">168</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/168" target="_blank" rel="noopener">Lead Me Savior, Lest I Stray</a></td><td class="first">Savior, lead me, lest I stray</td></tr>
+      <tr><td class="num">169</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/169" target="_blank" rel="noopener">Jesus Leads</a></td><td class="first">Like a shepherd, tender, true, Jesus leads</td></tr>
+      <tr><td class="num">170</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/170" target="_blank" rel="noopener">All the Way My Savior Leads Me</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">171</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/171" target="_blank" rel="noopener">Our King Immanuel</a></td><td class="first">See! the Monarch of monarchs</td></tr>
+      <tr><td class="num">172</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/172" target="_blank" rel="noopener">Christ Is Precious</a></td><td class="first">O the precious love of Jesus</td></tr>
+      <tr><td class="num">173</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/173" target="_blank" rel="noopener">He&#x27;s My King</a></td><td class="first">All day long of Jesus I am singing</td></tr>
+      <tr><td class="num">174</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/174" target="_blank" rel="noopener">I Walk With the King</a></td><td class="first">In sorrow I wandered, my spirit opprest</td></tr>
+      <tr><td class="num">175</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/175" target="_blank" rel="noopener">The King&#x27;s Business</a></td><td class="first">I am a stranger here, within a foreign land</td></tr>
+      <tr><td class="num">176</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/176" target="_blank" rel="noopener">Standing On the Promises</a></td><td class="first">Standing on the promises of Christ my King</td></tr>
+      <tr><td class="num">177</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/177" target="_blank" rel="noopener">Just a Closer Walk With Thee</a></td><td class="first">I am weak but Thou art strong</td></tr>
+      <tr><td class="num">178</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/178" target="_blank" rel="noopener">O For a Closer Walk With God</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">179</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/179" target="_blank" rel="noopener">When I Survey the Cross</a></td><td class="first">When I survey the wondrous cross</td></tr>
+      <tr><td class="num">180</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/180" target="_blank" rel="noopener">Walk In the Light of God</a></td><td class="first">Like a lamp unto your feet</td></tr>
+      <tr><td class="num">181</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/181" target="_blank" rel="noopener">Walk In the Light</a></td><td class="first">Walk in the light! so shalt thou know</td></tr>
+      <tr><td class="num">182</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/182" target="_blank" rel="noopener">Stepping In the Light</a></td><td class="first">Trying to walk in the steps of the Savior</td></tr>
+      <tr><td class="num">183</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/183" target="_blank" rel="noopener">Are You Walking in His Footsteps</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">184</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/184" target="_blank" rel="noopener">Jesus, Savior, Pilot Me</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">185</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/185" target="_blank" rel="noopener">Who Will Follow Jesus?</a></td><td class="first">Who will follow Jesus</td></tr>
+      <tr><td class="num">186</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/186" target="_blank" rel="noopener">I Will Follow Jesus</a></td><td class="first">Down in the valley with my Savior I would go</td></tr>
+      <tr><td class="num">187</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/187" target="_blank" rel="noopener">I&#x27;ll Follow</a></td><td class="first">I&#x27;ve heard my Savior calling</td></tr>
+      <tr><td class="num">188</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/188" target="_blank" rel="noopener">Where He Leads I&#x27;ll Follow</a></td><td class="first">Sweet are the promises</td></tr>
+      <tr><td class="num">189</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/189" target="_blank" rel="noopener">I&#x27;m Going That Way</a></td><td class="first">I&#x27;ve heard of a land of joy and peace and wonderful light</td></tr>
+      <tr><td class="num">190</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/190" target="_blank" rel="noopener">Leaning On the Everlasting Arms</a></td><td class="first">What a fellowship, what a joy divine</td></tr>
+      <tr><td class="num">191</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/191" target="_blank" rel="noopener">I&#x27;ll Go Where You Want Me to Go</a></td><td class="first">It may be on the mountain&#x27;s height</td></tr>
+      <tr><td class="num">192</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/192" target="_blank" rel="noopener">Anywhere With Jesus</a></td><td class="first">Anywhere with Jesus I can safely go</td></tr>
+      <tr><td class="num">193</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/193" target="_blank" rel="noopener">If Jesus Goes With Me</a></td><td class="first">It may be in the valley, where countless dangers hide</td></tr>
+      <tr><td class="num">194</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/194" target="_blank" rel="noopener">Hide You In the Blood</a></td><td class="first">Come from the loathsome way of sin</td></tr>
+      <tr><td class="num">195</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/195" target="_blank" rel="noopener">Footsteps of Jesus</a></td><td class="first">Sweetly, Lord, have we heard Thee calling</td></tr>
+      <tr><td class="num">196</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/196" target="_blank" rel="noopener">Glory to His Name</a></td><td class="first">Down at the cross where my Savior died</td></tr>
+      <tr><td class="num">197</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/197" target="_blank" rel="noopener">Nothing But the Blood</a></td><td class="first">What can wash away my sin?</td></tr>
+      <tr><td class="num">198</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/198" target="_blank" rel="noopener">There Is Power in the Blood</a></td><td class="first">Would you be free from the burden of sin?</td></tr>
+      <tr><td class="num">199</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/199" target="_blank" rel="noopener">His Way With Thee</a></td><td class="first">Would you live for Jesus, and be always pure and good</td></tr>
+      <tr><td class="num">200</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/200" target="_blank" rel="noopener">When I See the Blood</a></td><td class="first">Christ, our Redeemer, died on the cross</td></tr>
+      <tr><td class="num">201</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/201" target="_blank" rel="noopener">Let Me Live Close to Thee</a></td><td class="first">In Thy field I would wield sickles brave and true</td></tr>
+      <tr><td class="num">202</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/202" target="_blank" rel="noopener">Anywhere Is &quot;Home&quot;</a></td><td class="first">Earthly wealth and fame</td></tr>
+      <tr><td class="num">203</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/203" target="_blank" rel="noopener">I&#x27;ve Found a Friend</a></td><td class="first">I&#x27;ve found a Friend, O, such a Friend</td></tr>
+      <tr><td class="num">204</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/204" target="_blank" rel="noopener">Jesus Is All the World to Me</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">205</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/205" target="_blank" rel="noopener">A Friend Like You</a></td><td class="first">This life is filled with sorrow and troubles here below</td></tr>
+      <tr><td class="num">206</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/206" target="_blank" rel="noopener">O Savior Mine</a></td><td class="first">O Savior mine, so full, so free</td></tr>
+      <tr><td class="num">207</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/207" target="_blank" rel="noopener">The Lily of the Valley</a></td><td class="first">I have found a friend in Jesus, He&#x27;s ev&#x27;rything to me</td></tr>
+      <tr><td class="num">208</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/208" target="_blank" rel="noopener">I&#x27;ll Be a Friend to Jesus</a></td><td class="first">They tried my Lord and Master</td></tr>
+      <tr><td class="num">209</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/209" target="_blank" rel="noopener">I Love Thy Kingdom, Lord</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">210</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/210" target="_blank" rel="noopener">One Step at a Time</a></td><td class="first">One step at a time, dear Savior</td></tr>
+      <tr><td class="num">211</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/211" target="_blank" rel="noopener">Be Strong In the Faith</a></td><td class="first">Be strong in the faith, my brother</td></tr>
+      <tr><td class="num">212</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/212" target="_blank" rel="noopener">The Church of God</a></td><td class="first">God&#x27;s family is His church divine</td></tr>
+      <tr><td class="num">213</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/213" target="_blank" rel="noopener">The Church&#x27;s One Foundation</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">214</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/214" target="_blank" rel="noopener">How Firm a Foundation</a></td><td class="first">How firm a foundation, ye saints of the Lord</td></tr>
+      <tr><td class="num">215</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/215" target="_blank" rel="noopener">A Charge to Keep I Have</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">216</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/216" target="_blank" rel="noopener">A Mighty Fortress</a></td><td class="first">A mighty fortress is our God</td></tr>
+      <tr><td class="num">217</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/217" target="_blank" rel="noopener">How Blest and How Joyous</a></td><td class="first">How blest and how joyous will be the glad day</td></tr>
+      <tr><td class="num">218</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/218" target="_blank" rel="noopener">The Kingdom of Earth Shall Pass Away</a></td><td class="first">The kingdoms of earth pass away one by one</td></tr>
+      <tr><td class="num">219</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/219" target="_blank" rel="noopener">The Banner of the Cross</a></td><td class="first">There&#x27;s a royal banner given for display</td></tr>
+      <tr><td class="num">220</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/220" target="_blank" rel="noopener">Onward, Christian Soldiers</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">221</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/221" target="_blank" rel="noopener">The Fight Is On</a></td><td class="first">The fight is on, the trumpet sound is ringing out</td></tr>
+      <tr><td class="num">222</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/222" target="_blank" rel="noopener">Faith of Our Fathers</a></td><td class="first">Faith of our fathers! living still</td></tr>
+      <tr><td class="num">223</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/223" target="_blank" rel="noopener">Sound the Battle Cry</a></td><td class="first">Sound the battle cry!</td></tr>
+      <tr><td class="num">224</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/224" target="_blank" rel="noopener">Am I a Soldier of the Cross</a></td><td class="first">Am I a soldier of the cross?</td></tr>
+      <tr><td class="num">225</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/225" target="_blank" rel="noopener">Soldiers of Christ, Arise!</a></td><td class="first">Soldiers of Christ, arise</td></tr>
+      <tr><td class="num">226</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/226" target="_blank" rel="noopener">Stand Fast In the Faith</a></td><td class="first">Stand fast in faith of Christ</td></tr>
+      <tr><td class="num">227</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/227" target="_blank" rel="noopener">Stand Up, Stand Up for Jesus!</a></td><td class="first">Stand up, stand up for Jesus</td></tr>
+      <tr><td class="num">228</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/228" target="_blank" rel="noopener">The Victory to Win</a></td><td class="first">Pressing the battle in Jesus&#x27; name</td></tr>
+      <tr><td class="num">229</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/229" target="_blank" rel="noopener">Victory in Jesus</a></td><td class="first">I heard an old, old story</td></tr>
+      <tr><td class="num">230</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/230" target="_blank" rel="noopener">Let the Beauty of Jesus Be Seen</a></td><td class="first">Let the beauty of Jesus be seen in me</td></tr>
+      <tr><td class="num">231</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/231" target="_blank" rel="noopener">Faith is the Victory</a></td><td class="first">Encamped along the hills of light</td></tr>
+      <tr><td class="num">232</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/232" target="_blank" rel="noopener">Take My Hand and Lead Me</a></td><td class="first">I want to live, dear Lord, for Thee</td></tr>
+      <tr><td class="num">233</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/233" target="_blank" rel="noopener">I am So Glad</a></td><td class="first">I am so glad salvation&#x27;s free to all who will receive it</td></tr>
+      <tr><td class="num">234</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/234" target="_blank" rel="noopener">Hold the Fort</a></td><td class="first">Ho, my comrades! see the signal</td></tr>
+      <tr><td class="num">235</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/235" target="_blank" rel="noopener">Leave It There</a></td><td class="first">If the world from you withhold of its silver and its gold</td></tr>
+      <tr><td class="num">236</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/236" target="_blank" rel="noopener">Cast All Your Burdens On Jesus</a></td><td class="first">Soul, are you weary of life&#x27;s heavy load?</td></tr>
+      <tr><td class="num">237</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/237" target="_blank" rel="noopener">Go to Jesus With It All</a></td><td class="first">Is there heavy weight of care</td></tr>
+      <tr><td class="num">238</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/238" target="_blank" rel="noopener">Go to Jesus for Rest</a></td><td class="first">Go to Jesus for rest when your soul is distressed</td></tr>
+      <tr><td class="num">239</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/239" target="_blank" rel="noopener">Peace, Perfect Peace</a></td><td class="first">Peace, perfect peace, in this dark world of sin?</td></tr>
+      <tr><td class="num">240</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/240" target="_blank" rel="noopener">Tell It to Jesus</a></td><td class="first">Are you weary, are you heavy hearted?</td></tr>
+      <tr><td class="num">241</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/241" target="_blank" rel="noopener">I Must Tell Jesus</a></td><td class="first">I must tell Jesus all of my trials</td></tr>
+      <tr><td class="num">242</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/242" target="_blank" rel="noopener">Moment by Moment</a></td><td class="first">Dying with Jesus, by death reckoned mine</td></tr>
+      <tr><td class="num">243</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/243" target="_blank" rel="noopener">I Count It All Joy</a></td><td class="first">I count it all joy to suffer for Him</td></tr>
+      <tr><td class="num">244</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/244" target="_blank" rel="noopener">I Choose Jesus</a></td><td class="first">When I need someone in time of grief</td></tr>
+      <tr><td class="num">245</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/245" target="_blank" rel="noopener">Only in Thee</a></td><td class="first">Only in thee, O Savior mine</td></tr>
+      <tr><td class="num">246</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/246" target="_blank" rel="noopener">My Redeemer</a></td><td class="first">I will sing of my Redeemer</td></tr>
+      <tr><td class="num">247</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/247" target="_blank" rel="noopener">O Twas Wonderful Love</a></td><td class="first">I know that my Redeemer lives</td></tr>
+      <tr><td class="num">248</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/248" target="_blank" rel="noopener">I Know That My Redeemer Lives</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">249</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/249" target="_blank" rel="noopener">I Know that My Redeemer Liveth</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">250</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/250" target="_blank" rel="noopener">The Great Redeemer</a></td><td class="first">How I love the great Redeemer</td></tr>
+      <tr><td class="num">251</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/251" target="_blank" rel="noopener">I Will Not Forget Thee</a></td><td class="first">Sweet is the promise, &quot;I will not forget thee&quot;</td></tr>
+      <tr><td class="num">252</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/252" target="_blank" rel="noopener">Redeemed</a></td><td class="first">Redeemed, how I love to proclaim it</td></tr>
+      <tr><td class="num">253</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/253" target="_blank" rel="noopener">Redeemed</a></td><td class="first">Sweet is the song I am singing today</td></tr>
+      <tr><td class="num">254</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/254" target="_blank" rel="noopener">Is It Well With Your Soul?</a></td><td class="first">&#x27;Mid the toil and strife of this busy life</td></tr>
+      <tr><td class="num">255</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/255" target="_blank" rel="noopener">O to Be Like Thee</a></td><td class="first">O to be like Thee! blessed Redeemer</td></tr>
+      <tr><td class="num">256</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/256" target="_blank" rel="noopener">God is Love</a></td><td class="first">Come, let us all unite to sing</td></tr>
+      <tr><td class="num">257</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/257" target="_blank" rel="noopener">Amazing Grace</a></td><td class="first">Amazing grace, how sweet the sound</td></tr>
+      <tr><td class="num">258</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/258" target="_blank" rel="noopener">Jesus, Lover of My Soul</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">259</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/259" target="_blank" rel="noopener">Jesus, Lover of My Soul</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">260</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/260" target="_blank" rel="noopener">Love Divine</a></td><td class="first">Love divine, all love excelling</td></tr>
+      <tr><td class="num">261</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/261" target="_blank" rel="noopener">Love Lifted Me</a></td><td class="first">I was sinking deep in sin</td></tr>
+      <tr><td class="num">262</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/262" target="_blank" rel="noopener">I Love My Savior, Too</a></td><td class="first">Jesus, my heav&#x27;nly King, loves me, I know</td></tr>
+      <tr><td class="num">263</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/263" target="_blank" rel="noopener">I Love My Savior Best of All</a></td><td class="first">Jesus came to give me life, set me free from sin and strife</td></tr>
+      <tr><td class="num">264</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/264" target="_blank" rel="noopener">Christ&#x27;s Love Is All I Need</a></td><td class="first">Tho&#x27; dark and dreary be life&#x27;s way</td></tr>
+      <tr><td class="num">265</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/265" target="_blank" rel="noopener">O Love That Wilt Not Let Me Go</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">266</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/266" target="_blank" rel="noopener">The Love of God</a></td><td class="first">Since the love of God has shed priceless blessings on my head</td></tr>
+      <tr><td class="num">267</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/267" target="_blank" rel="noopener">The Love of God</a></td><td class="first">The love of God is greater far</td></tr>
+      <tr><td class="num">268</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/268" target="_blank" rel="noopener">Deeper and Deeper</a></td><td class="first">Into the heart of Jesus, deeper and deeper I go</td></tr>
+      <tr><td class="num">269</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/269" target="_blank" rel="noopener">Matchless Love</a></td><td class="first">It was matchless love that found me</td></tr>
+      <tr><td class="num">270</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/270" target="_blank" rel="noopener">Savior, Teach Me</a></td><td class="first">Savior, teach me day by day</td></tr>
+      <tr><td class="num">271</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/271" target="_blank" rel="noopener">Wonderful Love of Jesus</a></td><td class="first">In vain in high and holy lays</td></tr>
+      <tr><td class="num">272</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/272" target="_blank" rel="noopener">How Sweet the Name of Jesus Sounds</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">273</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/273" target="_blank" rel="noopener">How I Love Jesus</a></td><td class="first">There is a Name I love to hear</td></tr>
+      <tr><td class="num">274</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/274" target="_blank" rel="noopener">Jesus Loves Even Me</a></td><td class="first">I am so glad that our Father in heav&#x27;n</td></tr>
+      <tr><td class="num">274A</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/274A" target="_blank" rel="noopener">Jesus Loves Me</a></td><td class="first">Jesus loves me! this I know</td></tr>
+      <tr><td class="num">275</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/275" target="_blank" rel="noopener">What Do I Owe</a></td><td class="first">What do I owe unto my Lord</td></tr>
+      <tr><td class="num">276</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/276" target="_blank" rel="noopener">Wonderful Story of Love</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">277</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/277" target="_blank" rel="noopener">I Love to Tell the Story</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">278</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/278" target="_blank" rel="noopener">Tell Me the Story of Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">279</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/279" target="_blank" rel="noopener">Tell Me the Old, Old Story</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">280</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/280" target="_blank" rel="noopener">Once More I Must Tell It</a></td><td class="first">Once more I must tell the old story to you</td></tr>
+      <tr><td class="num">281</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/281" target="_blank" rel="noopener">Precious Words</a></td><td class="first">Precious forever! O wonderful words</td></tr>
+      <tr><td class="num">282</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/282" target="_blank" rel="noopener">Ring Out the Message</a></td><td class="first">There&#x27;s a message true and glad</td></tr>
+      <tr><td class="num">283</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/283" target="_blank" rel="noopener">Savior, Breathe An Evening Blessing</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">284</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/284" target="_blank" rel="noopener">Make It Known</a></td><td class="first">There&#x27;s a story that is old</td></tr>
+      <tr><td class="num">285</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/285" target="_blank" rel="noopener">The Voice of Jesus</a></td><td class="first">Let me hear the voice of Jesus</td></tr>
+      <tr><td class="num">286</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/286" target="_blank" rel="noopener">Olive&#x27;s Brow</a></td><td class="first">&#x27;Tis midnight; and on Olive&#x27;s brow</td></tr>
+      <tr><td class="num">287</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/287" target="_blank" rel="noopener">The Lord&#x27;s Supper</a></td><td class="first">When we meet in sweet communion</td></tr>
+      <tr><td class="num">288</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/288" target="_blank" rel="noopener">the Lord&#x27;s Supper</a></td><td class="first">That dreadful night before His death</td></tr>
+      <tr><td class="num">289</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/289" target="_blank" rel="noopener">The Breaking of Bread</a></td><td class="first">Dear Lord, we break the bread</td></tr>
+      <tr><td class="num">290</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/290" target="_blank" rel="noopener">When Jesus Was Dying for Me</a></td><td class="first">&#x27;Tis sweet to remember the love of my Lord</td></tr>
+      <tr><td class="num">291</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/291" target="_blank" rel="noopener">Something for Jesus</a></td><td class="first">Savior, Thy dying love</td></tr>
+      <tr><td class="num">292</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/292" target="_blank" rel="noopener">Till He Come</a></td><td class="first">&quot;Till he come:&quot; O let the words</td></tr>
+      <tr><td class="num">293</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/293" target="_blank" rel="noopener">Night, With Ebon Pinion</a></td><td class="first">Night with ebon pinion</td></tr>
+      <tr><td class="num">294</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/294" target="_blank" rel="noopener">By Christ Redeemed</a></td><td class="first">By Christ redeemed, in Christ restored</td></tr>
+      <tr><td class="num">295</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/295" target="_blank" rel="noopener">In Remembrance</a></td><td class="first">On this Lord&#x27;s Day we assemble</td></tr>
+      <tr><td class="num">296</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/296" target="_blank" rel="noopener">In Remembrance of Me</a></td><td class="first">In remembrance of me, eat the unleavened bread</td></tr>
+      <tr><td class="num">297</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/297" target="_blank" rel="noopener">When My Love to Christ Grows Weak</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">298</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/298" target="_blank" rel="noopener">Jesus Calls Us</a></td><td class="first">Jesus calls us o&#x27;er the tumult</td></tr>
+      <tr><td class="num">299</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/299" target="_blank" rel="noopener">Lead Me to Calvary</a></td><td class="first">King of my life, I crown Thee now</td></tr>
+      <tr><td class="num">300</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/300" target="_blank" rel="noopener">Must Jesus Bear the Cross Alone?</a></td><td class="first">Must Jesus bear the cross alone</td></tr>
+      <tr><td class="num">301</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/301" target="_blank" rel="noopener">He Loved Me So</a></td><td class="first">Why did my Savior come to earth</td></tr>
+      <tr><td class="num">302</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/302" target="_blank" rel="noopener">The Depth of God&#x27;s Love</a></td><td class="first">O the depth and the riches of God&#x27;s saving grace</td></tr>
+      <tr><td class="num">303</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/303" target="_blank" rel="noopener">My Savior&#x27;s Love</a></td><td class="first">I stand amazed in the presence</td></tr>
+      <tr><td class="num">304</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/304" target="_blank" rel="noopener">Why Should He Love Me So?</a></td><td class="first">Love sent my Savior to die in my stead</td></tr>
+      <tr><td class="num">305</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/305" target="_blank" rel="noopener">I Love Him Because He First Loved Me</a></td><td class="first">Christ Jesus, my Lord from heaven came</td></tr>
+      <tr><td class="num">306</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/306" target="_blank" rel="noopener">One Day</a></td><td class="first">One day when Heaven was filled with His praises</td></tr>
+      <tr><td class="num">307</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/307" target="_blank" rel="noopener">They Watched Him There</a></td><td class="first">Alone Christ stood in Pilate&#x27;s Hall</td></tr>
+      <tr><td class="num">308</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/308" target="_blank" rel="noopener">Calvary</a></td><td class="first">On Calvary&#x27;s brow my Savior died</td></tr>
+      <tr><td class="num">309</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/309" target="_blank" rel="noopener">On the Cross of Calvary</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">310</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/310" target="_blank" rel="noopener">Gethsemane</a></td><td class="first">On a hillside so lonely</td></tr>
+      <tr><td class="num">311</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/311" target="_blank" rel="noopener">In Gethsemane Alone</a></td><td class="first">O, what wondrous love I see</td></tr>
+      <tr><td class="num">312</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/312" target="_blank" rel="noopener">From the Garden to the Cross</a></td><td class="first">In the garden, sore oppressed</td></tr>
+      <tr><td class="num">313</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/313" target="_blank" rel="noopener">We Saw Thee Not</a></td><td class="first">We saw Thee not when Thou didst come</td></tr>
+      <tr><td class="num">314</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/314" target="_blank" rel="noopener">When His Body Was Broken for Me</a></td><td class="first">Looking back thru the years I can see my dear Lord</td></tr>
+      <tr><td class="num">315</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/315" target="_blank" rel="noopener">The Blood That Stained the Old Rugged Cross</a></td><td class="first">On the cross of Calvary our blessed Savior died</td></tr>
+      <tr><td class="num">316</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/316" target="_blank" rel="noopener">Nailed to the Cross</a></td><td class="first">There was One who was willing to die in my stead</td></tr>
+      <tr><td class="num">317</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/317" target="_blank" rel="noopener">The Hand that Was Wounded for Me</a></td><td class="first">The hand that was nailed to the cross of woe</td></tr>
+      <tr><td class="num">318</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/318" target="_blank" rel="noopener">Nearer the Cross</a></td><td class="first">Nearer the cross, my heart can say</td></tr>
+      <tr><td class="num">319</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/319" target="_blank" rel="noopener">In the Cross of Christ</a></td><td class="first">In the cross of Christ I glory</td></tr>
+      <tr><td class="num">320</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/320" target="_blank" rel="noopener">In the Shadow of the Cross</a></td><td class="first">As we journey on t&#x27;ward heaven&#x27;s shining goal</td></tr>
+      <tr><td class="num">321</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/321" target="_blank" rel="noopener">At the Cross</a></td><td class="first">Alas, and did my Savior bleed</td></tr>
+      <tr><td class="num">322</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/322" target="_blank" rel="noopener">The Old Rugged Cross</a></td><td class="first">On a hill far away stood an old rugged cross</td></tr>
+      <tr><td class="num">323</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/323" target="_blank" rel="noopener">Light of the Cross</a></td><td class="first">From the cross of Christ uplifted</td></tr>
+      <tr><td class="num">324</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/324" target="_blank" rel="noopener">The Cross Is Not Greater</a></td><td class="first">The cross that He gave may be heavy</td></tr>
+      <tr><td class="num">325</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/325" target="_blank" rel="noopener">There&#x27;s a Crown for Your Cross</a></td><td class="first">There&#x27;s a crown for your cross, when the teardrops that stray</td></tr>
+      <tr><td class="num">326</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/326" target="_blank" rel="noopener">From the Cross to the Crown</a></td><td class="first">Look away from the cross to the glittering crown</td></tr>
+      <tr><td class="num">327</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/327" target="_blank" rel="noopener">True-hearted, Whole-hearted</a></td><td class="first">True hearted, whole hearted, faithful and loyal</td></tr>
+      <tr><td class="num">328</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/328" target="_blank" rel="noopener">Beneath the Cross of Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">329</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/329" target="_blank" rel="noopener">The Mountains of Faith</a></td><td class="first">I&#x27;m seeking the country where Jesus has gone</td></tr>
+      <tr><td class="num">330</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/330" target="_blank" rel="noopener">I&#x27;ll Never Forsake My Lord</a></td><td class="first">Tho&#x27; my cross may be hard to bear</td></tr>
+      <tr><td class="num">331</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/331" target="_blank" rel="noopener">Stay Beside Me Blessed Savior</a></td><td class="first">O my precious, loving Savior</td></tr>
+      <tr><td class="num">332</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/332" target="_blank" rel="noopener">To Christ Be True</a></td><td class="first">To Christ be loyal and be true</td></tr>
+      <tr><td class="num">333</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/333" target="_blank" rel="noopener">The Child of the King</a></td><td class="first">My Father is rich in houses and lands</td></tr>
+      <tr><td class="num">334</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/334" target="_blank" rel="noopener">Zion&#x27;s Call</a></td><td class="first">Zion&#x27;s call sweetly rings over land and sea</td></tr>
+      <tr><td class="num">335</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/335" target="_blank" rel="noopener">Christ Returneth</a></td><td class="first">It may be at morn, when the day is awaking</td></tr>
+      <tr><td class="num">336</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/336" target="_blank" rel="noopener">There&#x27;s a Great Day Coming</a></td><td class="first">There&#x27;s a great day coming, a great day coming</td></tr>
+      <tr><td class="num">337</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/337" target="_blank" rel="noopener">What a Gath&#x27;ring that Will Be</a></td><td class="first">At the sounding of the trumpet, when the saints are gathered home</td></tr>
+      <tr><td class="num">338</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/338" target="_blank" rel="noopener">I Know Whom I Have Believed</a></td><td class="first">I know not why God&#x27;s wondrous grace</td></tr>
+      <tr><td class="num">339</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/339" target="_blank" rel="noopener">Wait and Murmur not</a></td><td class="first">O troubled heart, there is a home</td></tr>
+      <tr><td class="num">340</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/340" target="_blank" rel="noopener">We Wait His Coming</a></td><td class="first">We wait the coming of the Lord</td></tr>
+      <tr><td class="num">341</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/341" target="_blank" rel="noopener">When the Waiting Time</a></td><td class="first">When the waiting time is over</td></tr>
+      <tr><td class="num">342</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/342" target="_blank" rel="noopener">When He Comes in Glory By and By</a></td><td class="first">O, how sweet &#x27;twill be to meet the Lord</td></tr>
+      <tr><td class="num">343</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/343" target="_blank" rel="noopener">It Won&#x27;t Be Very Long</a></td><td class="first">It won&#x27;t be very long till this short life shall end</td></tr>
+      <tr><td class="num">344</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/344" target="_blank" rel="noopener">After Death, What Then</a></td><td class="first">This life will end some future day</td></tr>
+      <tr><td class="num">345</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/345" target="_blank" rel="noopener">When the Roll is Called Up Yonder</a></td><td class="first">When the trumpet of the Lord shall sound, and time shall be no more</td></tr>
+      <tr><td class="num">346</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/346" target="_blank" rel="noopener">Hold to God&#x27;s Unchanging Hand</a></td><td class="first">Time is filled with swift transition</td></tr>
+      <tr><td class="num">347</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/347" target="_blank" rel="noopener">Will He Answer &quot;Well Done&quot;?</a></td><td class="first">There will come a glad day in the sweet by and by</td></tr>
+      <tr><td class="num">348</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/348" target="_blank" rel="noopener">Hilltops of Glory</a></td><td class="first">Onward rejoicing I tread life&#x27;s way</td></tr>
+      <tr><td class="num">349</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/349" target="_blank" rel="noopener">Will the Angels Come for Me?</a></td><td class="first">When my work on earth is ended</td></tr>
+      <tr><td class="num">350</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/350" target="_blank" rel="noopener">O Come, Angel Band</a></td><td class="first">My latest sun is sinking fast</td></tr>
+      <tr><td class="num">351</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/351" target="_blank" rel="noopener">I&#x27;ll Live On</a></td><td class="first">&#x27;Tis a sweet and glor&#x27;ous tho&#x27;t that comes to me</td></tr>
+      <tr><td class="num">352</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/352" target="_blank" rel="noopener">I&#x27;ll Be List&#x27;ning</a></td><td class="first">When the Savior calls I will answer</td></tr>
+      <tr><td class="num">353</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/353" target="_blank" rel="noopener">In the Morning of Joy</a></td><td class="first">When the trumpet shall sound</td></tr>
+      <tr><td class="num">354</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/354" target="_blank" rel="noopener">Heaven for Me</a></td><td class="first">When days of toil have all gone by</td></tr>
+      <tr><td class="num">355</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/355" target="_blank" rel="noopener">Heaven Holds All to Me</a></td><td class="first">Earth holds no treasures but perish with using</td></tr>
+      <tr><td class="num">356</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/356" target="_blank" rel="noopener">Won&#x27;t it Be Wonderful There?</a></td><td class="first">When with the Savior we enter the glory land</td></tr>
+      <tr><td class="num">357</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/357" target="_blank" rel="noopener">How Beautiful Heaven Must Be</a></td><td class="first">We read of a place that&#x27;s called heaven</td></tr>
+      <tr><td class="num">358</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/358" target="_blank" rel="noopener">When the Saved Get to Heaven</a></td><td class="first">Sing the wondrous love of Jesus</td></tr>
+      <tr><td class="num">359</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/359" target="_blank" rel="noopener">O Think of the Home Over There</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">360</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/360" target="_blank" rel="noopener">There Is a Home Eternal</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">361</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/361" target="_blank" rel="noopener">This World is Not My Home</a></td><td class="first">This world is not my home, I&#x27;m just a passing thru</td></tr>
+      <tr><td class="num">362</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/362" target="_blank" rel="noopener">In that Home of the Soul</a></td><td class="first">Soon the toils of life will cease</td></tr>
+      <tr><td class="num">363</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/363" target="_blank" rel="noopener">The Soul&#x27;s Sweet Home</a></td><td class="first">I have heard of the joy of the soul&#x27;s sweet home</td></tr>
+      <tr><td class="num">364</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/364" target="_blank" rel="noopener">Beautiful Zion</a></td><td class="first">Beautiful Zion, built above</td></tr>
+      <tr><td class="num">365</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/365" target="_blank" rel="noopener">Home of the Soul</a></td><td class="first">If for the prize we have striven</td></tr>
+      <tr><td class="num">366</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/366" target="_blank" rel="noopener">Is It for Me, Dear Savior?</a></td><td class="first">Is it for me, dear Savior</td></tr>
+      <tr><td class="num">367</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/367" target="_blank" rel="noopener">Home of the Soul</a></td><td class="first">I will sing you a song of that beautiful land</td></tr>
+      <tr><td class="num">368</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/368" target="_blank" rel="noopener">Thoughts of Home</a></td><td class="first">When the shades of night are falling</td></tr>
+      <tr><td class="num">369</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/369" target="_blank" rel="noopener">The Christian&#x27;s Welcome Home</a></td><td class="first">How sweet will be the welcome home</td></tr>
+      <tr><td class="num">370</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/370" target="_blank" rel="noopener">Gathering Home</a></td><td class="first">Up to the beautiful Giver of life</td></tr>
+      <tr><td class="num">371</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/371" target="_blank" rel="noopener">When All of God&#x27;s Singers Get Home</a></td><td class="first">What a song of delight in that city so bright</td></tr>
+      <tr><td class="num">372</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/372" target="_blank" rel="noopener">When All Redeemed Singers Get Home</a></td><td class="first">My brother, awake and sing the sweet story</td></tr>
+      <tr><td class="num">373</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/373" target="_blank" rel="noopener">Home On the Banks of the River</a></td><td class="first">There&#x27;s a beautiful home beyond the dark river</td></tr>
+      <tr><td class="num">374</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/374" target="_blank" rel="noopener">I&#x27;ll Make It My Home</a></td><td class="first">I&#x27;ve heard of a beautiful city above</td></tr>
+      <tr><td class="num">375</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/375" target="_blank" rel="noopener">Beautiful Home Somewhere</a></td><td class="first">Often I&#x27;ve heard of heaven, wonderful country somewhere</td></tr>
+      <tr><td class="num">376</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/376" target="_blank" rel="noopener">Beautiful Isle</a></td><td class="first">Somewhere the sun is shining</td></tr>
+      <tr><td class="num">377</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/377" target="_blank" rel="noopener">Beautiful</a></td><td class="first">Beautiful robes so white</td></tr>
+      <tr><td class="num">378</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/378" target="_blank" rel="noopener">Trusting Jesus, That Is All</a></td><td class="first">Simply trusting ev&#x27;ry day</td></tr>
+      <tr><td class="num">379</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/379" target="_blank" rel="noopener">Face to Face</a></td><td class="first">Face to face with Christ my Savior</td></tr>
+      <tr><td class="num">380</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/380" target="_blank" rel="noopener">Wonderful City</a></td><td class="first">Over the river, shining forever</td></tr>
+      <tr><td class="num">381</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/381" target="_blank" rel="noopener">Wonderful City of God</a></td><td class="first">There&#x27;s a wonderful place we call home</td></tr>
+      <tr><td class="num">382</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/382" target="_blank" rel="noopener">The Pearly White City</a></td><td class="first">There&#x27;s a holy and beautiful city</td></tr>
+      <tr><td class="num">383</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/383" target="_blank" rel="noopener">I&#x27;m Going Thru, Jesus</a></td><td class="first">Lord, I have started to walk in the light</td></tr>
+      <tr><td class="num">384</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/384" target="_blank" rel="noopener">Where We&#x27;ll Never Grow Old</a></td><td class="first">I have heard of a land on the far away strand</td></tr>
+      <tr><td class="num">385</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/385" target="_blank" rel="noopener">I Have Heard of a Land</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">386</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/386" target="_blank" rel="noopener">I&#x27;ll Be Satisfied</a></td><td class="first">When my soul is singing in that promised land above</td></tr>
+      <tr><td class="num">387</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/387" target="_blank" rel="noopener">Beyond This Land of Parting</a></td><td class="first">Beyond this land of parting, losing and leaving</td></tr>
+      <tr><td class="num">388</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/388" target="_blank" rel="noopener">The Sinless Summerland</a></td><td class="first">I am longing for the coming of the snow white angel band</td></tr>
+      <tr><td class="num">389</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/389" target="_blank" rel="noopener">Where the Roses Never Fade</a></td><td class="first">I am going to a city</td></tr>
+      <tr><td class="num">390</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/390" target="_blank" rel="noopener">Sometime</a></td><td class="first">Sometime the shadows will be gone</td></tr>
+      <tr><td class="num">391</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/391" target="_blank" rel="noopener">The Garden of Eden in Glory</a></td><td class="first">There&#x27;s a garden of Eden in glory</td></tr>
+      <tr><td class="num">392</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/392" target="_blank" rel="noopener">An Empty Mansion</a></td><td class="first">Here I labor and toil as I look for a home</td></tr>
+      <tr><td class="num">393</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/393" target="_blank" rel="noopener">Mansions Over the Hilltop</a></td><td class="first">I&#x27;m satisfied with just a cottage below</td></tr>
+      <tr><td class="num">394</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/394" target="_blank" rel="noopener">Above the Bright Blue</a></td><td class="first">There&#x27;s a beautiful place called heaven</td></tr>
+      <tr><td class="num">395</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/395" target="_blank" rel="noopener">Beulah Land</a></td><td class="first">I&#x27;ll reach the land of corn and wine</td></tr>
+      <tr><td class="num">396</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/396" target="_blank" rel="noopener">Camping Toward Canaan&#x27;s Land</a></td><td class="first">I will leave this land of bondage with its earthly treasures</td></tr>
+      <tr><td class="num">397</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/397" target="_blank" rel="noopener">Precious Memories</a></td><td class="first">Precious mem&#x27;ries, unseen angels</td></tr>
+      <tr><td class="num">398</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/398" target="_blank" rel="noopener">Everybody Will Be Happy Over There</a></td><td class="first">There&#x27;s a happy land of promise over in the great beyond</td></tr>
+      <tr><td class="num">399</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/399" target="_blank" rel="noopener">Sweet By and By</a></td><td class="first">There&#x27;s a land that is fairer than day</td></tr>
+      <tr><td class="num">400</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/400" target="_blank" rel="noopener">He&#x27;ll Wipe All Tears Away</a></td><td class="first">As day by day I journey</td></tr>
+      <tr><td class="num">401</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/401" target="_blank" rel="noopener">Here We Are But Straying Pilgrims</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">402</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/402" target="_blank" rel="noopener">God Shall Wipe Away All Tears</a></td><td class="first">When we reach that home and lay our burdens down</td></tr>
+      <tr><td class="num">403</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/403" target="_blank" rel="noopener">No Tears in Heaven</a></td><td class="first">No tears in heaven, no sorrows given</td></tr>
+      <tr><td class="num">404</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/404" target="_blank" rel="noopener">No Shadows in Heaven</a></td><td class="first">There&#x27;ll be no dark shadows in heaven</td></tr>
+      <tr><td class="num">405</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/405" target="_blank" rel="noopener">No Disappointment In Heaven</a></td><td class="first">There&#x27;s no disappointment in heaven</td></tr>
+      <tr><td class="num">406</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/406" target="_blank" rel="noopener">Savior, Grant Me Rest and Peace</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">407</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/407" target="_blank" rel="noopener">No Night There</a></td><td class="first">In the land of fadeless day</td></tr>
+      <tr><td class="num">408</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/408" target="_blank" rel="noopener">The Unclouded Day</a></td><td class="first">O they tell me of a home far beyond the skies</td></tr>
+      <tr><td class="num">409</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/409" target="_blank" rel="noopener">Where They Need No Sun</a></td><td class="first">When my earthly day is waning</td></tr>
+      <tr><td class="num">410</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/410" target="_blank" rel="noopener">Good Morning in Glory</a></td><td class="first">The night is fast passing</td></tr>
+      <tr><td class="num">411</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/411" target="_blank" rel="noopener">When I Get to the End of the Way</a></td><td class="first">The sands have been washed in the footprints</td></tr>
+      <tr><td class="num">412</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/412" target="_blank" rel="noopener">There Are Lights By the Shore</a></td><td class="first">There are lights by the shore of that country</td></tr>
+      <tr><td class="num">413</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/413" target="_blank" rel="noopener">There Will Be Light at the River</a></td><td class="first">After the life paths we&#x27;re treading</td></tr>
+      <tr><td class="num">414</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/414" target="_blank" rel="noopener">Shall We Gather at the River?</a></td><td class="first">Shall we gather at the river</td></tr>
+      <tr><td class="num">415</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/415" target="_blank" rel="noopener">Shall We Meet Beyond the River</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">416</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/416" target="_blank" rel="noopener">Just Over the River</a></td><td class="first">Just over the river, just over the river</td></tr>
+      <tr><td class="num">417</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/417" target="_blank" rel="noopener">From Every Stormy Wind</a></td><td class="first">From ev&#x27;ry stormy wind that blows</td></tr>
+      <tr><td class="num">418</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/418" target="_blank" rel="noopener">Just a Little While</a></td><td class="first">Soon this life will all be over</td></tr>
+      <tr><td class="num">419</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/419" target="_blank" rel="noopener">Inside the Gate</a></td><td class="first">Saved ones in glory are waiting for me</td></tr>
+      <tr><td class="num">420</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/420" target="_blank" rel="noopener">Inside the Gates of Home</a></td><td class="first">Inside the gates of home, sweet home</td></tr>
+      <tr><td class="num">421</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/421" target="_blank" rel="noopener">Where the Gates Swing Outward Never</a></td><td class="first">Just a few more days to be filled with praise</td></tr>
+      <tr><td class="num">422</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/422" target="_blank" rel="noopener">The Sunset Gate</a></td><td class="first">When the toils of earth are o&#x27;er</td></tr>
+      <tr><td class="num">423</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/423" target="_blank" rel="noopener">Over the Sunset Sea</a></td><td class="first">Darkness is falling, the night draweth nigh</td></tr>
+      <tr><td class="num">424</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/424" target="_blank" rel="noopener">Beyond the Sunset</a></td><td class="first">Beyond the sunset&#x27;s radiant glow</td></tr>
+      <tr><td class="num">425</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/425" target="_blank" rel="noopener">Beyond the Sunset</a></td><td class="first">Beyond the sunset, O blissful morning</td></tr>
+      <tr><td class="num">426</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/426" target="_blank" rel="noopener">God&#x27;s Tomorrow</a></td><td class="first">God&#x27;s tomorrow is a day of gladness</td></tr>
+      <tr><td class="num">427</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/427" target="_blank" rel="noopener">Good Night and Good Morning</a></td><td class="first">When comes to the weary a blessed release</td></tr>
+      <tr><td class="num">428</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/428" target="_blank" rel="noopener">Sunrise</a></td><td class="first">When I shall come to the end of my way</td></tr>
+      <tr><td class="num">429</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/429" target="_blank" rel="noopener">O That Will Be Glory</a></td><td class="first">When all my labors and trials are o&#x27;er</td></tr>
+      <tr><td class="num">430</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/430" target="_blank" rel="noopener">Only a Shadow Between</a></td><td class="first">I have a home in a fair summerland</td></tr>
+      <tr><td class="num">431</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/431" target="_blank" rel="noopener">When the Sun Goes Down</a></td><td class="first">We are going home to rest</td></tr>
+      <tr><td class="num">432</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/432" target="_blank" rel="noopener">Where the Soul Never Dies</a></td><td class="first">To Canaan&#x27;s land I&#x27;m on my way</td></tr>
+      <tr><td class="num">433</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/433" target="_blank" rel="noopener">Rest for the Weary</a></td><td class="first">In the Christian&#x27;s home in glory</td></tr>
+      <tr><td class="num">434</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/434" target="_blank" rel="noopener">Looking to Thee</a></td><td class="first">Looking to Thee from day to day</td></tr>
+      <tr><td class="num">435</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/435" target="_blank" rel="noopener">Beautiful Valley of Eden</a></td><td class="first">Beautiful valley of Eden!</td></tr>
+      <tr><td class="num">436</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/436" target="_blank" rel="noopener">Paradise Valley</a></td><td class="first">As I travel thru life with its trouble and strife</td></tr>
+      <tr><td class="num">437</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/437" target="_blank" rel="noopener">Where Could I Go?</a></td><td class="first">Living below in this old sinful world</td></tr>
+      <tr><td class="num">438</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/438" target="_blank" rel="noopener">We are Going Down the Valley</a></td><td class="first">We are going down the valley, one by one</td></tr>
+      <tr><td class="num">439</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/439" target="_blank" rel="noopener">Light in the Valley</a></td><td class="first">When my latest sun shall set</td></tr>
+      <tr><td class="num">440</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/440" target="_blank" rel="noopener">The Crown of Righteousness</a></td><td class="first">I am thinking today of that beautiful land</td></tr>
+      <tr><td class="num">441</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/441" target="_blank" rel="noopener">Meet Me There</a></td><td class="first">On the happy, golden shore, where the faithful part no more</td></tr>
+      <tr><td class="num">442</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/442" target="_blank" rel="noopener">Singing Redemption&#x27;s Song</a></td><td class="first">Angels are singing redemption&#x27;s sweet song</td></tr>
+      <tr><td class="num">443</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/443" target="_blank" rel="noopener">Take the World, But Give Me Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">444</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/444" target="_blank" rel="noopener">Sing to Me of Heaven</a></td><td class="first">Sing to me of heaven, sing that song of peace</td></tr>
+      <tr><td class="num">445</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/445" target="_blank" rel="noopener">There Is a Habitation</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">446</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/446" target="_blank" rel="noopener">Fadeless Treasures</a></td><td class="first">Tho&#x27; I&#x27;m but a pilgrim, my fortune is great</td></tr>
+      <tr><td class="num">447</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/447" target="_blank" rel="noopener">Riches of Love</a></td><td class="first">The treasures of earth are not mine</td></tr>
+      <tr><td class="num">448</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/448" target="_blank" rel="noopener">Unsearchable Riches</a></td><td class="first">O, the unsearchable riches of Christ</td></tr>
+      <tr><td class="num">449</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/449" target="_blank" rel="noopener">The True Riches</a></td><td class="first">Jesus Christ, the blessed Lamb</td></tr>
+      <tr><td class="num">450</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/450" target="_blank" rel="noopener">Alone at Eve</a></td><td class="first">Walking alone at eve and viewing the skies afar</td></tr>
+      <tr><td class="num">451</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/451" target="_blank" rel="noopener">There Is a Sea</a></td><td class="first">There is a sea which day by day</td></tr>
+      <tr><td class="num">452</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/452" target="_blank" rel="noopener">Wonderful Grace of Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">453</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/453" target="_blank" rel="noopener">Saved By Grace</a></td><td class="first">Some day the silver cord will break</td></tr>
+      <tr><td class="num">454</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/454" target="_blank" rel="noopener">Grace Greater than Our Sins</a></td><td class="first">Marvelous grace of our loving Lord</td></tr>
+      <tr><td class="num">455</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/455" target="_blank" rel="noopener">I&#x27;ll Live in Glory</a></td><td class="first">I&#x27;d like to stay here longer than man&#x27;s allotted days</td></tr>
+      <tr><td class="num">456</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/456" target="_blank" rel="noopener">We&#x27;ll Never Say Good-Bye</a></td><td class="first">With friends on earth we meet in gladness</td></tr>
+      <tr><td class="num">457</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/457" target="_blank" rel="noopener">Just Over in the Glory-Land</a></td><td class="first">I&#x27;ve a home prepared where the saints abide</td></tr>
+      <tr><td class="num">458</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/458" target="_blank" rel="noopener">Just Outside the Door</a></td><td class="first">O weary soul, the gate is near</td></tr>
+      <tr><td class="num">459</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/459" target="_blank" rel="noopener">The Glory-Land Way</a></td><td class="first">I&#x27;m in the way, the bright and shining way</td></tr>
+      <tr><td class="num">460</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/460" target="_blank" rel="noopener">I Won&#x27;t Have to Cross Jordan Alone</a></td><td class="first">When I come to the river at ending of day</td></tr>
+      <tr><td class="num">461</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/461" target="_blank" rel="noopener">On Jordan&#x27;s Stormy Banks</a></td><td class="first">On Jordan&#x27;s stormy banks I stand</td></tr>
+      <tr><td class="num">462</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/462" target="_blank" rel="noopener">Lead Me Gently Home, Father</a></td><td class="first">Lead me gently home, Father, lead me gently home</td></tr>
+      <tr><td class="num">463</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/463" target="_blank" rel="noopener">The New Song</a></td><td class="first">It thrills my soul to hear the songs of praise</td></tr>
+      <tr><td class="num">464</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/464" target="_blank" rel="noopener">Promise to the Faithful</a></td><td class="first">God so loved us that He gave</td></tr>
+      <tr><td class="num">465</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/465" target="_blank" rel="noopener">Sweet Peace, the Gift of God&#x27;s Love</a></td><td class="first">There comes to my heart one sweet strain</td></tr>
+      <tr><td class="num">466</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/466" target="_blank" rel="noopener">Wonderful Peace</a></td><td class="first">Far away in the depths of my spirit tonight</td></tr>
+      <tr><td class="num">467</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/467" target="_blank" rel="noopener">Wonderful Peace</a></td><td class="first">Coming to Jesus, my Savior, I found</td></tr>
+      <tr><td class="num">468</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/468" target="_blank" rel="noopener">He Whispers Sweet Peace to Me</a></td><td class="first">Sometimes when misgivings darken the day</td></tr>
+      <tr><td class="num">469</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/469" target="_blank" rel="noopener">He&#x27;ll Understand and Say &quot;Well Done&quot;</a></td><td class="first">If when you give the best of your service</td></tr>
+      <tr><td class="num">470</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/470" target="_blank" rel="noopener">I Know My Heavenly Father Knows</a></td><td class="first">I know my heav&#x27;nly Father knows</td></tr>
+      <tr><td class="num">471</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/471" target="_blank" rel="noopener">All Things Work Together for Good</a></td><td class="first">Whatever may come to me</td></tr>
+      <tr><td class="num">472</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/472" target="_blank" rel="noopener">Sometime We&#x27;ll Understand</a></td><td class="first">Not now, but in the coming years</td></tr>
+      <tr><td class="num">473</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/473" target="_blank" rel="noopener">Farther Along</a></td><td class="first">Tempted and tried we&#x27;re oft made to wonder</td></tr>
+      <tr><td class="num">474</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/474" target="_blank" rel="noopener">His Eye is on the Sparrow</a></td><td class="first">Why should I feel discouraged</td></tr>
+      <tr><td class="num">475</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/475" target="_blank" rel="noopener">Thou Thinkest, Lord, of Me</a></td><td class="first">Amid the trials which I meet</td></tr>
+      <tr><td class="num">476</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/476" target="_blank" rel="noopener">Sweeter as the Years Go By</a></td><td class="first">Of Jesus&#x27; love that sought me</td></tr>
+      <tr><td class="num">477</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/477" target="_blank" rel="noopener">Blessed Assurance</a></td><td class="first">Blessed assurance, Jesus is mine</td></tr>
+      <tr><td class="num">478</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/478" target="_blank" rel="noopener">The Hollow of God&#x27;s Hand</a></td><td class="first">I am safe, whatever may betide me</td></tr>
+      <tr><td class="num">479</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/479" target="_blank" rel="noopener">I Know God&#x27;s Promise is True</a></td><td class="first">For God so loved this sinful world</td></tr>
+      <tr><td class="num">480</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/480" target="_blank" rel="noopener">Have You Counted the Cost?</a></td><td class="first">There&#x27;s a line that is drawn by rejecting our Lord</td></tr>
+      <tr><td class="num">481</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/481" target="_blank" rel="noopener">It Pays to Serve Jesus</a></td><td class="first">The service of Jesus true pleasure affords</td></tr>
+      <tr><td class="num">482</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/482" target="_blank" rel="noopener">Sunlight and Shadows</a></td><td class="first">Following storm clouds, cometh the sunlight</td></tr>
+      <tr><td class="num">483</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/483" target="_blank" rel="noopener">After the Shadows</a></td><td class="first">After the midnight, morning will greet us</td></tr>
+      <tr><td class="num">484</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/484" target="_blank" rel="noopener">When Morning Comes</a></td><td class="first">Trials dark on ev&#x27;ry hand, and we cannot understand</td></tr>
+      <tr><td class="num">485</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/485" target="_blank" rel="noopener">Does Jesus Care?</a></td><td class="first">Does Jesus care when my heart is pained</td></tr>
+      <tr><td class="num">486</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/486" target="_blank" rel="noopener">Somebody Cares</a></td><td class="first">Somebody knows when your heart aches</td></tr>
+      <tr><td class="num">487</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/487" target="_blank" rel="noopener">Somebody Cares</a></td><td class="first">Somebody cares when your heart aches</td></tr>
+      <tr><td class="num">488</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/488" target="_blank" rel="noopener">Never Alone</a></td><td class="first">I&#x27;ve seen the lightning flashing</td></tr>
+      <tr><td class="num">489</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/489" target="_blank" rel="noopener">How Can I Be Lonely?</a></td><td class="first">One is walking with me over life&#x27;s uneven way</td></tr>
+      <tr><td class="num">490</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/490" target="_blank" rel="noopener">Under His Wings</a></td><td class="first">Under His wings I am safely abiding</td></tr>
+      <tr><td class="num">491</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/491" target="_blank" rel="noopener">In the Shadow of His Wings</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">492</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/492" target="_blank" rel="noopener">In the Shadow of His Wings</a></td><td class="first">There&#x27;s a place of rest where my soul can sing</td></tr>
+      <tr><td class="num">493</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/493" target="_blank" rel="noopener">The Touch of His Hand On Mine</a></td><td class="first">There are days so dark that I seek in vain</td></tr>
+      <tr><td class="num">494</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/494" target="_blank" rel="noopener">Safe in the Arms of Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">495</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/495" target="_blank" rel="noopener">We Have an Anchor</a></td><td class="first">Will your anchor hold in the storms of life</td></tr>
+      <tr><td class="num">496</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/496" target="_blank" rel="noopener">The Haven of Rest</a></td><td class="first">My soul in sad exile was out on life&#x27;s sea</td></tr>
+      <tr><td class="num">497</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/497" target="_blank" rel="noopener">Rescue the Perishing</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">498</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/498" target="_blank" rel="noopener">Throw Out the Life-Line</a></td><td class="first">Throw out the life line across the dark wave</td></tr>
+      <tr><td class="num">499</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/499" target="_blank" rel="noopener">He Is Able to Deliver Thee</a></td><td class="first">&#x27;Tis the grandest theme thru the ages rung</td></tr>
+      <tr><td class="num">500</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/500" target="_blank" rel="noopener">The Gift of the Spirit</a></td><td class="first">The Father kind above</td></tr>
+      <tr><td class="num">501</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/501" target="_blank" rel="noopener">Give Me the Bible</a></td><td class="first">Give me the Bible, star of gladness gleaming</td></tr>
+      <tr><td class="num">502</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/502" target="_blank" rel="noopener">There&#x27;s a Book</a></td><td class="first">There&#x27;s a book which surpasses the sages</td></tr>
+      <tr><td class="num">503</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/503" target="_blank" rel="noopener">My Precious Bible</a></td><td class="first">Like a Star of the morning in its beauty</td></tr>
+      <tr><td class="num">504</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/504" target="_blank" rel="noopener">Day is Dying in the West</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">505</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/505" target="_blank" rel="noopener">Seeds of Promise</a></td><td class="first">O, scatter seeds of loving deeds</td></tr>
+      <tr><td class="num">506</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/506" target="_blank" rel="noopener">Scattering Precious Seed</a></td><td class="first">Scattering precious seed by the wayside</td></tr>
+      <tr><td class="num">507</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/507" target="_blank" rel="noopener">Sowing the Seed of the Kingdom</a></td><td class="first">Are you sowing the seed of the kingdom, brother</td></tr>
+      <tr><td class="num">508</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/508" target="_blank" rel="noopener">You Will Reap What You Sow</a></td><td class="first">Brother, what of the seed you are sowing</td></tr>
+      <tr><td class="num">509</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/509" target="_blank" rel="noopener">What Shall the Harvest Be?</a></td><td class="first">Sowing the seed by the daylight fair</td></tr>
+      <tr><td class="num">510</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/510" target="_blank" rel="noopener">He Bore the Cross for Me</a></td><td class="first">There&#x27;s not a friend to me like Jesus</td></tr>
+      <tr><td class="num">511</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/511" target="_blank" rel="noopener">Harvest Time</a></td><td class="first">Arise, the Master calls for thee</td></tr>
+      <tr><td class="num">512</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/512" target="_blank" rel="noopener">The World&#x27;s Bible</a></td><td class="first">Christ has no hands but our hands</td></tr>
+      <tr><td class="num">513</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/513" target="_blank" rel="noopener">When the Harvest is Past</a></td><td class="first">When the harvest is past and the summer is o&#x27;er</td></tr>
+      <tr><td class="num">514</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/514" target="_blank" rel="noopener">Fairest Lord Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">515</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/515" target="_blank" rel="noopener">When the Reaping Is Done</a></td><td class="first">In the harvest field we are toiling today</td></tr>
+      <tr><td class="num">516</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/516" target="_blank" rel="noopener">I Bring My Sins to Thee</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">517</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/517" target="_blank" rel="noopener">Why Stand Ye Idle?</a></td><td class="first">Why stand ye idle all day long?</td></tr>
+      <tr><td class="num">518</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/518" target="_blank" rel="noopener">It Is Enough</a></td><td class="first">It is enough with His Word to comply</td></tr>
+      <tr><td class="num">519</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/519" target="_blank" rel="noopener">Let Jesus Dwell Within Your Soul</a></td><td class="first">O, will you now from sighing cease</td></tr>
+      <tr><td class="num">520</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/520" target="_blank" rel="noopener">I&#x27;m Not Ashamed</a></td><td class="first">I&#x27;m not ashamed to own that Jesus came and died on Calvary</td></tr>
+      <tr><td class="num">521</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/521" target="_blank" rel="noopener">I&#x27;m Not Ashamed to Own My Lord</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">522</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/522" target="_blank" rel="noopener">Jesus Saves</a></td><td class="first">We have heard the joyful sound</td></tr>
+      <tr><td class="num">523</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/523" target="_blank" rel="noopener">Drifting too Far from the Shore</a></td><td class="first">Out on the perilous deep</td></tr>
+      <tr><td class="num">524</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/524" target="_blank" rel="noopener">Drifting Down</a></td><td class="first">You are drifting far from shore, leaning on an idle oar</td></tr>
+      <tr><td class="num">525</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/525" target="_blank" rel="noopener">Too Late</a></td><td class="first">Too late, t&#x27;will be for you to cry</td></tr>
+      <tr><td class="num">526</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/526" target="_blank" rel="noopener">Drifting Along</a></td><td class="first">Soul you are drifting along on the tide</td></tr>
+      <tr><td class="num">527</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/527" target="_blank" rel="noopener">Let the Lower Lights Be Burning</a></td><td class="first">Brightly beams our Father&#x27;s mercy</td></tr>
+      <tr><td class="num">528</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/528" target="_blank" rel="noopener">Seeking the Lost</a></td><td class="first">Seeking the lost, yes, kindly entreating</td></tr>
+      <tr><td class="num">529</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/529" target="_blank" rel="noopener">Bring Them In</a></td><td class="first">Hark! &#x27;tis the Shepherd&#x27;s voice I hear</td></tr>
+      <tr><td class="num">530</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/530" target="_blank" rel="noopener">Seeking for Me</a></td><td class="first">Jesus, my Savior, to Bethlehem came</td></tr>
+      <tr><td class="num">531</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/531" target="_blank" rel="noopener">Nothing Between</a></td><td class="first">Nothing between my soul and the Savior</td></tr>
+      <tr><td class="num">532</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/532" target="_blank" rel="noopener">Master, the Tempest Is Raging</a></td><td class="first">Master the tempest is raging!</td></tr>
+      <tr><td class="num">533</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/533" target="_blank" rel="noopener">The Gate Ajar for Me</a></td><td class="first">There is a gate that stands ajar</td></tr>
+      <tr><td class="num">534</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/534" target="_blank" rel="noopener">Whispering Hope</a></td><td class="first">There&#x27;s light in the valley of shadows</td></tr>
+      <tr><td class="num">535</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/535" target="_blank" rel="noopener">Whispering Hope</a></td><td class="first">Soft as the voice of an angel</td></tr>
+      <tr><td class="num">536</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/536" target="_blank" rel="noopener">In the Hour of Trial</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">537</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/537" target="_blank" rel="noopener">The Light of the World Is Jesus</a></td><td class="first">The whole world was lost in the darkness of sin</td></tr>
+      <tr><td class="num">538</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/538" target="_blank" rel="noopener">The Need of the World Is Jesus</a></td><td class="first">There never was one like the Savior of men</td></tr>
+      <tr><td class="num">539</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/539" target="_blank" rel="noopener">Why Will You in Bondage Stay?</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">540</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/540" target="_blank" rel="noopener">There Is a Way</a></td><td class="first">There is a way, the gospel way</td></tr>
+      <tr><td class="num">541</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/541" target="_blank" rel="noopener">The Only Way</a></td><td class="first">Would you be freed from your burden of sin</td></tr>
+      <tr><td class="num">542</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/542" target="_blank" rel="noopener">Only One Way</a></td><td class="first">There is only one way to the kingdom of God</td></tr>
+      <tr><td class="num">543</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/543" target="_blank" rel="noopener">Only Give Me Jesus</a></td><td class="first">Trav&#x27;ling down life&#x27;s pilgrim way</td></tr>
+      <tr><td class="num">544</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/544" target="_blank" rel="noopener">Blessed Be the Fountain</a></td><td class="first">Blessed be the Fountain of blood</td></tr>
+      <tr><td class="num">545</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/545" target="_blank" rel="noopener">O Thou Fount of Every Blessing</a></td><td class="first">O thou fount of ev&#x27;ry blessing</td></tr>
+      <tr><td class="num">546</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/546" target="_blank" rel="noopener">The Way of the Cross Leads Home</a></td><td class="first">I must needs go home by the way of the cross</td></tr>
+      <tr><td class="num">547</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/547" target="_blank" rel="noopener">Ye Must Be Born Again</a></td><td class="first">A Ruler once came to Jesus by night</td></tr>
+      <tr><td class="num">548</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/548" target="_blank" rel="noopener">The Hope Set Before You</a></td><td class="first">Lay hold on the hope set before you</td></tr>
+      <tr><td class="num">549</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/549" target="_blank" rel="noopener">Sweet Will of God</a></td><td class="first">My stubborn will at last hath yielded</td></tr>
+      <tr><td class="num">550</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/550" target="_blank" rel="noopener">Fear Not, Little Flock</a></td><td class="first">Fear not, little flock, says the Savior divine</td></tr>
+      <tr><td class="num">551</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/551" target="_blank" rel="noopener">Do All in the Name of the Lord</a></td><td class="first">Whate&#x27;er you do in word or deed</td></tr>
+      <tr><td class="num">552</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/552" target="_blank" rel="noopener">Once for All</a></td><td class="first">Free from the law, O happy condition</td></tr>
+      <tr><td class="num">553</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/553" target="_blank" rel="noopener">Sweeter than All</a></td><td class="first">Christ will me His aid afford</td></tr>
+      <tr><td class="num">554</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/554" target="_blank" rel="noopener">Down in the Valley</a></td><td class="first">Are you dwelling in the sunlight?</td></tr>
+      <tr><td class="num">555</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/555" target="_blank" rel="noopener">The Gospel Is for All</a></td><td class="first">Of one the Lord has made the race</td></tr>
+      <tr><td class="num">556</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/556" target="_blank" rel="noopener">As the Life of a Flower</a></td><td class="first">As the life of a flow&#x27;r</td></tr>
+      <tr><td class="num">557</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/557" target="_blank" rel="noopener">What Will Your Answer Be?</a></td><td class="first">Some day you&#x27;ll stand at the bar on high</td></tr>
+      <tr><td class="num">558</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/558" target="_blank" rel="noopener">Tomorrow May Mean Good-by</a></td><td class="first">We never know at the dawn of day</td></tr>
+      <tr><td class="num">559</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/559" target="_blank" rel="noopener">&#x27;Tis So Sweet to Trust in Jesus</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">560</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/560" target="_blank" rel="noopener">The Ninety and Nine</a></td><td class="first">There were ninety and nine, that safely lay</td></tr>
+      <tr><td class="num">561</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/561" target="_blank" rel="noopener">It is Well With My Soul</a></td><td class="first">When peace, like a river, attendeth my way</td></tr>
+      <tr><td class="num">562</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/562" target="_blank" rel="noopener">If the Light Has Gone Out</a></td><td class="first">When the sun of your life has gone down</td></tr>
+      <tr><td class="num">563</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/563" target="_blank" rel="noopener">Send the light</a></td><td class="first">There&#x27;s a call comes ringing o&#x27;er the restless wave</td></tr>
+      <tr><td class="num">564</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/564" target="_blank" rel="noopener">Watching You</a></td><td class="first">All along on the road to the soul&#x27;s true abode</td></tr>
+      <tr><td class="num">565</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/565" target="_blank" rel="noopener">What Would You Give in Exchange?</a></td><td class="first">Brother afar from the Savior today</td></tr>
+      <tr><td class="num">566</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/566" target="_blank" rel="noopener">More Abundantly</a></td><td class="first">Are you trusting Jesus, all along the way?</td></tr>
+      <tr><td class="num">567</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/567" target="_blank" rel="noopener">Is My Name Written There?</a></td><td class="first">Lord, I care not for riches, neither silver nor gold</td></tr>
+      <tr><td class="num">568</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/568" target="_blank" rel="noopener">A New Name in Glory</a></td><td class="first">I was once a sinner, but I came</td></tr>
+      <tr><td class="num">569</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/569" target="_blank" rel="noopener">I Shall be Like Him</a></td><td class="first">When I shall reach the more excellent glory</td></tr>
+      <tr><td class="num">570</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/570" target="_blank" rel="noopener">Joy Among the Angels</a></td><td class="first">There is joy in heav&#x27;n among the angels</td></tr>
+      <tr><td class="num">571</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/571" target="_blank" rel="noopener">Bringing in the Sheaves</a></td><td class="first">Sowing in the morning, sowing seeds of kindness</td></tr>
+      <tr><td class="num">572</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/572" target="_blank" rel="noopener">Christ for the World We Sing</a></td><td class="first">Christ for the world! we sing</td></tr>
+      <tr><td class="num">573</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/573" target="_blank" rel="noopener">I shall Not Be Moved</a></td><td class="first">Glory, hallelujah, I shall not be moved</td></tr>
+      <tr><td class="num">574</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/574" target="_blank" rel="noopener">At Calvary</a></td><td class="first">Years I spent in vanity and pride</td></tr>
+      <tr><td class="num">575</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/575" target="_blank" rel="noopener">Sunshine in the Soul</a></td><td class="first">There&#x27;s sunshine in my soul today</td></tr>
+      <tr><td class="num">576</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/576" target="_blank" rel="noopener">Sunlight</a></td><td class="first">I wandered in the shades of night</td></tr>
+      <tr><td class="num">577</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/577" target="_blank" rel="noopener">Heavenly Sunlight</a></td><td class="first">Walking in sunlight, all of my journey</td></tr>
+      <tr><td class="num">578</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/578" target="_blank" rel="noopener">This Is My Father&#x27;s World</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">579</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/579" target="_blank" rel="noopener">Give Me Thy Heart</a></td><td class="first">&quot;Give Me thy heart,&quot; says the Father above</td></tr>
+      <tr><td class="num">580</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/580" target="_blank" rel="noopener">Come Unto Me</a></td><td class="first">O heart bowed down with sorrow</td></tr>
+      <tr><td class="num">581</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/581" target="_blank" rel="noopener">If Your Heart Keeps Right</a></td><td class="first">If the dark shadows gather</td></tr>
+      <tr><td class="num">582</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/582" target="_blank" rel="noopener">The Heart Shall Reap in Joy</a></td><td class="first">Some golden day the heart shall reap</td></tr>
+      <tr><td class="num">583</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/583" target="_blank" rel="noopener">If You Keep Your Heart Singing</a></td><td class="first">You will have a helper near and no foe will give you fear</td></tr>
+      <tr><td class="num">584</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/584" target="_blank" rel="noopener">In My Heart There Rings a Melody</a></td><td class="first">I have a song that Jesus gave me</td></tr>
+      <tr><td class="num">585</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/585" target="_blank" rel="noopener">His Love is in My Heart to Stay</a></td><td class="first">Since I gave my heart to Jesus, life is meaning more to me</td></tr>
+      <tr><td class="num">586</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/586" target="_blank" rel="noopener">The Garden of My Heart</a></td><td class="first">There&#x27;s a sacred and hallowed retreat</td></tr>
+      <tr><td class="num">587</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/587" target="_blank" rel="noopener">You May Have the Joy-Bells</a></td><td class="first">You may have the joybells ringing in your heart</td></tr>
+      <tr><td class="num">588</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/588" target="_blank" rel="noopener">I Come to Thee</a></td><td class="first">O Lord, I come to thee</td></tr>
+      <tr><td class="num">589</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/589" target="_blank" rel="noopener">In the Desert of Sorrow and Sin</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">590</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/590" target="_blank" rel="noopener">A New Creature</a></td><td class="first">Buried with Christ, my blessed Redeemer</td></tr>
+      <tr><td class="num">591</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/591" target="_blank" rel="noopener">Buried With Christ</a></td><td class="first">Buried with Christ, and raised with Him too</td></tr>
+      <tr><td class="num">592</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/592" target="_blank" rel="noopener">O Happy Day</a></td><td class="first">O happy day that fixed my choice</td></tr>
+      <tr><td class="num">593</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/593" target="_blank" rel="noopener">Free Waters</a></td><td class="first">There&#x27;s a fountain free, &#x27;tis for you and me</td></tr>
+      <tr><td class="num">594</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/594" target="_blank" rel="noopener">Jesus Will Give You Rest</a></td><td class="first">Will you come, will you come</td></tr>
+      <tr><td class="num">595</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/595" target="_blank" rel="noopener">Blessed Are They That Do His Commandments</a></td><td class="first">Blessed are they who do his commandments</td></tr>
+      <tr><td class="num">596</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/596" target="_blank" rel="noopener">God Is Calling the Prodigal</a></td><td class="first">God is calling the prodigal, come without delay</td></tr>
+      <tr><td class="num">597</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/597" target="_blank" rel="noopener">God Calling Yet</a></td><td class="first">God calling yet! shall I not hear?</td></tr>
+      <tr><td class="num">598</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/598" target="_blank" rel="noopener">Lord, I&#x27;m Coming Home</a></td><td class="first">I&#x27;ve wandered far away from God</td></tr>
+      <tr><td class="num">599</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/599" target="_blank" rel="noopener">Come to Jesus Today</a></td><td class="first">Come to Jesus! He will save you</td></tr>
+      <tr><td class="num">600</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/600" target="_blank" rel="noopener">Jesus is Calling</a></td><td class="first">Jesus is tenderly calling thee home</td></tr>
+      <tr><td class="num">601</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/601" target="_blank" rel="noopener">Jesus is Calling Today, Calling, Calling</a></td><td class="first">Jesus is calling, calling, calling</td></tr>
+      <tr><td class="num">602</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/602" target="_blank" rel="noopener">Whosoever Will</a></td><td class="first">&quot;Whosoever heareth,&quot; shout, shout the sound</td></tr>
+      <tr><td class="num">603</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/603" target="_blank" rel="noopener">Jesus, I Come</a></td><td class="first">Out of my bondage, sorrow and night</td></tr>
+      <tr><td class="num">604</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/604" target="_blank" rel="noopener">I Am Coming, Lord</a></td><td class="first">I hear Thy welcome voice</td></tr>
+      <tr><td class="num">605</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/605" target="_blank" rel="noopener">Just As I Am</a></td><td class="first">Just as I am, without one plea</td></tr>
+      <tr><td class="num">606</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/606" target="_blank" rel="noopener">Jesus Paid It All</a></td><td class="first">I hear the Savior say</td></tr>
+      <tr><td class="num">607</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/607" target="_blank" rel="noopener">All Things Are Ready</a></td><td class="first">&quot;All things are ready,&quot; come to the feast</td></tr>
+      <tr><td class="num">608</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/608" target="_blank" rel="noopener">Are You Ready?</a></td><td class="first">Soon the ev&#x27;ning shadows falling</td></tr>
+      <tr><td class="num">609</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/609" target="_blank" rel="noopener">Don&#x27;t You Want to Be Ready?</a></td><td class="first">O there is a time when the message will come</td></tr>
+      <tr><td class="num">610</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/610" target="_blank" rel="noopener">Shall I Crucify Him?</a></td><td class="first">Shall I crucify my Savior</td></tr>
+      <tr><td class="num">611</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/611" target="_blank" rel="noopener">Though Your Sins Be as Scarlet</a></td><td class="first">Tho&#x27; your sins be as scarlet</td></tr>
+      <tr><td class="num">612</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/612" target="_blank" rel="noopener">Whiter Than Snow</a></td><td class="first">Lord Jesus, I long to be perfectly whole</td></tr>
+      <tr><td class="num">613</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/613" target="_blank" rel="noopener">Are You Washed in the Blood?</a></td><td class="first">Have you been to Jesus for the cleansing pow&#x27;r?</td></tr>
+      <tr><td class="num">614</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/614" target="_blank" rel="noopener">Who at My Door Is Standing</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">615</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/615" target="_blank" rel="noopener">The Great Physician</a></td><td class="first">The great Physician now is near</td></tr>
+      <tr><td class="num">616</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/616" target="_blank" rel="noopener">Let Him in</a></td><td class="first">There&#x27;s a Stranger at the door</td></tr>
+      <tr><td class="num">617</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/617" target="_blank" rel="noopener">Make Room in Your Heart for Jesus</a></td><td class="first">The Savior has knocked at your heart&#x27;s door in vain</td></tr>
+      <tr><td class="num">618</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/618" target="_blank" rel="noopener">Let Jesus Come Into Your Heart</a></td><td class="first">If you are tired of the load of your sin</td></tr>
+      <tr><td class="num">619</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/619" target="_blank" rel="noopener">Since Jesus Came Into My Heart</a></td><td class="first">What a wonderful change in my life has been wro&#x27;t</td></tr>
+      <tr><td class="num">620</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/620" target="_blank" rel="noopener">Only Trust Him</a></td><td class="first">Come, ev&#x27;ry soul by sin oppressed</td></tr>
+      <tr><td class="num">621</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/621" target="_blank" rel="noopener">Have You Any Room for Jesus?</a></td><td class="first">Have you any room for Jesus</td></tr>
+      <tr><td class="num">622</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/622" target="_blank" rel="noopener">Soul, a Savior Thou Art Needing</a></td><td class="first">Soul, a Savior thou art needing!</td></tr>
+      <tr><td class="num">623</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/623" target="_blank" rel="noopener">Why Do You Wait?</a></td><td class="first">Why do you wait, dear sinner?</td></tr>
+      <tr><td class="num">624</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/624" target="_blank" rel="noopener">Why Keep Jesus Waiting?</a></td><td class="first">Why keep Jesus waiting</td></tr>
+      <tr><td class="num">625</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/625" target="_blank" rel="noopener">Why Not Now?</a></td><td class="first">While we pray and while we plead</td></tr>
+      <tr><td class="num">626</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/626" target="_blank" rel="noopener">O What Will You Do With Jesus?</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">627</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/627" target="_blank" rel="noopener">Would You Believe?</a></td><td class="first">If you could see Christ standing here tonight</td></tr>
+      <tr><td class="num">628</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/628" target="_blank" rel="noopener">Are You Coming to Jesus Tonight?</a></td><td class="first">The voice of the Savior says &quot;Come&quot;</td></tr>
+      <tr><td class="num">629</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/629" target="_blank" rel="noopener">Oh, Why Not To-night?</a></td><td class="first">O do not let the Word depart</td></tr>
+      <tr><td class="num">630</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/630" target="_blank" rel="noopener">Are You Coming Home Tonight?</a></td><td class="first">Are you coming Home, ye wand&#x27;rers</td></tr>
+      <tr><td class="num">631</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/631" target="_blank" rel="noopener">I Heard the Voice of Jesus Say</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">632</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/632" target="_blank" rel="noopener">Time Enough Yet</a></td><td class="first">O soul of mine, be not alarmed</td></tr>
+      <tr><td class="num">633</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/633" target="_blank" rel="noopener">Prepare to Meet Thy God</a></td><td class="first">Careless soul, why will you linger</td></tr>
+      <tr><td class="num">634</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/634" target="_blank" rel="noopener">Where Will You Spend Eternity ?</a></td><td class="first">Where will you spend eternity</td></tr>
+      <tr><td class="num">635</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/635" target="_blank" rel="noopener">I Am Coming to the Cross</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">636</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/636" target="_blank" rel="noopener">Only a Step</a></td><td class="first">Hear the sweet voice of Jesus say</td></tr>
+      <tr><td class="num">637</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/637" target="_blank" rel="noopener">Will Jesus Find Us Watching?</a></td><td class="first">When Jesus comes to reward his servants</td></tr>
+      <tr><td class="num">638</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/638" target="_blank" rel="noopener">His Wondrous Mercy</a></td><td class="first">O wand&#x27;rer hear the Savior&#x27;s call</td></tr>
+      <tr><td class="num">639</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/639" target="_blank" rel="noopener">Where He Leads Me</a></td><td class="first">I can hear my Savior calling</td></tr>
+      <tr><td class="num">640</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/640" target="_blank" rel="noopener">Softly and Tenderly</a></td><td class="first">Softly and tenderly Jesus is calling</td></tr>
+      <tr><td class="num">641</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/641" target="_blank" rel="noopener">Come, Sinner, Come</a></td><td class="first">While thru his word He calls you</td></tr>
+      <tr><td class="num">642</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/642" target="_blank" rel="noopener">I Am Resolved</a></td><td class="first">I am resolved no longer to linger</td></tr>
+      <tr><td class="num">643</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/643" target="_blank" rel="noopener">Christ Receiveth Sinful Men</a></td><td class="first">Sinners Jesus will receive</td></tr>
+      <tr><td class="num">644</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/644" target="_blank" rel="noopener">Trust and Obey</a></td><td class="first">When we walk with the Lord</td></tr>
+      <tr><td class="num">645</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/645" target="_blank" rel="noopener">When the Saints Go Marching In</a></td><td class="first">I&#x27;m just a weary pilgrim</td></tr>
+      <tr><td class="num">646</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/646" target="_blank" rel="noopener">Just a Little Talk With Jesus</a></td><td class="first">I once was lost in sin but Jesus took me in</td></tr>
+      <tr><td class="num">647</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/647" target="_blank" rel="noopener">Almost Persuaded</a></td><td class="first">&quot;Almost persuaded&quot; now to believe</td></tr>
+      <tr><td class="num">648</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/648" target="_blank" rel="noopener">He Bore It All</a></td><td class="first">My precious Savior suffered pain and agony</td></tr>
+      <tr><td class="num">649</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/649" target="_blank" rel="noopener">I Gave My Life for Thee</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">650</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/650" target="_blank" rel="noopener">Salvation Has Been Brought Down</a></td><td class="first">Jesus gave his life a ransom yonder on Calvary</td></tr>
+      <tr><td class="num">651</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/651" target="_blank" rel="noopener">On the Jericho Road</a></td><td class="first">As you travel along on the Jericho road</td></tr>
+      <tr><td class="num">652</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/652" target="_blank" rel="noopener">How Sweet, How Heavenly, Is the Sight</a></td><td class="first">How sweet, how heavenly is the sight</td></tr>
+      <tr><td class="num">653</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/653" target="_blank" rel="noopener">Sing and Be Happy</a></td><td class="first">If the skies above you are gray</td></tr>
+      <tr><td class="num">654</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/654" target="_blank" rel="noopener">Abide With Me</a></td><td class="first">Abide with me! fast falls the eventide</td></tr>
+      <tr><td class="num">655</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/655" target="_blank" rel="noopener">God Be With You</a></td><td class="first">God be with you till we meet again</td></tr>
+      <tr><td class="num">656</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/656" target="_blank" rel="noopener">Blest Be the Tie</a></td><td class="first">Blest be the tie that binds</td></tr>
+      <tr><td class="num">657</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/657" target="_blank" rel="noopener">God Will Take Care of You</a></td><td class="first">Be not dismayed whate&#x27;er betide</td></tr>
+      <tr><td class="num">658</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/658" target="_blank" rel="noopener">Jesus Is Mine</a></td><td class="first">Fade, fade, each earthly joy</td></tr>
+      <tr><td class="num">659</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/659" target="_blank" rel="noopener">Now the Day is Over</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">660</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/660" target="_blank" rel="noopener">Tarry With Me</a></td><td class="first">Tarry with me, O my Savior</td></tr>
+      <tr><td class="num">661</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/661" target="_blank" rel="noopener">Take the Name of Jesus With You</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">662</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/662" target="_blank" rel="noopener">Won&#x27;t That Be a Happy Meeting?</a></td><td class="first">In this world we have our burdens</td></tr>
+      <tr><td class="num">663</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/663" target="_blank" rel="noopener">Gazing Upward Into Heaven</a></td><td class="first"><span class="dash">&mdash;</span></td></tr>
+      <tr><td class="num">664</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/664" target="_blank" rel="noopener">On Zion&#x27;s Glorious Summit</a></td><td class="first">On Zion&#x27;s glorious summit stood</td></tr>
+      <tr><td class="num">665</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/665" target="_blank" rel="noopener">If We Never Meet Again</a></td><td class="first">Soon we&#x27;ll come to the end of life&#x27;s journey</td></tr>
+      <tr><td class="num">666</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/666" target="_blank" rel="noopener">Jesus Is Coming Soon</a></td><td class="first">Troublesome times are here, filling men&#x27;s hearts with fear</td></tr>
+      <tr><td class="num">667</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/667" target="_blank" rel="noopener">Lord, I Believe</a></td><td class="first">When we behold the wonders of creation</td></tr>
+      <tr><td class="num">668</td><td class="title"><a href="https://hymnary.org/hymn/SS4C1956/668" target="_blank" rel="noopener">Our God, He Is Alive</a></td><td class="first">There is, beyond the azure blue</td></tr>
+      </tbody>
+    </table>
+    <nav class="index-nav" aria-label="Other hymnal indexes">
+      <h2>Song indexes for the other hymnals</h2>
+      <ul>
+      <li><a href="https://songleaderapp.com/praise-for-the-lord-song-index.html">Praise for the Lord song index</a> (990 songs)</li>
+      <li><a href="https://songleaderapp.com/songs-of-faith-and-praise-song-index.html">Songs of Faith and Praise song index</a> (1031 songs)</li>
+      <li><a href="https://songleaderapp.com/hymns-for-worship-song-index.html">Hymns for Worship song index</a> (703 songs)</li>
+      <li><a href="https://songleaderapp.com/psalms-hymns-and-spiritual-songs-song-index.html">Psalms, Hymns, and Spiritual Songs song index</a> (850 songs)</li>
+      <li><a href="https://songleaderapp.com/songs-of-the-church-song-index.html">Songs of the Church song index</a> (741 songs)</li>
+      </ul>
+    </nav>
+  </main>
+  <footer>
+    <span><a href="/">Open Song Leader</a> &middot; <a href="/changelog.html">Changelog</a> &middot; <a href="/guide.html">User Guide</a></span>
+    <span>Song Leader &mdash; free for Church of Christ song leaders</span>
+  </footer>
+</body>
+</html>
