@@ -1353,11 +1353,11 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     const data = await loadPdLyrics();
 
     // Guard against rapid song switching while pd_lyrics.json is loading
-    if (!data || !state.currentSong || state.currentSong.id !== expectedId) {
+    if (!data || state.selectedId !== expectedId) {
       return;
     }
 
-    const bookCode = String(hymn.book || state.currentBook || "").toLowerCase();
+    const bookCode = String(hymn.bookId || hymn.bookCode || "").toLowerCase();
     const numStr = String(hymn.number_str || hymn.number || "").trim();
     const lookupKeys = [
       `${bookCode}:${numStr}`,
