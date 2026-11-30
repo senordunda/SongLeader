@@ -1402,7 +1402,7 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     });
 
     if (el.lyricsCountBadge) {
-      el.lyricsCountBadge.textContent = `${sections.length} ${sections.length === 1 ? "section" : "sections"}`;
+      el.lyricsCountBadge.textContent = "Tap to expand";
     }
     el.lyricsGroup.classList.remove("hidden");
   }
