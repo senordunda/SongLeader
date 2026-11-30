@@ -1,4 +1,4 @@
-const CACHE_NAME = 'songleader-core-v38';
+const CACHE_NAME = 'songleader-core-v39';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
@@ -72,8 +72,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy B1: Network-first for public changelog so updates surface promptly
-  if (url.origin === self.location.origin && (url.pathname === '/changelog.html' || url.pathname === '/guide.html')) {
+  // Strategy B1: Network-first for public content pages so updates surface promptly
+  const NETWORK_FIRST_PAGES = ['/changelog.html', '/guide.html',
+    '/praise-for-the-lord-song-index.html',
+    '/songs-of-faith-and-praise-song-index.html',
+    '/hymns-for-worship-song-index.html',
+    '/sacred-selections-song-index.html',
+    '/psalms-hymns-and-spiritual-songs-song-index.html',
+    '/songs-of-the-church-song-index.html'];
+  if (url.origin === self.location.origin && NETWORK_FIRST_PAGES.includes(url.pathname)) {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
