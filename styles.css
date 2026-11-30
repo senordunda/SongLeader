@@ -4736,6 +4736,10 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
    Public Domain Lyrics Card
    ========================================================================== */
 
+#lyricsGroup {
+  margin-bottom: 14px;
+}
+
 .lyrics-details {
   width: 100%;
 }
@@ -4763,7 +4767,8 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 
 .lyrics-summary .meta-label::before {
   content: "▸";
-  font-size: 0.78rem;
+  font-size: 1.15rem;
+  line-height: 1;
   color: var(--accent);
   transition: transform 0.15s ease;
 }
