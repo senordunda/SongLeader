@@ -5069,3 +5069,7 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 .qb-slot-row.is-drag-over {
   box-shadow: 0 -2px 0 0 var(--accent);
 }
+
+#songPickerModal {
+  z-index: 2000;
+}
