@@ -2535,6 +2535,8 @@ Add it to this songlist anyway?`
     });
   }
 
+let qbLastQueryKey = "";
+
   async function runQuickBuildGenerate() {
     const pool = getQuickBuildPool();
     if (pool.length === 0) {
@@ -2547,6 +2549,11 @@ Add it to this songlist anyway?`
 
     const sermonTopicNorm = normalizeTopicKey(el.qbTopicSelect.value);
     const keywords = parseQuickBuildKeywords(el.qbKeywordsInput.value);
+    const favOnly = Boolean(el.qbFavOnlyToggle && el.qbFavOnlyToggle.checked);
+    const queryKey = `${sermonTopicNorm}|${keywords.join(",")}|${favOnly}|${pool.length}`;
+    const isRepeatPress = queryKey === qbLastQueryKey;
+    qbLastQueryKey = queryKey;
+
     const lyricsData = keywords.length > 0 ? await loadPdLyrics() : pdLyricsCache;
 
     // Reserve locked/manually chosen songs first
@@ -2558,7 +2565,7 @@ Add it to this songlist anyway?`
       }
     });
 
-    // Fill unlocked slots (process Lord's Supper & Invitation first so they get priority)
+    // Process Lord's Supper & Invitation first so they get priority
     const order = state.qbSlots
       .map((s, idx) => ({ idx, kind: classifyQuickBuildRole(s.slot) }))
       .sort((a, b) => {
@@ -2571,6 +2578,34 @@ Add it to this songlist anyway?`
       const slotObj = state.qbSlots[idx];
       if (slotObj.locked && slotObj.hymnId) return;
 
+      const canCycleExisting =
+        isRepeatPress &&
+        slotObj.scoredSlot === slotObj.slot &&
+        Array.isArray(slotObj.candidates) &&
+        slotObj.candidates.length > 1 &&
+        slotObj.hymnId;
+
+      if (canCycleExisting) {
+        const total = slotObj.candidates.length;
+        let picked = false;
+        for (let step = 1; step <= total; step++) {
+          const nextIdx = (slotObj.candIndex + step) % total;
+          const candId = slotObj.candidates[nextIdx];
+          const candHymn = state.hymnMap.get(String(candId));
+          if (candHymn && !isHymnUsedInSet(candHymn, usedKeys)) {
+            slotObj.candIndex = nextIdx;
+            slotObj.hymnId = candId;
+            markHymnUsedInSet(candHymn, usedKeys);
+            filled++;
+            picked = true;
+            break;
+          }
+        }
+        if (picked) return;
+      }
+
+      // Fresh score for new criteria, empty slot, or changed role
+      const prevId = slotObj.hymnId;
       const ranked = pool
         .filter((h) => !isHymnUsedInSet(h, usedKeys))
         .map((h) => ({
@@ -2580,9 +2615,15 @@ Add it to this songlist anyway?`
         .sort((a, b) => b.score - a.score);
 
       slotObj.candidates = ranked.slice(0, 25).map((r) => r.hymn.id);
+      slotObj.scoredSlot = slotObj.slot;
       slotObj.candIndex = 0;
+
+      if (slotObj.candidates.length > 1 && slotObj.candidates[0] === prevId) {
+        slotObj.candIndex = 1;
+      }
+
       if (slotObj.candidates.length > 0) {
-        const chosenId = slotObj.candidates[0];
+        const chosenId = slotObj.candidates[slotObj.candIndex];
         slotObj.hymnId = chosenId;
         const chosenHymn = state.hymnMap.get(String(chosenId));
         if (chosenHymn) markHymnUsedInSet(chosenHymn, usedKeys);
