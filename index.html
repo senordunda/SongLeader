@@ -236,6 +236,12 @@
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
                 </svg>
               </button>
+              <button type="button" id="openQuickBuildBtn" class="btn-icon-subtle btn-quick-build-trigger" aria-label="Quick Build Songlist" title="Quick Build Songlist">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path d="M12 2l2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+    <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" fill="currentColor" />
+  </svg>
+</button>
               <button type="button" id="newSetlistBtn" class="btn-primary btn-sm">+ New Service</button>
             </div>
           </div>
@@ -1244,6 +1250,74 @@
       </div>
     </div>
   </div>
+
+  <!-- Quick Build Songlist Modal -->
+<div id="quickBuildModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quickBuildTitle">
+  <div class="modal-dialog modal-wide modal-quick-build">
+    <div class="modal-header">
+      <div class="qb-header-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" class="qb-sparkle-icon" aria-hidden="true">
+          <path d="M12 2l2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" fill="currentColor" />
+        </svg>
+        <h2 id="quickBuildTitle">Quick Build</h2>
+      </div>
+      <button type="button" id="closeQuickBuildBtn" class="modal-close" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="qb-body">
+      <div class="form-row-2">
+        <div class="form-field">
+          <label for="qbServiceName">Service Name</label>
+          <input type="text" id="qbServiceName" class="form-input" placeholder="Sunday AM" value="Sunday AM" autocomplete="off" />
+        </div>
+        <div class="form-field">
+          <label for="qbServiceDate">Date</label>
+          <input type="date" id="qbServiceDate" class="form-input" />
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-field">
+          <label for="qbTopicSelect">Sermon Topic (optional)</label>
+          <select id="qbTopicSelect" class="form-select">
+            <option value="">— Any Topic —</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="qbKeywordsInput">Keywords (up to 3, comma-separated)</label>
+          <input type="text" id="qbKeywordsInput" class="form-input" placeholder="e.g. peace, promise, trust" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="qb-options-bar">
+        <label class="qb-fav-toggle" for="qbFavOnlyToggle">
+          <input type="checkbox" id="qbFavOnlyToggle" class="toggle-checkbox" checked />
+          <span>Favorites only</span>
+        </label>
+        <div class="qb-template-actions">
+          <button type="button" id="qbSaveTemplateBtn" class="btn-icon-subtle" title="Save current roles as default template" aria-label="Save current roles as default template">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <polyline points="17 21 17 13 7 13 7 21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <polyline points="7 3 7 8 15 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" id="qbAddSlotBtn" class="btn-secondary btn-sm" title="Add another role slot">+ Slot</button>
+        </div>
+      </div>
+
+      <div id="qbSlotsList" class="qb-slots-list"></div>
+
+      <p id="qbStatusMsg" class="qb-status-msg hidden" aria-live="polite"></p>
+    </div>
+
+    <div class="qb-footer">
+      <button type="button" id="qbGenerateBtn" class="btn-secondary">Fill Slots</button>
+      <button type="button" id="qbCreateSetlistBtn" class="btn-primary">Create Songlist</button>
+    </div>
+  </div>
+</div>
 
   <!-- Lightweight Toast (e.g. "Press back again to exit") -->
   <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>

@@ -37,6 +37,7 @@
     HIDE_SEARCH_FOOTER: "pftl_hide_search_footer_v1",
     HIDE_DONT_SING: "pftl_hide_dont_sing_v1",
     HIDE_TOPIC_FILTERS: "pftl_hide_topic_filters_v1",
+    QUICK_BUILD_TEMPLATE: "pftl_quick_build_template_v1",
   };
 
   const START_NOTE_DEFS = {
@@ -405,6 +406,16 @@
     pickerMode: "setlist", // 'setlist' | 'history'
     historyQuery: "",
 
+    quickBuildTemplate: loadJSON(STORAGE_KEYS.QUICK_BUILD_TEMPLATE, [
+      "Opening",
+      "Lord's Supper",
+      "Before Sermon",
+      "Invitation",
+      "Closing",
+    ]),
+    qbSlots: [], // [{ slot, hymnId, locked, candidates, candIndex }]
+    qbPickingSlotIndex: -1,
+
     manualKey: "C Major",
     highResLoaded: false,
     cachedHighResUrls: new Set(),
@@ -491,6 +502,21 @@
     customRoleError: document.getElementById("customRoleError"),
     customRolesList: document.getElementById("customRolesList"),
     defaultRolesToggleList: document.getElementById("defaultRolesToggleList"),
+
+    openQuickBuildBtn: document.getElementById("openQuickBuildBtn"),
+    quickBuildModal: document.getElementById("quickBuildModal"),
+    closeQuickBuildBtn: document.getElementById("closeQuickBuildBtn"),
+    qbServiceName: document.getElementById("qbServiceName"),
+    qbServiceDate: document.getElementById("qbServiceDate"),
+    qbTopicSelect: document.getElementById("qbTopicSelect"),
+    qbKeywordsInput: document.getElementById("qbKeywordsInput"),
+    qbFavOnlyToggle: document.getElementById("qbFavOnlyToggle"),
+    qbSaveTemplateBtn: document.getElementById("qbSaveTemplateBtn"),
+    qbAddSlotBtn: document.getElementById("qbAddSlotBtn"),
+    qbSlotsList: document.getElementById("qbSlotsList"),
+    qbStatusMsg: document.getElementById("qbStatusMsg"),
+    qbGenerateBtn: document.getElementById("qbGenerateBtn"),
+    qbCreateSetlistBtn: document.getElementById("qbCreateSetlistBtn"),
 
     // History tab
     logSongHistoryBtn: document.getElementById("logSongHistoryBtn"),
@@ -2296,6 +2322,426 @@ Add it to this songlist anyway?`
     if (el.elementPickerModal) el.elementPickerModal.classList.add("hidden");
   }
 
+  // =========================================================================
+  // Quick Build Songlist Generator
+  // =========================================================================
+  const QB_ROLE_RULES = {
+    lordsSupper: {
+      weight: 1000,
+      topics: [
+        "lord's supper:remembrance",
+        "lord's supper:observance",
+        "lord's supper",
+        "jesus:death",
+        "jesus:blood",
+        "cross",
+        "gethsemane",
+        "sacrifice",
+      ],
+    },
+    invitation: {
+      weight: 120,
+      topics: [
+        "invitation",
+        "gospel",
+        "salvation",
+        "forgiveness",
+        "confession of sin",
+        "jesus:savior",
+        "christians:commitment",
+      ],
+    },
+    opening: {
+      weight: 45,
+      topics: [
+        "praise:god, the father",
+        "praise:jesus christ",
+        "worship",
+        "christians:joy",
+        "christians:thanksgiving",
+      ],
+    },
+    offering: {
+      weight: 45,
+      topics: [
+        "christians:thanksgiving",
+        "christians:work & service",
+        "benevolence",
+        "stewardship",
+      ],
+    },
+    closing: {
+      weight: 45,
+      topics: [
+        "closing hymns",
+        "heaven:eternal home",
+        "unity & peace",
+        "refuge & rest",
+      ],
+    },
+  };
+
+  function classifyQuickBuildRole(slotName) {
+    const low = String(slotName || "").toLowerCase();
+    if (low.includes("supper") || low.includes("communion")) return "lordsSupper";
+    if (low.includes("invit")) return "invitation";
+    if (low.includes("open")) return "opening";
+    if (low.includes("offer") || low.includes("giving")) return "offering";
+    if (low.includes("clos")) return "closing";
+    if (low.includes("sermon") || low.includes("lesson")) return "beforeSermon";
+    return "general";
+  }
+
+  function getHymnDedupKeys(hymn) {
+    const keys = new Set([String(hymn.id)]);
+    if (Array.isArray(hymn.also_in)) {
+      hymn.also_in.forEach((ref) => {
+        if (ref && ref.id) keys.add(String(ref.id));
+      });
+    }
+    return keys;
+  }
+
+  function isHymnUsedInSet(hymn, usedKeys) {
+    for (const k of getHymnDedupKeys(hymn)) {
+      if (usedKeys.has(k)) return true;
+    }
+    return false;
+  }
+
+  function markHymnUsedInSet(hymn, usedKeys) {
+    for (const k of getHymnDedupKeys(hymn)) {
+      usedKeys.add(k);
+    }
+  }
+
+  function parseQuickBuildKeywords(raw) {
+    return String(raw || "")
+      .split(",")
+      .map((k) => normalizeForSearch(k))
+      .filter(Boolean)
+      .slice(0, 3);
+  }
+
+  function getPdLyricsTextForHymn(hymn, lyricsData) {
+    if (!lyricsData || !hymn || !hymn.is_public_domain) return "";
+    const bookCode = String(hymn.bookId || hymn.bookCode || "").toLowerCase();
+    const numStr = String(hymn.number_str || hymn.number || "").trim();
+    const slug =
+      (lyricsData.by_id && lyricsData.by_id[`${bookCode}:${numStr}`]) ||
+      (lyricsData.by_id && lyricsData.by_id[String(hymn.id || "").toLowerCase()]);
+    const entry = slug && lyricsData.lyrics ? lyricsData.lyrics[slug] : null;
+    if (!entry || !Array.isArray(entry.sections)) return "";
+    return normalizeForSearch(entry.sections.map((s) => s.text || "").join(" "));
+  }
+
+  function scoreHymnForSlot(hymn, slotName, sermonTopicNorm, keywords, lyricsData) {
+    let score = Math.random() * 10; // light tie-breaker
+    const roleKind = classifyQuickBuildRole(slotName);
+
+    // 1. Role-to-Topic weighting
+    const roleCfg = QB_ROLE_RULES[roleKind];
+    if (roleCfg) {
+      const matchesRole = roleCfg.topics.some((t) => hymn._topicSet.has(t));
+      if (matchesRole) {
+        score += roleCfg.weight;
+      }
+    }
+
+    // 2. Sermon topic match
+    if (sermonTopicNorm && hymn._topicSet.has(sermonTopicNorm)) {
+      score += (roleKind === "beforeSermon" || roleKind === "general") ? 60 : 25;
+    }
+
+    // 3. Up to 3 keywords (title/first line, topics/scriptures, PD lyrics)
+    if (keywords.length > 0) {
+      let lyricsNorm = null;
+      keywords.forEach((kw) => {
+        if (hymn._titleNorm.includes(kw) || hymn._altNorm.includes(kw) || hymn._firstLineNorm.includes(kw)) {
+          score += 35;
+        } else if (hymn._metaNorm.includes(kw)) {
+          score += 25;
+        } else {
+          if (lyricsNorm === null) lyricsNorm = getPdLyricsTextForHymn(hymn, lyricsData);
+          if (lyricsNorm && lyricsNorm.includes(kw)) score += 15;
+        }
+      });
+    }
+
+    // 4. 30-day recency boost
+    const lastDate = state.lastSungMap.get(hymn.id);
+    if (!lastDate || daysSinceISO(lastDate) > 30) {
+      score += 30;
+    }
+
+    return score;
+  }
+
+  function populateQuickBuildTopics() {
+    if (!el.qbTopicSelect) return;
+    const prev = el.qbTopicSelect.value;
+    const topicSet = new Set();
+    getBrowsableHymns().forEach((h) => {
+      h.topics.forEach((t) => topicSet.add(t));
+    });
+    const sorted = Array.from(topicSet).sort((a, b) => a.localeCompare(b));
+    el.qbTopicSelect.innerHTML = '<option value="">— Any Topic —</option>';
+    sorted.forEach((t) => {
+      const opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = t;
+      el.qbTopicSelect.appendChild(opt);
+    });
+    if (prev && topicSet.has(prev)) el.qbTopicSelect.value = prev;
+  }
+
+  function openQuickBuildModal() {
+    if (!el.quickBuildModal) return;
+    populateQuickBuildTopics();
+    el.qbServiceName.value = "Sunday AM";
+    el.qbServiceDate.value = getNextSundayISO();
+    el.qbKeywordsInput.value = "";
+    el.qbFavOnlyToggle.checked = state.favorites.size > 0;
+    el.qbStatusMsg.classList.add("hidden");
+
+    const roles = Array.isArray(state.quickBuildTemplate) && state.quickBuildTemplate.length > 0
+      ? state.quickBuildTemplate
+      : ["Opening", "Lord's Supper", "Before Sermon", "Invitation", "Closing"];
+
+    state.qbSlots = roles.map((slot) => ({
+      slot,
+      hymnId: null,
+      locked: false,
+      candidates: [],
+      candIndex: 0,
+    }));
+
+    renderQuickBuildSlots();
+    el.quickBuildModal.classList.remove("hidden");
+  }
+
+  function closeQuickBuildModal() {
+    if (el.quickBuildModal) el.quickBuildModal.classList.add("hidden");
+    state.qbPickingSlotIndex = -1;
+  }
+
+  function getQuickBuildPool() {
+    const favOnly = el.qbFavOnlyToggle && el.qbFavOnlyToggle.checked;
+    return state.hymns.filter((h) => {
+      if (!state.showSupplement && isSupplement(h)) return false;
+      if (state.dontSing[h.id]) return false;
+      if (favOnly && !state.favorites.has(h.id)) return false;
+      return true;
+    });
+  }
+
+  async function runQuickBuildGenerate() {
+    const pool = getQuickBuildPool();
+    if (pool.length === 0) {
+      el.qbStatusMsg.textContent = el.qbFavOnlyToggle.checked
+        ? "No favorited songs available. Uncheck 'Favorites only' or add favorites first."
+        : "No eligible songs available in the active hymnal.";
+      el.qbStatusMsg.classList.remove("hidden");
+      return;
+    }
+
+    const sermonTopicNorm = normalizeTopicKey(el.qbTopicSelect.value);
+    const keywords = parseQuickBuildKeywords(el.qbKeywordsInput.value);
+    const lyricsData = keywords.length > 0 ? await loadPdLyrics() : pdLyricsCache;
+
+    // Reserve locked/manually chosen songs first
+    const usedKeys = new Set();
+    state.qbSlots.forEach((s) => {
+      if (s.locked && s.hymnId) {
+        const h = state.hymnMap.get(String(s.hymnId));
+        if (h) markHymnUsedInSet(h, usedKeys);
+      }
+    });
+
+    // Fill unlocked slots (process Lord's Supper & Invitation first so they get priority)
+    const order = state.qbSlots
+      .map((s, idx) => ({ idx, kind: classifyQuickBuildRole(s.slot) }))
+      .sort((a, b) => {
+        const rank = (k) => (k === "lordsSupper" ? 0 : k === "invitation" ? 1 : 2);
+        return rank(a.kind) - rank(b.kind);
+      });
+
+    let filled = 0;
+    order.forEach(({ idx }) => {
+      const slotObj = state.qbSlots[idx];
+      if (slotObj.locked && slotObj.hymnId) return;
+
+      const ranked = pool
+        .filter((h) => !isHymnUsedInSet(h, usedKeys))
+        .map((h) => ({
+          hymn: h,
+          score: scoreHymnForSlot(h, slotObj.slot, sermonTopicNorm, keywords, lyricsData),
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      slotObj.candidates = ranked.slice(0, 25).map((r) => r.hymn.id);
+      slotObj.candIndex = 0;
+      if (slotObj.candidates.length > 0) {
+        const chosenId = slotObj.candidates[0];
+        slotObj.hymnId = chosenId;
+        const chosenHymn = state.hymnMap.get(String(chosenId));
+        if (chosenHymn) markHymnUsedInSet(chosenHymn, usedKeys);
+        filled++;
+      } else {
+        slotObj.hymnId = null;
+      }
+    });
+
+    el.qbStatusMsg.textContent = `Filled ${filled} slot${filled === 1 ? "" : "s"}. Use Shuffle or Pick to fine-tune.`;
+    el.qbStatusMsg.classList.remove("hidden");
+    renderQuickBuildSlots();
+  }
+
+  function shuffleQuickBuildSlot(slotIndex) {
+    const slotObj = state.qbSlots[slotIndex];
+    if (!slotObj || !Array.isArray(slotObj.candidates) || slotObj.candidates.length <= 1) return;
+
+    const usedByOthers = new Set();
+    state.qbSlots.forEach((s, i) => {
+      if (i !== slotIndex && s.hymnId) {
+        const h = state.hymnMap.get(String(s.hymnId));
+        if (h) markHymnUsedInSet(h, usedByOthers);
+      }
+    });
+
+    const total = slotObj.candidates.length;
+    for (let step = 1; step <= total; step++) {
+      const nextIdx = (slotObj.candIndex + step) % total;
+      const candId = slotObj.candidates[nextIdx];
+      const candHymn = state.hymnMap.get(String(candId));
+      if (candHymn && !isHymnUsedInSet(candHymn, usedByOthers)) {
+        slotObj.candIndex = nextIdx;
+        slotObj.hymnId = candId;
+        renderQuickBuildSlots();
+        return;
+      }
+    }
+  }
+
+  function renderQuickBuildSlots() {
+    if (!el.qbSlotsList) return;
+    el.qbSlotsList.innerHTML = "";
+
+    const frag = document.createDocumentFragment();
+    state.qbSlots.forEach((slotObj, idx) => {
+      const row = document.createElement("div");
+      row.className = "qb-slot-row" + (slotObj.locked ? " is-locked" : "");
+
+      const top = document.createElement("div");
+      top.className = "qb-slot-top";
+
+      const roleSel = document.createElement("select");
+      roleSel.className = "slot-select qb-role-select";
+      populateSlotSelect(roleSel, slotObj.slot);
+      roleSel.addEventListener("change", () => {
+        slotObj.slot = roleSel.value;
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "qb-slot-actions";
+
+      // Shuffle icon button
+      const shufBtn = document.createElement("button");
+      shufBtn.type = "button";
+      shufBtn.className = "qb-icon-btn";
+      shufBtn.title = "Shuffle to next match";
+      shufBtn.setAttribute("aria-label", "Shuffle to next match");
+      shufBtn.disabled = slotObj.locked || !slotObj.candidates || slotObj.candidates.length <= 1;
+      shufBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><polyline points="16 3 21 3 21 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="20" x2="21" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="21 16 21 21 16 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="15" y1="15" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="4" x2="9" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      shufBtn.addEventListener("click", () => shuffleQuickBuildSlot(idx));
+
+      // Manual pick icon button
+      const pickBtn = document.createElement("button");
+      pickBtn.type = "button";
+      pickBtn.className = "qb-icon-btn";
+      pickBtn.title = "Pick song manually";
+      pickBtn.setAttribute("aria-label", "Pick song manually");
+      pickBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      pickBtn.addEventListener("click", () => {
+        state.qbPickingSlotIndex = idx;
+        openSongPicker("quickbuild");
+      });
+
+      // Lock / Unlock icon button
+      const lockBtn = document.createElement("button");
+      lockBtn.type = "button";
+      lockBtn.className = "qb-icon-btn" + (slotObj.locked ? " is-active" : "");
+      lockBtn.title = slotObj.locked ? "Unlock slot" : "Lock slot";
+      lockBtn.setAttribute("aria-label", slotObj.locked ? "Unlock slot" : "Lock slot");
+      lockBtn.disabled = !slotObj.hymnId;
+      lockBtn.innerHTML = slotObj.locked
+        ? '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      lockBtn.addEventListener("click", () => {
+        slotObj.locked = !slotObj.locked;
+        renderQuickBuildSlots();
+      });
+
+      // Remove slot icon button
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "qb-icon-btn is-remove";
+      rmBtn.title = "Remove slot";
+      rmBtn.setAttribute("aria-label", "Remove slot");
+      rmBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      rmBtn.addEventListener("click", () => {
+        state.qbSlots.splice(idx, 1);
+        renderQuickBuildSlots();
+      });
+
+      actions.appendChild(shufBtn);
+      actions.appendChild(pickBtn);
+      actions.appendChild(lockBtn);
+      actions.appendChild(rmBtn);
+
+      top.appendChild(roleSel);
+      top.appendChild(actions);
+
+      const songRow = document.createElement("div");
+      const h = slotObj.hymnId ? state.hymnMap.get(String(slotObj.hymnId)) : null;
+      if (h) {
+        songRow.className = "qb-slot-song";
+        const main = document.createElement("div");
+        main.className = "qb-slot-song-main";
+
+        const num = document.createElement("span");
+        num.className = "qb-slot-num";
+        num.textContent = shouldShowBookBadgeForHymn(h) ? `${h.bookCode} #${h.number_str}` : `#${h.number_str}`;
+
+        const title = document.createElement("span");
+        title.className = "qb-slot-title";
+        title.textContent = h.title;
+
+        main.appendChild(num);
+        main.appendChild(title);
+
+        const keyTag = document.createElement("span");
+        keyTag.className = "key-tag";
+        keyTag.textContent = getEffectiveKeyForHymn(h);
+
+        songRow.appendChild(main);
+        songRow.appendChild(keyTag);
+      } else {
+        songRow.className = "qb-slot-song is-empty";
+        songRow.textContent = "Empty — tap Fill Slots or pick manually";
+      }
+
+      row.appendChild(top);
+      row.appendChild(songRow);
+      frag.appendChild(row);
+    });
+
+    el.qbSlotsList.appendChild(frag);
+  }
+
   function renderSetlistsHome() {
     const sorted = [...state.setlists].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     el.setlistsList.innerHTML = "";
@@ -3116,7 +3562,12 @@ Add it to this songlist anyway?`
 
   function openSongPicker(mode) {
     state.pickerMode = mode; // 'setlist' | 'history'
-    el.songPickerTitle.textContent = mode === "setlist" ? "Add Song to Service" : "Log Song to History";
+    el.songPickerTitle.textContent =
+      mode === "setlist"
+        ? "Add Song to Service"
+        : mode === "quickbuild"
+        ? "Pick Song for Slot"
+        : "Log Song to History";
     el.pickerSlotRow.classList.toggle("hidden", mode !== "setlist");
     if (mode === "setlist") populateSlotSelect(el.pickerSlotSelect);
     el.songPickerInput.value = "";
@@ -3183,10 +3634,18 @@ Add it to this songlist anyway?`
       btn.appendChild(info);
       btn.appendChild(key);
 
-      btn.addEventListener("click", () => {
+     btn.addEventListener("click", () => {
         if (state.pickerMode === "setlist") {
           const added = addHymnToSetlist(state.activeSetlistId, h.id, el.pickerSlotSelect.value);
           if (added) closeSongPicker();
+        } else if (state.pickerMode === "quickbuild") {
+          const slotObj = state.qbSlots[state.qbPickingSlotIndex];
+          if (slotObj) {
+            slotObj.hymnId = h.id;
+            slotObj.locked = true;
+            renderQuickBuildSlots();
+          }
+          closeSongPicker();
         } else {
           closeSongPicker();
           openMarkSungModal(h.id);
@@ -3825,7 +4284,8 @@ Add it to this songlist anyway?`
         hiddenDefaultRoles: state.hiddenDefaultRoles,
         hideSearchFooter: state.hideSearchFooter,
         hideDontSing: state.hideDontSing,
-                   hideTopicFilters: state.hideTopicFilters,
+        hideTopicFilters: state.hideTopicFilters,
+        quickBuildTemplate: state.quickBuildTemplate,
       },
     };
   }
@@ -3945,6 +4405,10 @@ Add it to this songlist anyway?`
       state.hiddenDefaultRoles = d.hiddenDefaultRoles.filter((r) => typeof r === "string");
       saveJSON(STORAGE_KEYS.HIDDEN_DEFAULT_ROLES, state.hiddenDefaultRoles);
     }
+    if (Array.isArray(d.quickBuildTemplate) && d.quickBuildTemplate.length > 0) {
+               state.quickBuildTemplate = d.quickBuildTemplate.filter((r) => typeof r === "string" && r.trim());
+               saveJSON(STORAGE_KEYS.QUICK_BUILD_TEMPLATE, state.quickBuildTemplate);
+           }
     syncRoleDropdowns();
     syncSetlistFooterElementsUI();
 
@@ -4677,6 +5141,59 @@ window.addEventListener("appinstalled", () => {
       closeSetlistEditor();
     });
 
+    if (el.openQuickBuildBtn) el.openQuickBuildBtn.addEventListener("click", openQuickBuildModal);
+ if (el.closeQuickBuildBtn) el.closeQuickBuildBtn.addEventListener("click", closeQuickBuildModal);
+ if (el.quickBuildModal) {
+   el.quickBuildModal.addEventListener("click", (e) => {
+     if (e.target === el.quickBuildModal) closeQuickBuildModal();
+   });
+ }
+ if (el.qbSaveTemplateBtn) {
+   el.qbSaveTemplateBtn.addEventListener("click", () => {
+     const roles = state.qbSlots.map((s) => s.slot).filter(Boolean);
+     if (roles.length === 0) return;
+     state.quickBuildTemplate = roles;
+     saveJSON(STORAGE_KEYS.QUICK_BUILD_TEMPLATE, state.quickBuildTemplate);
+     notifyCloudDataChanged();
+     showToast("Default Quick Build template saved!", 2000);
+   });
+ }
+ if (el.qbAddSlotBtn) {
+   el.qbAddSlotBtn.addEventListener("click", () => {
+     const avail = getAvailableSongRoles();
+     state.qbSlots.push({
+       slot: avail[0] || "Other",
+       hymnId: null,
+       locked: false,
+       candidates: [],
+       candIndex: 0,
+     });
+     renderQuickBuildSlots();
+   });
+ }
+ if (el.qbGenerateBtn) el.qbGenerateBtn.addEventListener("click", runQuickBuildGenerate);
+ if (el.qbCreateSetlistBtn) {
+   el.qbCreateSetlistBtn.addEventListener("click", () => {
+     const filledItems = state.qbSlots
+       .filter((s) => s.hymnId)
+       .map((s) => ({ hymnId: String(s.hymnId), slot: s.slot }));
+     if (filledItems.length === 0) {
+       el.qbStatusMsg.textContent = "Fill or pick at least one song before creating a songlist.";
+       el.qbStatusMsg.classList.remove("hidden");
+       return;
+     }
+     const sl = createSetlist(el.qbServiceName.value, el.qbServiceDate.value);
+     const notesParts = [];
+     if (el.qbTopicSelect.value) notesParts.push(el.qbTopicSelect.value);
+     if (el.qbKeywordsInput.value.trim()) notesParts.push(el.qbKeywordsInput.value.trim());
+     sl.notes = notesParts.join(" · ");
+     sl.items = filledItems;
+     saveSetlists();
+     closeQuickBuildModal();
+     openSetlistEditor(sl.id);
+   });
+ }
+
     // Podium Runner Bar
     el.runnerPrevBtn.addEventListener("click", () => {
       if (!state.runner || state.runner.index <= 0) return;
@@ -5154,6 +5671,7 @@ window.addEventListener("appinstalled", () => {
         else if (el.listenModal && !el.listenModal.classList.contains("hidden")) closeListenModal();
         else if (state.isFullscreen) closeFullscreen();
         else if (el.pitchPipeModal && !el.pitchPipeModal.classList.contains("hidden")) closePitchPipeModal();
+        else if (el.quickBuildModal && !el.quickBuildModal.classList.contains("hidden")) closeQuickBuildModal();
       }
     });
 
@@ -5344,6 +5862,11 @@ window.addEventListener("appinstalled", () => {
                 armBackGuard();
                 return;
               }
+      if (el.quickBuildModal && !el.quickBuildModal.classList.contains("hidden")) {
+                            closeQuickBuildModal();
+                           armBackGuard();
+                           return;
+                }
 
       // 2. Exit Fullscreen sheet music overlay
       if (state.isFullscreen) {
