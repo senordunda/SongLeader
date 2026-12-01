@@ -2628,9 +2628,61 @@ Add it to this songlist anyway?`
     el.qbSlotsList.innerHTML = "";
 
     const frag = document.createDocumentFragment();
+
+    let dragFromIndex = -1;
+    let dragOverIndex = -1;
+
+    const clearDragVisuals = () => {
+      el.qbSlotsList.querySelectorAll(".qb-slot-row").forEach((r) => {
+        r.classList.remove("is-dragging", "is-drag-over");
+      });
+    };
+
+    const startSlotDrag = (e, fromIdx, rowEl) => {
+      e.preventDefault();
+      dragFromIndex = fromIdx;
+      dragOverIndex = fromIdx;
+      rowEl.classList.add("is-dragging");
+
+      const onMove = (moveEvt) => {
+        const target = document.elementFromPoint(moveEvt.clientX, moveEvt.clientY);
+        const overRow = target ? target.closest(".qb-slot-row") : null;
+        el.qbSlotsList.querySelectorAll(".qb-slot-row.is-drag-over").forEach((r) => {
+          r.classList.remove("is-drag-over");
+        });
+        if (overRow && overRow.dataset.slotIndex !== undefined) {
+          const overIdx = Number(overRow.dataset.slotIndex);
+          if (!Number.isNaN(overIdx)) {
+            dragOverIndex = overIdx;
+            if (overIdx !== dragFromIndex) overRow.classList.add("is-drag-over");
+          }
+        }
+      };
+
+      const onEnd = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onEnd);
+        window.removeEventListener("pointercancel", onEnd);
+        clearDragVisuals();
+
+        if (dragFromIndex >= 0 && dragOverIndex >= 0 && dragFromIndex !== dragOverIndex) {
+          const [moved] = state.qbSlots.splice(dragFromIndex, 1);
+          state.qbSlots.splice(dragOverIndex, 0, moved);
+          renderQuickBuildSlots();
+        }
+        dragFromIndex = -1;
+        dragOverIndex = -1;
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onEnd);
+      window.addEventListener("pointercancel", onEnd);
+    };
+
     state.qbSlots.forEach((slotObj, idx) => {
       const row = document.createElement("div");
       row.className = "qb-slot-row" + (slotObj.locked ? " is-locked" : "");
+      row.dataset.slotIndex = String(idx);
 
       const top = document.createElement("div");
       top.className = "qb-slot-top";
@@ -2702,7 +2754,20 @@ Add it to this songlist anyway?`
       actions.appendChild(lockBtn);
       actions.appendChild(rmBtn);
 
-      top.appendChild(roleSel);
+     const leftWrap = document.createElement("div");
+      leftWrap.className = "qb-slot-left";
+
+      const handle = document.createElement("span");
+      handle.className = "qb-drag-handle";
+      handle.title = "Drag to reorder";
+      handle.setAttribute("aria-label", "Drag to reorder");
+      handle.innerHTML =
+        '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="3.5" r="1.3" fill="currentColor"/><circle cx="5.5" cy="8" r="1.3" fill="currentColor"/><circle cx="10.5" cy="8" r="1.3" fill="currentColor"/><circle cx="5.5" cy="12.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="12.5" r="1.3" fill="currentColor"/></svg>';
+      handle.addEventListener("pointerdown", (e) => startSlotDrag(e, idx, row));
+
+      leftWrap.appendChild(handle);
+      leftWrap.appendChild(roleSel);
+      top.appendChild(leftWrap);
       top.appendChild(actions);
 
       const songRow = document.createElement("div");
