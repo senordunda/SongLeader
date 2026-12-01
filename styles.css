@@ -4822,14 +4822,24 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
    Quick Build Modal
    ========================================================================== */
 
+#quickBuildModal {
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
 .btn-quick-build-trigger {
   color: var(--accent);
 }
 
 .modal-quick-build {
-  max-height: 90vh;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100dvh - 24px);
+  margin: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .qb-header-title {
@@ -4846,6 +4856,9 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 .qb-body {
   padding: 14px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -4994,4 +5007,65 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid var(--border-hairline);
+}
+
+/* Prevent long topic names from pushing Keywords off the right edge */
+.modal-quick-build .form-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.modal-quick-build .form-field {
+  min-width: 0;
+}
+
+.modal-quick-build .form-input,
+.modal-quick-build .form-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+}
+
+.qb-btn-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Drag-and-drop handle and active states */
+.qb-slot-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qb-drag-handle {
+  width: 24px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.qb-drag-handle:hover {
+  color: var(--accent);
+}
+
+.qb-slot-row.is-dragging {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+.qb-slot-row.is-drag-over {
+  box-shadow: 0 -2px 0 0 var(--accent);
 }
