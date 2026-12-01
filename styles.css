@@ -266,8 +266,10 @@ body {
   display: inline;
 }
 
-/* Show full labels on wider single-column phones/tablets where list pane is >= 430px */
-@media (min-width: 430px) and (max-width: 859px) {
+/* Show full labels whenever the list pane is >= 430px wide: single-column
+   layouts at 430px+, and split-pane layouts at 860px+, where the pane is
+   fixed at 430px (half the split threshold). */
+@media (min-width: 430px) {
   .lbl-short {
     display: none;
   }
@@ -1299,7 +1301,10 @@ body {
 @media (min-width: 860px) {
   .workspace {
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
+    /* List pane is fixed at 430px in split-pane mode: half the 860px split
+       threshold. It stays 430px as the window widens; the detail pane
+       (song page / sheet music) takes the extra width. */
+    grid-template-columns: 430px minmax(0, 1fr);
   }
 
   .pane-list,
