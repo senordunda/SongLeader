@@ -5073,3 +5073,110 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 #songPickerModal {
   z-index: 2000;
 }
+
+/* ==========================================================================
+   Docked MIDI Tune Player
+   ========================================================================== */
+
+.btn-icon-tune.is-active {
+  color: var(--accent);
+}
+
+.tune-player-bar {
+  border-top: 1px solid var(--border-hairline);
+  background: var(--surface);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.tp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tp-row-sub {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 8px;
+}
+
+.tp-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tp-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.tp-play-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.tp-icon-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.tp-scrub {
+  flex: 1 1 auto;
+  min-width: 80px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.tp-time {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.tp-part-btn,
+.tp-seg-btn,
+.tp-mini-btn {
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0 7px;
+  cursor: pointer;
+}
+
+.tp-part-btn.active,
+.tp-seg-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.tp-mini-val {
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 30px;
+  text-align: center;
+  color: var(--ink-secondary);
+}

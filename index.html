@@ -759,6 +759,13 @@
                     <polyline class="sung-check" points="7 12.5 10.5 16 17.5 8.5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </button>
+				<button type="button" id="detailPlayTuneBtn" class="btn-icon-action btn-icon-tune hidden" aria-label="Play Tune" title="Play Tune">
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                    <circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+                  </svg>
+                </button>
                 <span id="detailLastSungBadge" class="last-sung-pill hidden"></span>
               </div>
             </div>
@@ -928,7 +935,69 @@
             </div>
           </div>
 
-          <!-- Ultra-Condensed Single-Line Bottom Pitch Pipe Bar -->
+          <!-- Docked MIDI Tune Player Drawer -->
+          <div id="tunePlayerBar" class="tune-player-bar hidden" aria-label="Tune playback controls">
+            <div class="tp-row tp-row-main">
+              <button type="button" id="tpPlayPauseBtn" class="tp-icon-btn tp-play-btn" aria-label="Play" title="Play / Pause">
+                <svg id="tpPlayIcon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" />
+                </svg>
+                <svg id="tpPauseIcon" class="hidden" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" />
+                </svg>
+              </button>
+
+              <button type="button" id="tpStopBtn" class="tp-icon-btn" aria-label="Stop" title="Stop">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+                </svg>
+              </button>
+
+              <input type="range" id="tpScrubSlider" class="tp-scrub" min="0" max="100" step="0.1" value="0" aria-label="Playback position" />
+              <span id="tpTimeLabel" class="tp-time">0:00 / 0:00</span>
+
+              <button type="button" id="tpLoopBtn" class="tp-icon-btn" aria-pressed="false" aria-label="Loop playback" title="Loop">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <polyline points="7 23 3 19 7 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              <button type="button" id="tpCloseBtn" class="tp-icon-btn" aria-label="Close player" title="Close player">&times;</button>
+            </div>
+
+            <div class="tp-row tp-row-sub">
+              <div class="tp-group" role="group" aria-label="SATB vocal parts">
+                <button type="button" class="tp-part-btn" data-part="0" title="Soprano">S</button>
+                <button type="button" class="tp-part-btn" data-part="1" title="Alto">A</button>
+                <button type="button" class="tp-part-btn" data-part="2" title="Tenor">T</button>
+                <button type="button" class="tp-part-btn" data-part="3" title="Bass">B</button>
+                <button type="button" id="tpPartModeBtn" class="tp-seg-btn" title="Toggle Solo vs Focus mode">Focus</button>
+              </div>
+
+              <div class="tp-group" role="group" aria-label="Sound source">
+                <button type="button" id="tpVoiceBtn" class="tp-seg-btn active" data-voice="voice">Voice</button>
+                <button type="button" id="tpToneBtn" class="tp-seg-btn" data-voice="tone">Tone</button>
+              </div>
+
+              <div class="tp-group" role="group" aria-label="Tempo">
+                <button type="button" id="tpTempoDownBtn" class="tp-mini-btn" aria-label="Slower tempo">-</button>
+                <span id="tpTempoLabel" class="tp-mini-val">1.0x</span>
+                <button type="button" id="tpTempoUpBtn" class="tp-mini-btn" aria-label="Faster tempo">+</button>
+              </div>
+
+              <div class="tp-group" role="group" aria-label="Transpose">
+                <button type="button" id="tpShiftDownBtn" class="tp-mini-btn" aria-label="Transpose down">-</button>
+                <span id="tpShiftLabel" class="tp-mini-val">0</span>
+                <button type="button" id="tpShiftUpBtn" class="tp-mini-btn" aria-label="Transpose up">+</button>
+              </div>
+            </div>
+          </div>
+		  
+		  <!-- Ultra-Condensed Single-Line Bottom Pitch Pipe Bar -->
           <div class="pitch-bar" id="pitchBar" aria-label="Pitch pipe controls">
             <div id="manualKeyWrap" class="manual-key-bar hidden">
               <label for="manualKeySelect" class="manual-key-label">No key listed — set key:</label>
@@ -1028,6 +1097,7 @@
         <span id="fsTitle" class="fs-title"></span>
       </div>
       <div class="fs-actions">
+	    <button type="button" id="fsPlayTuneBtn" class="btn-tool hidden" aria-label="Play or pause tune" title="Play / Pause Tune">▶ Tune</button>
         <button type="button" id="fsHoldPitchBtn" class="btn-fs-pitch" title="Hold for starting pitch">
           <span id="fsPitchKey" class="pitch-btn-key">D</span>
           <span id="fsPitchSub" class="pitch-btn-sub">Orig</span>
@@ -1361,6 +1431,7 @@
   </div>
 </div>
 
+  <script src="vendor/soundfont-player.min.js"></script>
   <script src="app.js"></script>
   <script type="module" src="cloud-sync.js"></script>
   
