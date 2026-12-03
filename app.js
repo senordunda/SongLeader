@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Praise for the Lord — Stage 4 Complete Application Logic
+   Song Leader — Stage 4 Complete Application Logic
    - Hymnal Search, Quick Topics (Inv / LS), Favorites, Custom Tags, With Scans
    - "Don't Sing" Flag + Reason, Personal Notes, 901+ Supplement Toggle
    - Worship Songlist Planner, Key Progression Strip, & Sunday Podium Runner Mode
@@ -677,6 +677,28 @@
     fsCloseBtn: document.getElementById("fsCloseBtn"),
     fsViewport: document.getElementById("fsViewport"),
     fsPages: document.getElementById("fsPages"),
+	
+	detailPlayTuneBtn: document.getElementById("detailPlayTuneBtn"),
+    fsPlayTuneBtn: document.getElementById("fsPlayTuneBtn"),
+    tunePlayerBar: document.getElementById("tunePlayerBar"),
+    tpPlayPauseBtn: document.getElementById("tpPlayPauseBtn"),
+    tpPlayIcon: document.getElementById("tpPlayIcon"),
+    tpPauseIcon: document.getElementById("tpPauseIcon"),
+    tpStopBtn: document.getElementById("tpStopBtn"),
+    tpScrubSlider: document.getElementById("tpScrubSlider"),
+    tpTimeLabel: document.getElementById("tpTimeLabel"),
+    tpLoopBtn: document.getElementById("tpLoopBtn"),
+    tpCloseBtn: document.getElementById("tpCloseBtn"),
+    tpPartBtns: Array.from(document.querySelectorAll(".tp-part-btn")),
+    tpPartModeBtn: document.getElementById("tpPartModeBtn"),
+    tpVoiceBtn: document.getElementById("tpVoiceBtn"),
+    tpToneBtn: document.getElementById("tpToneBtn"),
+    tpTempoDownBtn: document.getElementById("tpTempoDownBtn"),
+    tpTempoLabel: document.getElementById("tpTempoLabel"),
+    tpTempoUpBtn: document.getElementById("tpTempoUpBtn"),
+    tpShiftDownBtn: document.getElementById("tpShiftDownBtn"),
+    tpShiftLabel: document.getElementById("tpShiftLabel"),
+    tpShiftUpBtn: document.getElementById("tpShiftUpBtn"),
 
     // Modals
     quickJumpBtn: document.getElementById("quickJumpBtn"),
@@ -1359,6 +1381,341 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
         });
     }
     return pdLyricsPromise;
+  }
+
+  // =========================================================================
+  // MIDI Tune Player (Voice = Self-Hosted SoundFont, Tone = Offline Web Audio)
+  // =========================================================================
+  let pdMidiIndexCache = null;
+  let pdMidiIndexPromise = null;
+  const midiTuneCache = new Map();
+
+  async function loadPdMidiIndex() {
+    if (pdMidiIndexCache) return pdMidiIndexCache;
+    if (!pdMidiIndexPromise) {
+      pdMidiIndexPromise = fetch("./pd_midi_index.json")
+        .then((res) => (res.ok ? res.json() : { by_id: {} }))
+        .then((data) => {
+          pdMidiIndexCache = data || { by_id: {} };
+          return pdMidiIndexCache;
+        })
+        .catch(() => {
+          pdMidiIndexPromise = null;
+          return { by_id: {} };
+        });
+    }
+    return pdMidiIndexPromise;
+  }
+
+  function getMidiSlugFromIndex(hymn, indexData) {
+    if (!hymn || !hymn.is_public_domain || !indexData || !indexData.by_id) return "";
+    const bookCode = String(hymn.bookId || hymn.bookCode || "").toLowerCase();
+    const numStr = String(hymn.number_str || hymn.number || "").trim();
+    return (
+      indexData.by_id[`${bookCode}:${numStr}`] ||
+      indexData.by_id[String(hymn.id || "").toLowerCase()] ||
+      ""
+    );
+  }
+
+  const tpState = {
+    slug: "",
+    notes: [],      // [{ start, dur, note, part }]
+    duration: 0,
+    isPlaying: false,
+    offsetSec: 0,
+    startedAtCtx: 0,
+    tempo: 1.0,
+    loop: false,
+    voiceMode: "voice", // "voice" | "tone"
+    activePart: null,   // null (all) | 0 (S) | 1 (A) | 2 (T) | 3 (B)
+    partMode: "focus",  // "focus" | "solo"
+    sfInstrument: null,
+    sfLoading: false,
+    activeStops: [],
+    rafId: null,
+  };
+
+  function formatTuneTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  }
+
+  function assignSatbParts(rawNotes) {
+    const out = [];
+    let i = 0;
+    while (i < rawNotes.length) {
+      const startRef = rawNotes[i][0];
+      const group = [];
+      while (i < rawNotes.length && rawNotes[i][0] - startRef <= 0.035) {
+        group.push(rawNotes[i]);
+        i++;
+      }
+      group.sort((a, b) => b[2] - a[2]); // highest pitch first
+      const len = group.length;
+      group.forEach(([start, dur, note], idx) => {
+        let part = 0;
+        if (len >= 4) part = Math.min(3, idx);
+        else if (len === 3) part = idx === 0 ? 0 : idx === 1 ? 1 : 3;
+        else if (len === 2) part = idx === 0 ? 0 : 3;
+        out.push({ start, dur, note, part });
+      });
+    }
+    return out;
+  }
+
+  function getPartGainMultiplier(partIdx) {
+    if (tpState.activePart === null) return 1.0;
+    if (partIdx === tpState.activePart) return tpState.partMode === "focus" ? 1.15 : 1.0;
+    return tpState.partMode === "focus" ? 0.22 : 0.0;
+  }
+
+  function getCurrentTunePosition() {
+    if (!tpState.isPlaying || !pitchPipe.ctx) return tpState.offsetSec;
+    const elapsed = (pitchPipe.ctx.currentTime - tpState.startedAtCtx) * tpState.tempo;
+    return Math.min(tpState.duration, Math.max(0, tpState.offsetSec + elapsed));
+  }
+
+  function clearScheduledTuneAudio() {
+    if (tpState.rafId) {
+      cancelAnimationFrame(tpState.rafId);
+      tpState.rafId = null;
+    }
+    tpState.activeStops.forEach((fn) => {
+      try { fn(); } catch (_) {}
+    });
+    tpState.activeStops = [];
+  }
+
+  function syncTunePlayerUI() {
+    const playing = tpState.isPlaying;
+    if (el.tpPlayIcon) el.tpPlayIcon.classList.toggle("hidden", playing);
+    if (el.tpPauseIcon) el.tpPauseIcon.classList.toggle("hidden", !playing);
+    if (el.fsPlayTuneBtn) el.fsPlayTuneBtn.textContent = playing ? "❚❚ Tune" : "▶ Tune";
+    if (el.tpLoopBtn) {
+      el.tpLoopBtn.classList.toggle("active", tpState.loop);
+      el.tpLoopBtn.setAttribute("aria-pressed", String(tpState.loop));
+    }
+    if (el.tpVoiceBtn) el.tpVoiceBtn.classList.toggle("active", tpState.voiceMode === "voice");
+    if (el.tpToneBtn) el.tpToneBtn.classList.toggle("active", tpState.voiceMode === "tone");
+    if (el.tpPartModeBtn) {
+      el.tpPartModeBtn.textContent = tpState.partMode === "solo" ? "Solo" : "Focus";
+      el.tpPartModeBtn.classList.toggle("active", tpState.activePart !== null);
+    }
+    if (el.tpPartBtns) {
+      el.tpPartBtns.forEach((b) => {
+        b.classList.toggle("active", tpState.activePart === Number(b.dataset.part));
+      });
+    }
+    if (el.tpTempoLabel) el.tpTempoLabel.textContent = `${tpState.tempo.toFixed(2).replace(/0$/, "")}x`;
+    const shift = state.selectedId ? (state.transpositions[state.selectedId] || 0) : 0;
+    if (el.tpShiftLabel) el.tpShiftLabel.textContent = shift > 0 ? `+${shift}` : String(shift);
+
+    const pos = getCurrentTunePosition();
+    if (el.tpScrubSlider) {
+      el.tpScrubSlider.max = String(tpState.duration || 1);
+      el.tpScrubSlider.value = String(pos);
+    }
+    if (el.tpTimeLabel) {
+      el.tpTimeLabel.textContent = `${formatTuneTime(pos)} / ${formatTuneTime(tpState.duration)}`;
+    }
+  }
+
+  function scheduleToneNote(ctx, midiNote, start, dur, gainAmt) {
+    const freq = pitchPipe.midiToFreq(midiNote);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(0.075 * gainAmt, start + 0.025);
+    env.gain.setValueAtTime(0.075 * gainAmt, Math.max(start + 0.025, start + dur - 0.04));
+    env.gain.linearRampToValueAtTime(0.0001, start + dur + 0.03);
+
+    const osc1 = ctx.createOscillator();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, start);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(freq * 2, start);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.3, start);
+
+    osc1.connect(env);
+    osc2.connect(g2);
+    g2.connect(env);
+    env.connect(ctx.destination);
+
+    osc1.start(start);
+    osc2.start(start);
+    osc1.stop(start + dur + 0.05);
+    osc2.stop(start + dur + 0.05);
+
+    tpState.activeStops.push(() => {
+      try { osc1.stop(); osc2.stop(); } catch (_) {}
+    });
+  }
+
+  async function ensureSoundFontLoaded(ctx) {
+    if (tpState.sfInstrument) return tpState.sfInstrument;
+    if (typeof window.Soundfont === "undefined") return null;
+    if (tpState.sfLoading) return null;
+    tpState.sfLoading = true;
+    try {
+      tpState.sfInstrument = await window.Soundfont.instrument(ctx, "choir_aahs", {
+        nameToUrl: () => "./vendor/choir_aahs-mp3.js",
+      });
+      return tpState.sfInstrument;
+    } catch (_) {
+      return null;
+    } finally {
+      tpState.sfLoading = false;
+    }
+  }
+
+  async function startTunePlayback(fromSec) {
+    if (!tpState.notes.length) return;
+    pitchPipe.stopSustained();
+    pitchPipe.stopArpeggio();
+    clearScheduledTuneAudio();
+
+    const ctx = pitchPipe.ensureContext();
+    let useVoice = tpState.voiceMode === "voice";
+    if (useVoice && !tpState.sfInstrument) {
+      showToast("Loading Voice...", 1400);
+      const inst = await ensureSoundFontLoaded(ctx);
+      if (!inst) {
+        useVoice = false;
+        tpState.voiceMode = "tone";
+        showToast("Offline: switched to Tone", 2000);
+      }
+    }
+
+    const offset = Math.max(0, Math.min(tpState.duration, fromSec ?? tpState.offsetSec));
+    tpState.offsetSec = offset;
+    tpState.startedAtCtx = ctx.currentTime + 0.05;
+    tpState.isPlaying = true;
+
+    const shift = state.selectedId ? (state.transpositions[state.selectedId] || 0) : 0;
+
+    tpState.notes.forEach((n) => {
+      const noteEnd = n.start + n.dur;
+      if (noteEnd <= offset) return;
+      const mult = getPartGainMultiplier(n.part);
+      if (mult <= 0.001) return;
+
+      const relStart = Math.max(0, n.start - offset) / tpState.tempo;
+      const playDur = (n.start < offset ? noteEnd - offset : n.dur) / tpState.tempo;
+      const when = tpState.startedAtCtx + relStart;
+      const midiNote = n.note + shift;
+
+      if (useVoice && tpState.sfInstrument) {
+        const node = tpState.sfInstrument.play(midiNote, when, {
+          duration: playDur,
+          gain: 0.65 * mult,
+        });
+        tpState.activeStops.push(() => {
+          try { node.stop(); } catch (_) {}
+        });
+      } else {
+        scheduleToneNote(ctx, midiNote, when, playDur, mult);
+      }
+    });
+
+    const tick = () => {
+      if (!tpState.isPlaying) return;
+      const pos = getCurrentTunePosition();
+      if (pos >= tpState.duration - 0.05) {
+        if (tpState.loop) {
+          startTunePlayback(0);
+          return;
+        }
+        stopTunePlayback();
+        return;
+      }
+      if (el.tpScrubSlider) el.tpScrubSlider.value = String(pos);
+      if (el.tpTimeLabel) el.tpTimeLabel.textContent = `${formatTuneTime(pos)} / ${formatTuneTime(tpState.duration)}`;
+      tpState.rafId = requestAnimationFrame(tick);
+    };
+    tpState.rafId = requestAnimationFrame(tick);
+    syncTunePlayerUI();
+  }
+
+  function pauseTunePlayback() {
+    if (!tpState.isPlaying) return;
+    tpState.offsetSec = getCurrentTunePosition();
+    tpState.isPlaying = false;
+    clearScheduledTuneAudio();
+    syncTunePlayerUI();
+  }
+
+  function stopTunePlayback() {
+    tpState.isPlaying = false;
+    tpState.offsetSec = 0;
+    clearScheduledTuneAudio();
+    syncTunePlayerUI();
+  }
+
+  function reanchorTuneIfPlaying() {
+    if (tpState.isPlaying) {
+      const pos = getCurrentTunePosition();
+      startTunePlayback(pos);
+    } else {
+      syncTunePlayerUI();
+    }
+  }
+
+  async function loadTuneForCurrentSong() {
+    const hymn = state.hymnMap.get(state.selectedId);
+    if (!hymn) return false;
+    const idxData = await loadPdMidiIndex();
+    const slug = getMidiSlugFromIndex(hymn, idxData);
+    if (!slug) return false;
+
+    if (tpState.slug === slug && tpState.notes.length > 0) return true;
+
+    let raw = midiTuneCache.get(slug);
+    if (!raw) {
+      try {
+        const res = await fetch(`./midi/${slug}.json`);
+        if (!res.ok) return false;
+        raw = await res.json();
+        midiTuneCache.set(slug, raw);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    tpState.slug = slug;
+    tpState.duration = raw.d || 0;
+    tpState.notes = assignSatbParts(raw.n || []);
+    tpState.offsetSec = 0;
+    syncTunePlayerUI();
+    return tpState.notes.length > 0;
+  }
+
+  async function updateTuneAvailabilityForSong(hymn) {
+    stopTunePlayback();
+    tpState.slug = "";
+    tpState.notes = [];
+    tpState.duration = 0;
+    if (el.tunePlayerBar) el.tunePlayerBar.classList.add("hidden");
+    if (el.detailPlayTuneBtn) {
+      el.detailPlayTuneBtn.classList.add("hidden");
+      el.detailPlayTuneBtn.classList.remove("is-active");
+    }
+    if (el.fsPlayTuneBtn) el.fsPlayTuneBtn.classList.add("hidden");
+
+    if (!hymn || !hymn.is_public_domain) return;
+    const expectedId = hymn.id;
+    const idxData = await loadPdMidiIndex();
+    if (state.selectedId !== expectedId) return;
+
+    const slug = getMidiSlugFromIndex(hymn, idxData);
+    if (slug) {
+      if (el.detailPlayTuneBtn) el.detailPlayTuneBtn.classList.remove("hidden");
+      if (el.fsPlayTuneBtn) el.fsPlayTuneBtn.classList.remove("hidden");
+    }
   }
 
   async function renderPublicDomainLyrics(hymn) {
@@ -4056,6 +4413,7 @@ let qbLastQueryKey = "";
     renderPersonalUI(hymn);
     renderSheetMusic(hymn, isHymnHighResCached(hymn));
     renderMetadata(hymn);
+	updateTuneAvailabilityForSong(hymn);
     updatePitchUI();
     updateHymnNavButtons();
 
@@ -4065,6 +4423,7 @@ let qbLastQueryKey = "";
   function closeSongMobile() {
     pitchPipe.stopSustained();
     pitchPipe.stopArpeggio();
+	stopTunePlayback();
     closeFullscreen();
     el.songDetailPane.classList.remove("mobile-open");
   }
@@ -5246,6 +5605,113 @@ window.addEventListener("appinstalled", () => {
       saveSetlists();
       closeSetlistEditor();
     });
+	
+	const toggleTunePlayPause = async () => {
+      if (tpState.isPlaying) {
+        pauseTunePlayback();
+        return;
+      }
+      const ok = await loadTuneForCurrentSong();
+      if (!ok) {
+        showToast("Tune file not available offline yet.", 2000);
+        return;
+      }
+      if (el.tunePlayerBar) el.tunePlayerBar.classList.remove("hidden");
+      if (el.detailPlayTuneBtn) el.detailPlayTuneBtn.classList.add("is-active");
+      startTunePlayback(tpState.offsetSec >= tpState.duration - 0.1 ? 0 : tpState.offsetSec);
+    };
+
+    if (el.detailPlayTuneBtn) {
+      el.detailPlayTuneBtn.addEventListener("click", async () => {
+        const isOpen = el.tunePlayerBar && !el.tunePlayerBar.classList.contains("hidden");
+        if (!isOpen) {
+          const ok = await loadTuneForCurrentSong();
+          if (ok && el.tunePlayerBar) {
+            el.tunePlayerBar.classList.remove("hidden");
+            el.detailPlayTuneBtn.classList.add("is-active");
+          } else if (!ok) {
+            showToast("Tune file not available offline yet.", 2000);
+          }
+        } else {
+          stopTunePlayback();
+          el.tunePlayerBar.classList.add("hidden");
+          el.detailPlayTuneBtn.classList.remove("is-active");
+        }
+      });
+    }
+	
+    if (el.fsPlayTuneBtn) el.fsPlayTuneBtn.addEventListener("click", toggleTunePlayPause);
+    if (el.tpPlayPauseBtn) el.tpPlayPauseBtn.addEventListener("click", toggleTunePlayPause);
+    if (el.tpStopBtn) el.tpStopBtn.addEventListener("click", stopTunePlayback);
+    if (el.tpCloseBtn) {
+      el.tpCloseBtn.addEventListener("click", () => {
+        stopTunePlayback();
+        if (el.tunePlayerBar) el.tunePlayerBar.classList.add("hidden");
+        if (el.detailPlayTuneBtn) el.detailPlayTuneBtn.classList.remove("is-active");
+      });
+    }
+    if (el.tpScrubSlider) {
+      el.tpScrubSlider.addEventListener("input", () => {
+        const val = Number(el.tpScrubSlider.value) || 0;
+        tpState.offsetSec = val;
+        if (el.tpTimeLabel) el.tpTimeLabel.textContent = `${formatTuneTime(val)} / ${formatTuneTime(tpState.duration)}`;
+        if (tpState.isPlaying) startTunePlayback(val);
+      });
+    }
+    if (el.tpLoopBtn) {
+      el.tpLoopBtn.addEventListener("click", () => {
+        tpState.loop = !tpState.loop;
+        syncTunePlayerUI();
+      });
+    }
+    if (el.tpPartBtns) {
+      el.tpPartBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = Number(btn.dataset.part);
+          tpState.activePart = tpState.activePart === p ? null : p;
+          reanchorTuneIfPlaying();
+        });
+      });
+    }
+    if (el.tpPartModeBtn) {
+      el.tpPartModeBtn.addEventListener("click", () => {
+        tpState.partMode = tpState.partMode === "focus" ? "solo" : "focus";
+        reanchorTuneIfPlaying();
+      });
+    }
+    if (el.tpVoiceBtn) {
+      el.tpVoiceBtn.addEventListener("click", () => {
+        tpState.voiceMode = "voice";
+        reanchorTuneIfPlaying();
+      });
+    }
+    if (el.tpToneBtn) {
+      el.tpToneBtn.addEventListener("click", () => {
+        tpState.voiceMode = "tone";
+        reanchorTuneIfPlaying();
+      });
+    }
+    const stepTempo = (delta) => {
+      tpState.tempo = Math.max(0.75, Math.min(1.25, Math.round((tpState.tempo + delta) * 20) / 20));
+      reanchorTuneIfPlaying();
+    };
+    if (el.tpTempoDownBtn) el.tpTempoDownBtn.addEventListener("click", () => stepTempo(-0.05));
+    if (el.tpTempoUpBtn) el.tpTempoUpBtn.addEventListener("click", () => stepTempo(0.05));
+
+    const stepTranspose = (delta) => {
+      if (!state.selectedId) return;
+      const cur = state.transpositions[state.selectedId] || 0;
+      const next = Math.max(-2, Math.min(2, cur + delta));
+      if (next === 0) delete state.transpositions[state.selectedId];
+      else state.transpositions[state.selectedId] = next;
+      saveJSON(STORAGE_KEYS.TRANSPOSITIONS, state.transpositions);
+      notifyCloudDataChanged();
+      updatePitchUI();
+      if (state.activeSetlistId) renderSetlistEditor();
+      reanchorTuneIfPlaying();
+    };
+    if (el.tpShiftDownBtn) el.tpShiftDownBtn.addEventListener("click", () => stepTranspose(-1));
+    if (el.tpShiftUpBtn) el.tpShiftUpBtn.addEventListener("click", () => stepTranspose(1));
 
     if (el.openQuickBuildBtn) el.openQuickBuildBtn.addEventListener("click", openQuickBuildModal);
  if (el.closeQuickBuildBtn) el.closeQuickBuildBtn.addEventListener("click", closeQuickBuildModal);
