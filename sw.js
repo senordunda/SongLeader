@@ -1,4 +1,4 @@
-const CACHE_NAME = 'songleader-core-v46';
+const CACHE_NAME = 'songleader-core-v49';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
@@ -16,7 +16,10 @@ const CORE_ASSETS = [
   './sfp_hymns.json',
   './sotc_hymns.json',
   './ss_hymns.json',
-  './cloud-sync.js'
+  './cloud-sync.js',
+  './cgsh_hymns.json',
+  './sc21_hymns.json',
+  './sfwp_hymns.json',
 ];
 
 // Install: Cache core app shell and JSON data
