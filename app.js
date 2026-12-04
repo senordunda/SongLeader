@@ -1343,6 +1343,16 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
         bookName: bookMeta.name,
         number: num,
         number_str: numStr,
+        // Cross-references arrive in two shapes: the older files use
+        // {book, id, num}, the newer ones use {book, id, number,
+        // number_str, title}. Normalize to {book, id, num} so the
+        // "Also in" badges always have a number to show.
+        also_in: (Array.isArray(h.also_in) ? h.also_in : []).map((ref) => {
+          const refNum = String(ref.num ?? ref.number_str ?? ref.number ?? "");
+          const refIdRaw = String(ref.id || "");
+          const refId = refIdRaw.includes(":") || ref.book === "pftl" ? refIdRaw : `${ref.book}:${refNum}`;
+          return { book: ref.book, id: refId, num: refNum };
+        }),
         title: h.title || h.first_line || `Hymn #${numStr}`,
         alt_titles: altTitles,
         first_line: h.first_line || "",
