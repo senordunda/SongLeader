@@ -85,7 +85,10 @@
         <h1 id="landingTitle" class="landing-title">Choose Your Hymnal</h1>
       </div>
       <div class="landing-books" role="list">
-        <button type="button" class="landing-book-btn" data-book="hfw">
+        <button type="button" class="landing-book-btn" data-book="cgsh">
+          <span class="landing-book-name">Church Gospel Songs and Hymns</span>
+        </button>
+		<button type="button" class="landing-book-btn" data-book="hfw">
           <span class="landing-book-name">Hymns for Worship</span>
         </button>
         <button type="button" class="landing-book-btn" data-book="pftl">
@@ -97,11 +100,17 @@
         <button type="button" class="landing-book-btn" data-book="ss">
           <span class="landing-book-name">Sacred Selections</span>
         </button>
+		<button type="button" class="landing-book-btn" data-book="sfwp">
+          <span class="landing-book-name">Songs for Worship and Praise</span>
+        </button>
         <button type="button" class="landing-book-btn" data-book="sfp">
           <span class="landing-book-name">Songs of Faith and Praise</span>
         </button>
         <button type="button" class="landing-book-btn" data-book="sotc">
           <span class="landing-book-name">Songs of the Church</span>
+        </button>
+		<button type="button" class="landing-book-btn" data-book="sc21">
+          <span class="landing-book-name">Songs of the Church (21st Century Ed.)</span>
         </button>
       </div>
       <p class="landing-footnote">
@@ -415,12 +424,15 @@
                 <p class="setting-desc">Choose which hymn book to browse and search.</p>
               </div>
               <select id="primaryHymnalSelect" class="form-select form-select-sm setting-select setting-select-wide" aria-label="Active hymnal">
-                <option value="pftl">Praise for the Lord</option>
-                <option value="sfp">Songs of Faith and Praise</option>
+                <option value="cgsh">Church Gospel Songs and Hymns</option>
                 <option value="hfw">Hymns for Worship</option>
-                <option value="ss">Sacred Selections</option>
+                <option value="pftl">Praise for the Lord</option>
                 <option value="phss">Psalms, Hymns, and Spiritual Songs</option>
+                <option value="ss">Sacred Selections</option>
+                <option value="sfwp">Songs for Worship and Praise</option>
+                <option value="sfp">Songs of Faith and Praise</option>
                 <option value="sotc">Songs of the Church</option>
+                <option value="sc21">Songs of the Church (21st Century)</option>
               </select>
             </div>
 
@@ -434,28 +446,40 @@
 
             <div id="multiBookList" class="multibook-list hidden" role="group" aria-label="Enabled hymn books">
               <label class="multibook-item">
-                <input type="checkbox" class="toggle-checkbox multibook-cb" value="pftl" checked />
-                <span><strong>PFTL</strong> — Praise for the Lord</span>
-              </label>
-              <label class="multibook-item">
-                <input type="checkbox" class="toggle-checkbox multibook-cb" value="sfp" />
-                <span><strong>SFP</strong> — Songs of Faith and Praise</span>
+                <input type="checkbox" class="toggle-checkbox multibook-cb" value="cgsh" />
+                <span><strong>CGSH</strong> — Church Gospel Songs and Hymns</span>
               </label>
               <label class="multibook-item">
                 <input type="checkbox" class="toggle-checkbox multibook-cb" value="hfw" />
                 <span><strong>HFW</strong> — Hymns for Worship</span>
               </label>
               <label class="multibook-item">
-                <input type="checkbox" class="toggle-checkbox multibook-cb" value="ss" />
-                <span><strong>SS</strong> — Sacred Selections</span>
+                <input type="checkbox" class="toggle-checkbox multibook-cb" value="pftl" checked />
+                <span><strong>PFTL</strong> — Praise for the Lord</span>
               </label>
               <label class="multibook-item">
                 <input type="checkbox" class="toggle-checkbox multibook-cb" value="phss" />
                 <span><strong>PHSS</strong> — Psalms, Hymns, and Spiritual Songs</span>
               </label>
               <label class="multibook-item">
+                <input type="checkbox" class="toggle-checkbox multibook-cb" value="ss" />
+                <span><strong>SS</strong> — Sacred Selections</span>
+              </label>
+              <label class="multibook-item">
+                <input type="checkbox" class="toggle-checkbox multibook-cb" value="sfwp" />
+                <span><strong>SfWP</strong> — Songs for Worship and Praise</span>
+              </label>
+              <label class="multibook-item">
+                <input type="checkbox" class="toggle-checkbox multibook-cb" value="sfp" />
+                <span><strong>SFP</strong> — Songs of Faith and Praise</span>
+              </label>
+              <label class="multibook-item">
                 <input type="checkbox" class="toggle-checkbox multibook-cb" value="sotc" />
                 <span><strong>SOTC</strong> — Songs of the Church</span>
+              </label>
+              <label class="multibook-item">
+                <input type="checkbox" class="toggle-checkbox multibook-cb" value="sc21" />
+                <span><strong>SOTC 21</strong> — Songs of the Church (21st Century)</span>
               </label>
             </div>
 
