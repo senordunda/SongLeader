@@ -72,8 +72,22 @@
     ss:   { id: "ss",   code: "SS",   name: "Sacred Selections", file: "./ss_hymns.json", hasSupplement: false },
     phss: { id: "phss", code: "PHSS", name: "Psalms, Hymns, and Spiritual Songs", file: "./phss_hymns.json", hasSupplement: false },
     sotc: { id: "sotc", code: "SOTC", name: "Songs of the Church", file: "./sotc_hymns.json", hasSupplement: false },
+    cgsh: { id: "cgsh", code: "CGSH",    name: "Church Gospel Songs and Hymns",       file: "./cgsh_hymns.json", hasSupplement: false },
+    sc21: { id: "sc21", code: "SOTC 21", name: "Songs of the Church (21st Century)",  file: "./sc21_hymns.json", hasSupplement: false },
+    sfwp: { id: "sfwp", code: "SfWP",    name: "Songs for Worship and Praise",        file: "./sfwp_hymns.json", hasSupplement: false },
+    },
   };
-  const HYMNAL_ORDER = ["pftl", "sfp", "hfw", "ss", "phss", "sotc"];
+  const HYMNAL_ORDER = [
+    "cgsh", // Church Gospel Songs and Hymns
+    "hfw",  // Hymns for Worship
+    "pftl", // Praise for the Lord
+    "phss", // Praise, Hymns and Spiritual Songs
+    "ss",   // Sacred Selections
+    "sfwp", // Songs for Worship and Praise
+    "sfp",  // Songs of Faith and Praise
+    "sotc", // Songs of the Church
+    "sc21", // Songs of the Church (21st Century)
+  ];
 
   const SERVICE_SLOTS = [
     "Opening",
