@@ -1195,6 +1195,13 @@
         "title": "Hallelujah, Praise Jehovah"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:2",
+        "number": 2,
+        "number_str": "2",
+        "title": "Hallelujah, praise Jehovah! From the heavens praise His name"
+      },
+      {
         "book": "sotc",
         "id": "sotc:148",
         "number": 148,
@@ -21424,6 +21431,13 @@
         "number": 550,
         "number_str": "550",
         "title": "I Walk with the King"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:379",
+        "number": 379,
+        "number_str": "379",
+        "title": "I will walk with the King to heavenly land"
       },
       {
         "book": "sotc",
@@ -48505,17 +48519,24 @@
     "also_in": [
       {
         "book": "sfp",
+        "id": "sfp:748",
+        "number": 748,
+        "number_str": "748",
+        "title": "Let the People Sing Amen"
+      },
+      {
+        "book": "sfp",
         "id": "sfp:87",
         "number": 87,
         "number_str": "87",
         "title": "Sing, Amen!"
       },
       {
-        "book": "sfp",
-        "id": "sfp:748",
-        "number": 748,
-        "number_str": "748",
-        "title": "Let the People Sing Amen"
+        "book": "sfwp",
+        "id": "sfwp:46",
+        "number": 46,
+        "number_str": "46",
+        "title": "Sing Amen, Amen! Rejoice, Amen, Amen!"
       },
       {
         "book": "sfwp",
@@ -50772,6 +50793,13 @@
         "number": 87,
         "number_str": "87",
         "title": "Sing, Amen!"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:46",
+        "number": 46,
+        "number_str": "46",
+        "title": "Sing Amen, Amen! Rejoice, Amen, Amen!"
       }
     ],
     "tune_slug": "sing_amen_amen_taylor",

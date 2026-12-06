@@ -158,6 +158,13 @@
         "title": "Hallelujah, Praise Jehovah"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:2",
+        "number": 2,
+        "number_str": "2",
+        "title": "Hallelujah, praise Jehovah! From the heavens praise His name"
+      },
+      {
         "book": "sotc",
         "id": "sotc:148",
         "number": 148,
@@ -1919,7 +1926,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Copyright 1989 by Integrity's Hosanna! Music.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:23",
+        "number": 23,
+        "number_str": "23",
+        "title": "Mighty is our God, Mighty is our King"
+      }
+    ]
   },
   {
     "id": "sfp:42",
@@ -4172,6 +4187,13 @@
         "number": 741,
         "number_str": "741",
         "title": "Sing, Amen"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:46",
+        "number": 46,
+        "number_str": "46",
+        "title": "Sing Amen, Amen! Rejoice, Amen, Amen!"
       }
     ]
   },
@@ -16677,7 +16699,15 @@
     "copyright_status": "public_domain",
     "copyright_holder": "",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:301",
+        "number": 301,
+        "number_str": "301",
+        "title": "I will praise Him! I will praise Him!"
+      }
+    ]
   },
   {
     "id": "sfp:334",
@@ -30243,6 +30273,13 @@
         "title": "I Walk with the King"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:379",
+        "number": 379,
+        "number_str": "379",
+        "title": "I will walk with the King to heavenly land"
+      },
+      {
         "book": "sotc",
         "id": "sotc:231",
         "number": 231,
@@ -42017,7 +42054,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © 1991 Make Way Music; Tune: © 1991 Make Way Music (Admin. by CopyCare Pacific Pty. Ltd.)",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:636",
+        "number": 636,
+        "number_str": "636",
+        "title": "Oh, heaven is in my heart"
+      }
+    ]
   },
   {
     "id": "sfp:736",
@@ -56803,7 +56848,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Arrangement copyright 2004 Taylor Publications LLC",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:962",
+        "number": 962,
+        "number_str": "962",
+        "title": "Get right, church, and lets go home"
+      }
+    ]
   },
   {
     "id": "sfp:976",

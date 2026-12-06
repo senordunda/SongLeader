@@ -6169,6 +6169,13 @@
         "title": "Hallelujah, Praise Jehovah"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:2",
+        "number": 2,
+        "number_str": "2",
+        "title": "Hallelujah, praise Jehovah! From the heavens praise His name"
+      },
+      {
         "book": "sotc",
         "id": "sotc:148",
         "number": 148,
@@ -41791,6 +41798,13 @@
         "number": 550,
         "number_str": "550",
         "title": "I Walk with the King"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:379",
+        "number": 379,
+        "number_str": "379",
+        "title": "I will walk with the King to heavenly land"
       },
       {
         "book": "sotc",
