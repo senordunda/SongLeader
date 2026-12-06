@@ -825,6 +825,13 @@
         "number": 647,
         "number_str": "647",
         "title": "Step by Step"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:5",
+        "number": 5,
+        "number_str": "5",
+        "title": "Oh God You are my God, and I will ever praise You"
       }
     ],
     "youtube_url": "https://www.youtube.com/watch?v=e9weE45BcRg",
@@ -865,7 +872,15 @@
     "copyright_status": "public_domain",
     "copyright_holder": "",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:710",
+        "number": 710,
+        "number_str": "710",
+        "title": "Holy God, we praise Your name, Lord of all, we bow before You"
+      }
+    ]
   },
   {
     "id": "sfp:17",
@@ -2609,7 +2624,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © 1976 Lillenas Publishing Co.; Tune: © 1972 Lillenas Publishing Company",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:247",
+        "number": 247,
+        "number_str": "247",
+        "title": "Lord, we praise You, Lord, we praise You"
+      }
+    ]
   },
   {
     "id": "sfp:57",
@@ -3456,7 +3479,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © 1984 by Scripture in Song/Maranatha! Music; Tune: © 1984, Scripture in Song/Maranatha! Music",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:96",
+        "number": 96,
+        "number_str": "96",
+        "title": "Father in heaven, how we love You"
+      }
+    ]
   },
   {
     "id": "sfp:73",
@@ -4761,7 +4792,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "© Copyright 1991 Shepherd's Heart Music, Inc. (admin. by Dayspring Music, LLC.)",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:87",
+        "number": 87,
+        "number_str": "87",
+        "title": "The Lord reigns, He is a mighty God"
+      }
+    ]
   },
   {
     "id": "sfp:103",
@@ -5787,6 +5826,13 @@
         "title": "Come, Let Us All Unite to Sing"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:101",
+        "number": 101,
+        "number_str": "101",
+        "title": "Come, let us all unite to sing, God is love"
+      },
+      {
         "book": "sotc",
         "id": "sotc:72",
         "number": 72,
@@ -6129,6 +6175,13 @@
         "number": 47,
         "number_str": "47",
         "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:115",
+        "number": 115,
+        "number_str": "115",
+        "title": "The Lord my Shepherd is: I shall be well supplied"
       },
       {
         "book": "sotc",
@@ -7227,6 +7280,13 @@
         "number": 119,
         "number_str": "119",
         "title": "Come, Christians, Join to Sing"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:204",
+        "number": 204,
+        "number_str": "204",
+        "title": "Come, Christians, join to Sing; Alleluia! Amen!"
       }
     ],
     "start_note": "1",
@@ -8910,6 +8970,13 @@
         "number": 169,
         "number_str": "169",
         "title": "All Hail King Jesus"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:202",
+        "number": 202,
+        "number_str": "202",
+        "title": "All hail, King Jesus, All hail, Emmanuel"
       }
     ],
     "start_note": "5",
@@ -10489,7 +10556,15 @@
     "copyright_status": "",
     "copyright_holder": "",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:240",
+        "number": 240,
+        "number_str": "240",
+        "title": "He has done marvelous"
+      }
+    ]
   },
   {
     "id": "sfp:210",
@@ -10659,6 +10734,13 @@
         "number": 693,
         "number_str": "693",
         "title": "Have You Seen Jesus My Lord"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:221",
+        "number": 221,
+        "number_str": "221",
+        "title": "Have you ever stood at the ocean"
       }
     ]
   },
@@ -11515,6 +11597,13 @@
         "number": 149,
         "number_str": "149",
         "title": "Thou Art Worthy"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:149",
+        "number": 149,
+        "number_str": "149",
+        "title": "Thou art worthy, Thou art worthy, Thou art worthy, O Lord"
       }
     ],
     "start_note": "low-5",
@@ -11558,6 +11647,13 @@
         "number": 80,
         "number_str": "80",
         "title": "Worthy, You Are Worthy"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:147",
+        "number": 147,
+        "number_str": "147",
+        "title": "Worthy, You are worthy, King of kings, Lord of lords"
       }
     ],
     "start_note": "5",
@@ -11774,7 +11870,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "© 1977 by Communique Music, admin. by Copyright Mgt., Inc.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:189",
+        "number": 189,
+        "number_str": "189",
+        "title": "I will bless the Lord at all times, bless the Lord at all times"
+      }
+    ]
   },
   {
     "id": "sfp:238",
@@ -12339,7 +12443,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © Copyright 1986 by Integrity's Hosanna! Music, c/o Integrity Music, Inc., P.O. Box 16813, Mobile, AL 36616.; Tune: © 1986 by Integrity's Hosanna! Music, c/o Integrity Music, Inc.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:150",
+        "number": 150,
+        "number_str": "150",
+        "title": "The Lord thy God in the midst of thee"
+      }
+    ]
   },
   {
     "id": "sfp:252",
@@ -15314,6 +15426,13 @@
       },
       {
         "book": "sfwp",
+        "id": "sfwp:334",
+        "number": 334,
+        "number_str": "334",
+        "title": "Beneath the cross of Jesus I find a place to stand"
+      },
+      {
+        "book": "sfwp",
         "id": "sfwp:353",
         "number": 353,
         "number_str": "353",
@@ -15524,6 +15643,13 @@
         "number": 311,
         "number_str": "311",
         "title": "Gone is all my debt of sin"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:312",
+        "number": 312,
+        "number_str": "312",
+        "title": "I hear the Savior say, \"Thy strength indeed is small"
       },
       {
         "book": "sotc",
@@ -15953,6 +16079,13 @@
         "number": 450,
         "number_str": "450",
         "title": "The Way That He Loves"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:315",
+        "number": 315,
+        "number_str": "315",
+        "title": "The way that He loves is as fair as the day that blesses my way with light"
       }
     ],
     "start_note": "low-5",
@@ -17289,6 +17422,13 @@
         "title": "Christ, the Lord, Is Risen Today"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:348",
+        "number": 348,
+        "number_str": "348",
+        "title": "Christ, the Lord, is ris'n today, Hallelujah!"
+      },
+      {
         "book": "sotc",
         "id": "sotc:64",
         "number": 64,
@@ -17985,6 +18125,13 @@
       },
       {
         "book": "sfwp",
+        "id": "sfwp:349",
+        "number": 349,
+        "number_str": "349",
+        "title": "I believe in the One they call Jesus"
+      },
+      {
+        "book": "sfwp",
         "id": "sfwp:573",
         "number": 573,
         "number_str": "573",
@@ -18338,7 +18485,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © Copyright 1992 by Clouseau Music Ltd. (PRS)/Age to Age Music, Inc. (ASCAP) Admin. by Reunion Music Group, Inc.; Tune: © 1992 by Clouseau Music Ltd. (PRS)/Age to Age Music, Inc. (ASCAP) Admin. by Reunion Music Group, Inc.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:351",
+        "number": 351,
+        "number_str": "351",
+        "title": "Breath of Heaven, hold me together"
+      }
+    ]
   },
   {
     "id": "sfp:364",
@@ -19007,7 +19162,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "© Copyright 1990 by Magnolia Hill (McSpadden-Smith LLC)/Did My Music (adm. by Integrated Copyright Group, Inc.)/ASCAP.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:345",
+        "number": 345,
+        "number_str": "345",
+        "title": "No palace, no jewels, no kingdom to rule"
+      }
+    ]
   },
   {
     "id": "sfp:378",
@@ -20615,6 +20778,13 @@
         "title": "Christ's Love Is All I Need"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:291",
+        "number": 291,
+        "number_str": "291",
+        "title": "Tho' dark and dreary be life's way and burdens hard to bear"
+      },
+      {
         "book": "sotc",
         "id": "sotc:65",
         "number": 65,
@@ -21924,7 +22094,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: St. 1 © 1935, 1963 Birdwing Music (ASCAP); Tune: © 1935, 1963 Birdwing Music. Admin. By EMI Christian Music Publishing.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:775",
+        "number": 775,
+        "number_str": "775",
+        "title": "Spirit of the living God, Fall fresh on me"
+      }
+    ]
   },
   {
     "id": "sfp:423",
@@ -22502,7 +22680,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © 1988 by Integrity's Hosanna! Music.; Tune: © 1988 Integrity's Hosanna! Music (ASCAP)",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:785",
+        "number": 785,
+        "number_str": "785",
+        "title": "Come into His presence with thanksgiving in your heart and give Him praise"
+      }
+    ]
   },
   {
     "id": "sfp:436",
@@ -22524,7 +22710,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "© Copyright 1989 by Integrity's Hosanna! Music, c/o Integrity Music, Inc., P. O. Box 16813, Mobile, AL 36616.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:789",
+        "number": 789,
+        "number_str": "789",
+        "title": "I lift up my eyes to the hills"
+      }
+    ]
   },
   {
     "id": "sfp:437",
@@ -23041,6 +23235,13 @@
         "number": 49,
         "number_str": "49",
         "title": "Thy Word"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:771",
+        "number": 771,
+        "number_str": "771",
+        "title": "Thy Word is a lamp unto my feet"
       }
     ],
     "start_note": "1",
@@ -24784,6 +24985,13 @@
         "number": 737,
         "number_str": "737",
         "title": "Thank You, Lord"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:475",
+        "number": 475,
+        "number_str": "475",
+        "title": "Thank You, Lord, for loving me, and"
       }
     ],
     "youtube_url": "https://www.youtube.com/watch?v=ZqSJlT3f-Io",
@@ -27027,6 +27235,13 @@
         "title": "No One Ever Cared for Me Like Jesus"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:522",
+        "number": 522,
+        "number_str": "522",
+        "title": "I would like to tell you what I think of Jesus"
+      },
+      {
         "book": "sotc",
         "id": "sotc:371",
         "number": 371,
@@ -27506,6 +27721,13 @@
         "number": 103,
         "number_str": "103",
         "title": "I Will Sing of My Redeemer"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:490",
+        "number": 490,
+        "number_str": "490",
+        "title": "I will sing of my Redeemer, and His wondrous love to me"
       },
       {
         "book": "sotc",
@@ -30127,6 +30349,13 @@
         "number": 452,
         "number_str": "452",
         "title": "Have Thine Own Way"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:383",
+        "number": 383,
+        "number_str": "383",
+        "title": "Have Thine own way, Lord! Have Thine own way!"
       },
       {
         "book": "sotc",
@@ -38052,6 +38281,13 @@
         "title": "Purer in Heart, O God"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:571",
+        "number": 571,
+        "number_str": "571",
+        "title": "Purer in heart, O God, Help me to be"
+      },
+      {
         "book": "sotc",
         "id": "sotc:433",
         "number": 433,
@@ -39243,7 +39479,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © 1982 Mercy/Vineyard Publishing, admin. Music Services; Tune: © 1982, Mercy/Vineyard Publishing, admin. Music Services",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:618",
+        "number": 618,
+        "number_str": "618",
+        "title": "Change my heart, O God, make it ever true"
+      }
+    ]
   },
   {
     "id": "sfp:693",
@@ -39318,6 +39562,13 @@
         "number": 671,
         "number_str": "671",
         "title": "Servant Song"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:564",
+        "number": 564,
+        "number_str": "564",
+        "title": "Make me a servant, Lord, make me like You"
       }
     ],
     "start_note": "3",
@@ -39488,6 +39739,13 @@
         "number": 133,
         "number_str": "133",
         "title": "I Believe in Jesus"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:349",
+        "number": 349,
+        "number_str": "349",
+        "title": "I believe in the One they call Jesus"
       },
       {
         "book": "sfwp",
@@ -39976,6 +40234,13 @@
         "number": 682,
         "number_str": "682",
         "title": "Bind Us Together, Lord"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:594",
+        "number": 594,
+        "number_str": "594",
+        "title": "Bind us together, Lord; Bind us together"
       }
     ],
     "start_note": "3",
@@ -40570,6 +40835,13 @@
         "number": 812,
         "number_str": "812",
         "title": "When He Cometh"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:605",
+        "number": 605,
+        "number_str": "605",
+        "title": "When He cometh, when He cometh to make up His jewels"
       }
     ],
     "start_note": "1",
@@ -40821,7 +41093,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "© 1983 by Word Music (a div. of WORD MUSIC)",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:640",
+        "number": 640,
+        "number_str": "640",
+        "title": "You're my brother, you're my sister, so take me by the hand"
+      }
+    ]
   },
   {
     "id": "sfp:718",
@@ -41199,7 +41479,15 @@
     "copyright_status": "copyrighted",
     "copyright_holder": "Text: © 1972, William J. Gaither, Inc.; Tune: © 1972 William J. Gaither, Inc.;© Copyright 1972 by William J. Gaither.",
     "ccli": "",
-    "also_in": []
+    "also_in": [
+      {
+        "book": "sfwp",
+        "id": "sfwp:620",
+        "number": 620,
+        "number_str": "620",
+        "title": "Let's just praise the Lord! Praise the Lord!"
+      }
+    ]
   },
   {
     "id": "sfp:725",
@@ -41957,6 +42245,13 @@
         "number": 383,
         "number_str": "383",
         "title": "God's Wonderful People"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:637",
+        "number": 637,
+        "number_str": "637",
+        "title": "O, what joy His love affords"
       }
     ]
   },
@@ -42193,6 +42488,13 @@
         "number": 382,
         "number_str": "382",
         "title": "God's Family"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:608",
+        "number": 608,
+        "number_str": "608",
+        "title": "We're part of the fam'ly"
       }
     ],
     "start_note": "3",
@@ -42644,6 +42946,13 @@
         "number": 377,
         "number_str": "377",
         "title": "Farther Along"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:635",
+        "number": 635,
+        "number_str": "635",
+        "title": "Tempted and tried we oft made to wonder"
       },
       {
         "book": "sotc",
@@ -43177,6 +43486,13 @@
         "number": 688,
         "number_str": "688",
         "title": "Teach Me Thy Way"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:1003",
+        "number": 1003,
+        "number_str": "1003",
+        "title": "Teach me Thy way, O Lord, teach me Thy way!"
       }
     ],
     "start_note": "3",
@@ -43662,6 +43978,13 @@
         "number": 427,
         "number_str": "427",
         "title": "Dear Lord and Father of Mankind"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:681",
+        "number": 681,
+        "number_str": "681",
+        "title": "Dar Lord and Father of mankind"
       },
       {
         "book": "sotc",
@@ -44360,6 +44683,13 @@
         "number": 737,
         "number_str": "737",
         "title": "Thank You, Lord"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:475",
+        "number": 475,
+        "number_str": "475",
+        "title": "Thank You, Lord, for loving me, and"
       },
       {
         "book": "sfwp",
@@ -51268,6 +51598,13 @@
         "number": 507,
         "number_str": "507",
         "title": "(There Will Be) Peace In the Valley"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:843",
+        "number": 843,
+        "number_str": "843",
+        "title": "Well, I'm tired and so weary"
       }
     ]
   },
@@ -51765,6 +52102,13 @@
         "number": 508,
         "number_str": "508",
         "title": "In the Kingdom of the Lord"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:810",
+        "number": 810,
+        "number_str": "810",
+        "title": "In the kingdom of the Lord, Dwell the good, dwell the blest"
       },
       {
         "book": "sotc",
@@ -52447,6 +52791,13 @@
         "number": 577,
         "number_str": "577",
         "title": "There's A Stranger at the Door"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:895",
+        "number": 895,
+        "number_str": "895",
+        "title": "There's a Stranger at the door: Let Him in"
       },
       {
         "book": "sotc",
@@ -53394,6 +53745,13 @@
         "number": 140,
         "number_str": "140",
         "title": "I Hear the Savior Say (Jesus Paid It All)"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:312",
+        "number": 312,
+        "number_str": "312",
+        "title": "I hear the Savior say, \"Thy strength indeed is small"
       },
       {
         "book": "sotc",
@@ -55354,6 +55712,13 @@
         "title": "Come, Ye Disconsolate"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:864",
+        "number": 864,
+        "number_str": "864",
+        "title": "Come, ye disconsolate, wher'er ye languish"
+      },
+      {
         "book": "sotc",
         "id": "sotc:61",
         "number": 61,
@@ -56256,6 +56621,13 @@
         "title": "Stand By Me"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:970",
+        "number": 970,
+        "number_str": "970",
+        "title": "When the storms of life are raging, Stand by me"
+      },
+      {
         "book": "sotc",
         "id": "sotc:170",
         "number": 170,
@@ -56312,6 +56684,13 @@
         "number": 356,
         "number_str": "356",
         "title": "Lord, I Want To Be A Christian"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:960",
+        "number": 960,
+        "number_str": "960",
+        "title": "Lord, I want to be a Christian in my heart"
       }
     ]
   },
@@ -57373,6 +57752,13 @@
         "number": 664,
         "number_str": "664",
         "title": "O Come, All Ye Faithful"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:946",
+        "number": 946,
+        "number_str": "946",
+        "title": "O come, all ye faithful, joyful and triumphant"
       }
     ],
     "start_note": "1",
@@ -57782,6 +58168,13 @@
         "number": 657,
         "number_str": "657",
         "title": "Beautiful Star of Bethlehem"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:940",
+        "number": 940,
+        "number_str": "940",
+        "title": "Oh, beautiful Star of Bethlehem"
       }
     ]
   },

@@ -2773,6 +2773,13 @@
         "title": "Come, Let Us All Unite to Sing"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:101",
+        "number": 101,
+        "number_str": "101",
+        "title": "Come, let us all unite to sing, God is love"
+      },
+      {
         "book": "sotc",
         "id": "sotc:72",
         "number": 72,
@@ -3321,6 +3328,13 @@
         "number": 126,
         "number_str": "126",
         "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:115",
+        "number": 115,
+        "number_str": "115",
+        "title": "The Lord my Shepherd is: I shall be well supplied"
       },
       {
         "book": "sotc",
@@ -4229,6 +4243,13 @@
         "number": 345,
         "number_str": "345",
         "title": "Christ the Lord is Risen Today"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:348",
+        "number": 348,
+        "number_str": "348",
+        "title": "Christ, the Lord, is ris'n today, Hallelujah!"
       },
       {
         "book": "sotc",
@@ -7053,6 +7074,13 @@
         "title": "I Will Sing of My Redeemer"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:490",
+        "number": 490,
+        "number_str": "490",
+        "title": "I will sing of my Redeemer, and His wondrous love to me"
+      },
+      {
         "book": "sotc",
         "id": "sotc:232",
         "number": 232,
@@ -9211,6 +9239,13 @@
       },
       {
         "book": "sfwp",
+        "id": "sfwp:334",
+        "number": 334,
+        "number_str": "334",
+        "title": "Beneath the cross of Jesus I find a place to stand"
+      },
+      {
+        "book": "sfwp",
         "id": "sfwp:353",
         "number": 353,
         "number_str": "353",
@@ -9292,6 +9327,13 @@
         "number": 697,
         "number_str": "697",
         "title": "I Believe in Jesus"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:349",
+        "number": 349,
+        "number_str": "349",
+        "title": "I believe in the One they call Jesus"
       },
       {
         "book": "sfwp",
@@ -9770,6 +9812,13 @@
         "title": "Gone is all my debt of sin"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:312",
+        "number": 312,
+        "number_str": "312",
+        "title": "I hear the Savior say, \"Thy strength indeed is small"
+      },
+      {
         "book": "sotc",
         "id": "sotc:288",
         "number": 288,
@@ -9857,6 +9906,13 @@
         "number": 922,
         "number_str": "922",
         "title": "Jesus Paid It All"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:312",
+        "number": 312,
+        "number_str": "312",
+        "title": "I hear the Savior say, \"Thy strength indeed is small"
       },
       {
         "book": "sotc",
@@ -13920,6 +13976,13 @@
         "number": 401,
         "number_str": "401",
         "title": "Christ's Love Is All I Need"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:291",
+        "number": 291,
+        "number_str": "291",
+        "title": "Tho' dark and dreary be life's way and burdens hard to bear"
       },
       {
         "book": "sotc",
@@ -23890,6 +23953,13 @@
         "title": "Surely Goodness and Mercy"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:900",
+        "number": 900,
+        "number_str": "900",
+        "title": "A pilgrim was I and awand'ring"
+      },
+      {
         "book": "sotc",
         "id": "sotc:462",
         "number": 462,
@@ -25199,6 +25269,13 @@
         "number": 972,
         "number_str": "972",
         "title": "Lord, I Want to Be a Christian"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:960",
+        "number": 960,
+        "number_str": "960",
+        "title": "Lord, I want to be a Christian in my heart"
       }
     ],
     "start_note": "1",
@@ -25319,6 +25396,13 @@
         "number": 602,
         "number_str": "602",
         "title": "O to Be like Thee!"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:788",
+        "number": 788,
+        "number_str": "788",
+        "title": "O to be like Thee! blessed Redemer"
       },
       {
         "book": "sotc",
@@ -26934,6 +27018,13 @@
         "title": "Farther Along"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:635",
+        "number": 635,
+        "number_str": "635",
+        "title": "Tempted and tried we oft made to wonder"
+      },
+      {
         "book": "sotc",
         "id": "sotc:119",
         "number": 119,
@@ -27180,6 +27271,13 @@
         "number": 744,
         "number_str": "744",
         "title": "God's Family"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:608",
+        "number": 608,
+        "number_str": "608",
+        "title": "We're part of the fam'ly"
       }
     ],
     "start_note": "3",
@@ -27209,6 +27307,13 @@
         "number": 739,
         "number_str": "739",
         "title": "God's Wonderful People"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:637",
+        "number": 637,
+        "number_str": "637",
+        "title": "O, what joy His love affords"
       }
     ],
     "start_note": "1",
@@ -29592,6 +29697,13 @@
         "title": "Stand By Me"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:970",
+        "number": 970,
+        "number_str": "970",
+        "title": "When the storms of life are raging, Stand by me"
+      },
+      {
         "book": "sotc",
         "id": "sotc:170",
         "number": 170,
@@ -30456,6 +30568,13 @@
         "number": 770,
         "number_str": "770",
         "title": "Dear Lord and Father of Mankind"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:681",
+        "number": 681,
+        "number_str": "681",
+        "title": "Dar Lord and Father of mankind"
       },
       {
         "book": "sotc",
@@ -31736,6 +31855,13 @@
         "title": "Purer in Heart, O God"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:571",
+        "number": 571,
+        "number_str": "571",
+        "title": "Purer in heart, O God, Help me to be"
+      },
+      {
         "book": "sotc",
         "id": "sotc:433",
         "number": 433,
@@ -32410,6 +32536,13 @@
         "number": 552,
         "number_str": "552",
         "title": "Have Thine Own Way"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:383",
+        "number": 383,
+        "number_str": "383",
+        "title": "Have Thine own way, Lord! Have Thine own way!"
       },
       {
         "book": "sotc",
@@ -36454,6 +36587,13 @@
         "number": 891,
         "number_str": "891",
         "title": "Peace in the Valley"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:843",
+        "number": 843,
+        "number_str": "843",
+        "title": "Well, I'm tired and so weary"
       }
     ],
     "start_note": "1",
@@ -36503,6 +36643,13 @@
         "number": 899,
         "number_str": "899",
         "title": "In the Kingdom of the Lord"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:810",
+        "number": 810,
+        "number_str": "810",
+        "title": "In the kingdom of the Lord, Dwell the good, dwell the blest"
       },
       {
         "book": "sotc",
@@ -36848,6 +36995,13 @@
         "title": "I Have Heard of a Land"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:833",
+        "number": 833,
+        "number_str": "833",
+        "title": "I have heard of a land of the far away strand"
+      },
+      {
         "book": "sotc",
         "id": "sotc:208",
         "number": 208,
@@ -36930,6 +37084,13 @@
         "number": 763,
         "number_str": "763",
         "title": "Never Grow Old"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:833",
+        "number": 833,
+        "number_str": "833",
+        "title": "I have heard of a land of the far away strand"
       },
       {
         "book": "sotc",
@@ -40578,6 +40739,13 @@
         "title": "Come, Ye Disconsolate"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:864",
+        "number": 864,
+        "number_str": "864",
+        "title": "Come, ye disconsolate, wher'er ye languish"
+      },
+      {
         "book": "sotc",
         "id": "sotc:61",
         "number": 61,
@@ -41528,6 +41696,13 @@
         "number": 908,
         "number_str": "908",
         "title": "There's a Stranger at the Door"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:895",
+        "number": 895,
+        "number_str": "895",
+        "title": "There's a Stranger at the door: Let Him in"
       },
       {
         "book": "sotc",
@@ -45271,6 +45446,13 @@
         "title": "No One Ever Cared for Me like Jesus"
       },
       {
+        "book": "sfwp",
+        "id": "sfwp:522",
+        "number": 522,
+        "number_str": "522",
+        "title": "I would like to tell you what I think of Jesus"
+      },
+      {
         "book": "sotc",
         "id": "sotc:371",
         "number": 371,
@@ -46939,6 +47121,13 @@
         "number": 1005,
         "number_str": "1005",
         "title": "Beautiful Star of Bethlehem"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:940",
+        "number": 940,
+        "number_str": "940",
+        "title": "Oh, beautiful Star of Bethlehem"
       }
     ],
     "start_note": "5",
@@ -47334,6 +47523,13 @@
         "number": 997,
         "number_str": "997",
         "title": "O Come, All Ye Faithful"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:946",
+        "number": 946,
+        "number_str": "946",
+        "title": "O come, all ye faithful, joyful and triumphant"
       }
     ],
     "start_note": "1",
@@ -47585,6 +47781,13 @@
         "number": 694,
         "number_str": "694",
         "title": "Servant Song"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:564",
+        "number": 564,
+        "number_str": "564",
+        "title": "Make me a servant, Lord, make me like You"
       }
     ],
     "start_note": "3",
@@ -48036,6 +48239,13 @@
         "number": 704,
         "number_str": "704",
         "title": "Bind Us Together"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:594",
+        "number": 594,
+        "number_str": "594",
+        "title": "Bind us together, Lord; Bind us together"
       }
     ],
     "start_note": "3",
@@ -48478,6 +48688,13 @@
         "number": 214,
         "number_str": "214",
         "title": "Have You Seen Jesus My Lord?"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:221",
+        "number": 221,
+        "number_str": "221",
+        "title": "Have you ever stood at the ocean"
       }
     ],
     "start_note": "3",
@@ -50362,6 +50579,13 @@
         "number": 781,
         "number_str": "781",
         "title": "Thank You, Lord!"
+      },
+      {
+        "book": "sfwp",
+        "id": "sfwp:475",
+        "number": 475,
+        "number_str": "475",
+        "title": "Thank You, Lord, for loving me, and"
       }
     ],
     "start_note": "1",
