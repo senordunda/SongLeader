@@ -77,18 +77,81 @@
     "title": "Hallelujah, praise Jehovah! From the heavens praise His name",
     "alt_titles": [],
     "first_line": "Hallelujah, praise Jehovah! From the heavens praise His name",
-    "key": "",
+    "key": "G Major",
     "author": "",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Wm. J. Kirkpatrick",
+    "topics": [
+      "Praise: God, The Father"
+    ],
+    "scriptures": [
+      "Psalm 148"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/2",
     "copyright_status": "public_domain",
-    "also_in": [],
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:70",
+        "number": 70,
+        "number_str": "70",
+        "title": "Halleujah, Praise Jehovah!"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:2",
+        "number": 2,
+        "number_str": "2",
+        "title": "Hallelujah! Praise Jehovah!"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:200",
+        "number": 200,
+        "number_str": "200",
+        "title": "Hallelujah, Praise Jehovah"
+      },
+      {
+        "book": "phss",
+        "id": "phss:9",
+        "number": 9,
+        "number_str": "9",
+        "title": "Hallelujah! Praise Jehovah!"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:17",
+        "number": 17,
+        "number_str": "17",
+        "title": "Hallelujah, Praise Jehovah"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:3",
+        "number": 3,
+        "number_str": "3",
+        "title": "Hallelujah, Praise Jehovah"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:148",
+        "number": 148,
+        "number_str": "148",
+        "title": "Hallelujah, Praise Jehovah"
+      },
+      {
+        "book": "ss",
+        "id": "ss:77",
+        "number": 77,
+        "number_str": "77",
+        "title": "Hallelujah, Praise Jehovah!"
+      }
+    ],
     "start_note": "5",
     "tune_slug": "praise_jehovah_kirkpatrick",
-    "text_slug": "hallelujah_praise_jehovah_from_the_heave"
+    "text_slug": "hallelujah_praise_jehovah_from_the_heave",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/06/08/quothallelujah-praise-jehovahquot/",
+    "year": "1893"
   },
   {
     "id": "sfwp:3",
@@ -928,16 +991,25 @@
     "title": "Mighty is our God, Mighty is our King",
     "alt_titles": [],
     "first_line": "Mighty is our God, Mighty is our King",
-    "key": "",
+    "key": "B♭ Major",
     "author": "Eugene Greco",
-    "composer": "",
+    "composer": "Eugene Greco; Gerrit Gustafson; Don Moen",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/23",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "mighty_is_our_god_mighty_is_our_king"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:41",
+        "number": 41,
+        "number_str": "41",
+        "title": "Mighty Is Our God"
+      }
+    ],
+    "text_slug": "mighty_is_our_god_mighty_is_our_king",
+    "year": "1988"
   },
   {
     "id": "sfwp:24",
@@ -1891,16 +1963,41 @@
     "title": "Sing Amen, Amen! Rejoice, Amen, Amen!",
     "alt_titles": [],
     "first_line": "Sing Amen, Amen! Rejoice, Amen, Amen!",
-    "key": "",
+    "key": "F Major",
     "author": "",
-    "composer": "",
+    "composer": "David Sexton",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/46",
-    "copyright_status": "",
-    "also_in": [],
-    "text_slug": "sing_amen_amen_rejoice_amen_amen"
+    "copyright_status": "copyrighted",
+    "also_in": [
+      {
+        "book": "sc21",
+        "id": "sc21:688",
+        "number": 688,
+        "number_str": "688",
+        "title": "Sing Amen"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:741",
+        "number": 741,
+        "number_str": "741",
+        "title": "Sing, Amen"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:87",
+        "number": 87,
+        "number_str": "87",
+        "title": "Sing, Amen!"
+      }
+    ],
+    "text_slug": "sing_amen_amen_rejoice_amen_amen",
+    "start_note": "1",
+    "youtube_url": "https://www.youtube.com/watch?v=iaxP4RaBm3A",
+    "year": "1993"
   },
   {
     "id": "sfwp:47",
@@ -14099,16 +14196,32 @@
     "title": "I will praise Him! I will praise Him!",
     "alt_titles": [],
     "first_line": "I will praise Him! I will praise Him!",
-    "key": "",
+    "key": "D Major",
     "author": "M. J. Harris",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Margaret J. Harris",
+    "topics": [
+      "Forgiveness",
+      "Praise: Jesus Christ"
+    ],
+    "scriptures": [
+      "Psalm 104:33"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/301",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "i_will_praise_him_i_will_praise_him_pr"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:333",
+        "number": 333,
+        "number_str": "333",
+        "title": "I Will Praise Him!"
+      }
+    ],
+    "text_slug": "i_will_praise_him_i_will_praise_him_pr",
+    "start_note": "3",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2010/11/30/i-will-praise-him/",
+    "year": "1898"
   },
   {
     "id": "sfwp:302",
@@ -18588,16 +18701,78 @@
     "title": "I will walk with the King to heavenly land",
     "alt_titles": [],
     "first_line": "I will walk with the King to heavenly land",
-    "key": "",
+    "key": "E Major",
     "author": "Alton H. Howard",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Alton H. Howard; N. K. Rhodes",
+    "topics": [
+      "Christians: Joy",
+      "Fellowship with God",
+      "Heaven: Reward & Crown",
+      "Jesus: Kingship & Reign",
+      "Fellowship"
+    ],
+    "scriptures": [
+      "Colossians 2:6",
+      "Revelation 21:7"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/379",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "i_walk_with_the_king_to_heavenly_land"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:605",
+        "number": 605,
+        "number_str": "605",
+        "title": "I Walk With The King"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:546",
+        "number": 546,
+        "number_str": "546",
+        "title": "I Walk With The King"
+      },
+      {
+        "book": "phss",
+        "id": "phss:315",
+        "number": 315,
+        "number_str": "315",
+        "title": "I Walk with the King"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:302",
+        "number": 302,
+        "number_str": "302",
+        "title": "I Walk with the King"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:550",
+        "number": 550,
+        "number_str": "550",
+        "title": "I Walk with the King"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:231",
+        "number": 231,
+        "number_str": "231",
+        "title": "I Walk with the King"
+      },
+      {
+        "book": "ss",
+        "id": "ss:174",
+        "number": 174,
+        "number_str": "174",
+        "title": "I Walk With the King"
+      }
+    ],
+    "text_slug": "i_walk_with_the_king_to_heavenly_land",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/07/07/quoti-walk-with-the-kingquot/",
+    "year": "1913"
   },
   {
     "id": "sfwp:380",
@@ -34130,16 +34305,31 @@
     "title": "Oh, heaven is in my heart",
     "alt_titles": [],
     "first_line": "Oh, heaven is in my heart",
-    "key": "",
+    "key": "G Major",
     "author": "Graham Kendrick",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Graham Kendrick",
+    "topics": [
+      "Heart",
+      "Heaven: Eternal Home"
+    ],
+    "scriptures": [
+      "Luke 17:21"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/636",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "the_kingdom_of_our_god_is_here"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:735",
+        "number": 735,
+        "number_str": "735",
+        "title": "Heaven Is in My Heart"
+      }
+    ],
+    "text_slug": "the_kingdom_of_our_god_is_here",
+    "start_note": "5",
+    "year": "1991"
   },
   {
     "id": "sfwp:637",
@@ -53668,16 +53858,25 @@
     "title": "Get right, church, and lets go home",
     "alt_titles": [],
     "first_line": "Get right, church, and lets go home",
-    "key": "",
+    "key": "F Major",
     "author": "",
     "composer": "",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/962",
-    "copyright_status": "",
-    "also_in": [],
-    "text_slug": "get_right_church_and_lets_go_home"
+    "copyright_status": "copyrighted",
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:975",
+        "number": 975,
+        "number_str": "975",
+        "title": "Get Right, Church"
+      }
+    ],
+    "text_slug": "get_right_church_and_lets_go_home",
+    "year": "2004"
   },
   {
     "id": "sfwp:963",
