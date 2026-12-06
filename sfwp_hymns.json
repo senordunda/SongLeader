@@ -179,18 +179,42 @@
     "title": "Oh God You are my God, and I will ever praise You",
     "alt_titles": [],
     "first_line": "Oh God You are my God, and I will ever praise You",
-    "key": "",
+    "key": "A♭ Major",
     "author": "David \"Beaker\" Strasser",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Rich Mullins; David Beaker Strasser",
+    "topics": [
+      "Christians: Disciples & Followers",
+      "Closing Hymns",
+      "Fellowship with God"
+    ],
+    "scriptures": [
+      "Psalm 17:5",
+      "Psalm 63:1"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/5",
     "copyright_status": "copyrighted",
-    "also_in": [],
+    "also_in": [
+      {
+        "book": "phss",
+        "id": "phss:647",
+        "number": 647,
+        "number_str": "647",
+        "title": "Step by Step"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:15",
+        "number": 15,
+        "number_str": "15",
+        "title": "Step by Step"
+      }
+    ],
     "start_note": "5",
     "tune_slug": "step_by_step_strasser",
-    "text_slug": "o_god_you_are_my_god_and_i_will_ever"
+    "text_slug": "o_god_you_are_my_god_and_i_will_ever",
+    "youtube_url": "https://www.youtube.com/watch?v=e9weE45BcRg",
+    "year": "1991"
   },
   {
     "id": "sfwp:6",
@@ -3729,16 +3753,25 @@
     "title": "The Lord reigns, He is a mighty God",
     "alt_titles": [],
     "first_line": "The Lord reigns, He is a mighty God",
-    "key": "",
+    "key": "G Minor",
     "author": "Dennis L. Jernigan",
-    "composer": "",
+    "composer": "Dennis L. Jernigan",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/87",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "the_lord_reigns_he_is_a_mighty_god"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:102",
+        "number": 102,
+        "number_str": "102",
+        "title": "Great Is the Lord Almighty!"
+      }
+    ],
+    "text_slug": "the_lord_reigns_he_is_a_mighty_god",
+    "year": "1991"
   },
   {
     "id": "sfwp:88",
@@ -3988,16 +4021,31 @@
     "title": "Father in heaven, how we love You",
     "alt_titles": [],
     "first_line": "Father in heaven, how we love You",
-    "key": "",
+    "key": "B♭ Major",
     "author": "Bob Fitts",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Bob Fitts",
+    "topics": [
+      "God: Ruler/King",
+      "Praise: God, The Father"
+    ],
+    "scriptures": [
+      "Psalm 66:8"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/96",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "father_in_heaven_how_we_love_you"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:72",
+        "number": 72,
+        "number_str": "72",
+        "title": "Blessed Be the Lord God Almighty"
+      }
+    ],
+    "text_slug": "father_in_heaven_how_we_love_you",
+    "start_note": "low-5",
+    "year": "1984"
   },
   {
     "id": "sfwp:97",
@@ -4163,16 +4211,89 @@
     "title": "Come, let us all unite to sing, God is love",
     "alt_titles": [],
     "first_line": "Come, let us all unite to sing, God is love",
-    "key": "",
+    "key": "D Major",
     "author": "Anonymous",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "E. S. Lorenz",
+    "topics": [
+      "God: Love",
+      "Singing",
+      "God: Mercy"
+    ],
+    "scriptures": [
+      "1 John 4:7-8",
+      "1 John 4:16",
+      "1 Samuel 2:3",
+      "Job 28",
+      "Proverbs 4:18",
+      "Romans 8:28",
+      "Psalm 103:17"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/101",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "come_let_us_all_unite_to_sing_god_is_lov"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:59",
+        "number": 59,
+        "number_str": "59",
+        "title": "God is Love"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:412",
+        "number": 412,
+        "number_str": "412",
+        "title": "God Is Love"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:180",
+        "number": 180,
+        "number_str": "180",
+        "title": "God Is Love"
+      },
+      {
+        "book": "phss",
+        "id": "phss:109",
+        "number": 109,
+        "number_str": "109",
+        "title": "God Is Love!"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:40",
+        "number": 40,
+        "number_str": "40",
+        "title": "Come, Let Us All Unite to Sing"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:121",
+        "number": 121,
+        "number_str": "121",
+        "title": "Come, Let Us All Unite to Sing"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:72",
+        "number": 72,
+        "number_str": "72",
+        "title": "Come, Let Us All Unite to Sing"
+      },
+      {
+        "book": "ss",
+        "id": "ss:256",
+        "number": 256,
+        "number_str": "256",
+        "title": "God is Love"
+      }
+    ],
+    "text_slug": "come_let_us_all_unite_to_sing_god_is_lov",
+    "start_note": "1",
+    "youtube_url": "https://www.youtube.com/watch?v=nXx2DJgUJ50",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/05/31/quotgod-is-lovequot/",
+    "year": "1886"
   },
   {
     "id": "sfwp:102",
@@ -4946,16 +5067,81 @@
     "title": "The Lord my Shepherd is: I shall be well supplied",
     "alt_titles": [],
     "first_line": "The Lord my Shepherd is: I shall be well supplied",
-    "key": "",
+    "key": "Eb Major",
     "author": "Isaac Watts",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Unknown",
+    "topics": [
+      "God: Providence",
+      "Guidance"
+    ],
+    "scriptures": [
+      "Psalm 23"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/115",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "the_lord_my_shepherd_is_i_shall_be_well_"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:219",
+        "number": 219,
+        "number_str": "219",
+        "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:364",
+        "number": 364,
+        "number_str": "364",
+        "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:643",
+        "number": 643,
+        "number_str": "643",
+        "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "phss",
+        "id": "phss:14",
+        "number": 14,
+        "number_str": "14",
+        "title": "The LORD My Shepherd Is"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:47",
+        "number": 47,
+        "number_str": "47",
+        "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:126",
+        "number": 126,
+        "number_str": "126",
+        "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:529",
+        "number": 529,
+        "number_str": "529",
+        "title": "The Lord My Shepherd Is"
+      },
+      {
+        "book": "ss",
+        "id": "ss:72",
+        "number": 72,
+        "number_str": "72",
+        "title": "The Lord My Shepherd Is"
+      }
+    ],
+    "text_slug": "the_lord_my_shepherd_is_i_shall_be_well_",
+    "start_note": "5",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2009/06/22/quotthe-lord-my-shepherd-isquot/",
+    "year": "1719"
   },
   {
     "id": "sfwp:116",
@@ -6402,16 +6588,45 @@
     "title": "Worthy, You are worthy, King of kings, Lord of lords",
     "alt_titles": [],
     "first_line": "Worthy, You are worthy, King of kings, Lord of lords",
-    "key": "",
+    "key": "E♭ Major",
     "author": "Don Moen",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Don Moen",
+    "topics": [
+      "Praise: Jesus Christ"
+    ],
+    "scriptures": [
+      "Revelation 4:11",
+      "Revelation 5:12"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/147",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "worthy_you_are_worthy"
+    "also_in": [
+      {
+        "book": "pftl",
+        "id": "pftl:986",
+        "number": 986,
+        "number_str": "986",
+        "title": "Worthy, You are Worthy"
+      },
+      {
+        "book": "phss",
+        "id": "phss:80",
+        "number": 80,
+        "number_str": "80",
+        "title": "Worthy, You Are Worthy"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:232",
+        "number": 232,
+        "number_str": "232",
+        "title": "Worthy, You Are Worthy"
+      }
+    ],
+    "text_slug": "worthy_you_are_worthy",
+    "start_note": "5",
+    "year": "1986"
   },
   {
     "id": "sfwp:148",
@@ -6455,16 +6670,48 @@
     "title": "Thou art worthy, Thou art worthy, Thou art worthy, O Lord",
     "alt_titles": [],
     "first_line": "Thou art worthy, Thou art worthy, Thou art worthy, O Lord",
-    "key": "",
-    "author": "",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "key": "B♭ Major",
+    "author": "Pauline M. Mills",
+    "composer": "Pauline M. Mills",
+    "topics": [
+      "Jesus: Lamb",
+      "Praise: God, The Father",
+      "Praise: Jesus Christ"
+    ],
+    "scriptures": [
+      "Revelation 4:11",
+      "Revelation 5:9",
+      "1 Chronicles 16:25"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/149",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "thou_art_worthy_thou_art_worthy"
+    "also_in": [
+      {
+        "book": "pftl",
+        "id": "pftl:980",
+        "number": 980,
+        "number_str": "980",
+        "title": "Thou Art Worthy"
+      },
+      {
+        "book": "phss",
+        "id": "phss:149",
+        "number": 149,
+        "number_str": "149",
+        "title": "Thou Art Worthy"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:231",
+        "number": 231,
+        "number_str": "231",
+        "title": "Thou Art Worthy"
+      }
+    ],
+    "text_slug": "thou_art_worthy_thou_art_worthy",
+    "start_note": "low-5",
+    "year": "1963"
   },
   {
     "id": "sfwp:150",
@@ -6473,16 +6720,31 @@
     "title": "The Lord thy God in the midst of thee",
     "alt_titles": [],
     "first_line": "The Lord thy God in the midst of thee",
-    "key": "",
+    "key": "D Major",
     "author": "Blane Morris",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Blane Morris",
+    "topics": [
+      "Praise: God, The Father",
+      "Warfare & Victory"
+    ],
+    "scriptures": [
+      "Zephaniah 3:17"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/150",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "the_lord_thy_god_in_the_midst_of_thee"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:251",
+        "number": 251,
+        "number_str": "251",
+        "title": "The Lord Thy God"
+      }
+    ],
+    "text_slug": "the_lord_thy_god_in_the_midst_of_thee",
+    "start_note": "low-5",
+    "year": "1986"
   },
   {
     "id": "sfwp:151",
@@ -7932,16 +8194,25 @@
     "title": "I will bless the Lord at all times, bless the Lord at all times",
     "alt_titles": [],
     "first_line": "I will bless the Lord at all times, bless the Lord at all times",
-    "key": "",
+    "key": "F Major",
     "author": "Jeannie Clattenburg",
-    "composer": "",
+    "composer": "Jeanie Clattenburg",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/189",
-    "copyright_status": "",
-    "also_in": [],
-    "text_slug": "i_will_bless_the_lord_at_all_times_clatt"
+    "copyright_status": "copyrighted",
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:237",
+        "number": 237,
+        "number_str": "237",
+        "title": "I Will Bless the Lord at All Times"
+      }
+    ],
+    "text_slug": "i_will_bless_the_lord_at_all_times_clatt",
+    "year": "1977"
   },
   {
     "id": "sfwp:190",
@@ -8498,16 +8769,48 @@
     "title": "All hail, King Jesus, All hail, Emmanuel",
     "alt_titles": [],
     "first_line": "All hail, King Jesus, All hail, Emmanuel",
-    "key": "",
+    "key": "F Major",
     "author": "Dave Moody",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Dave Moody",
+    "topics": [
+      "Jesus: Kingship & Reign",
+      "Praise: God, The Father",
+      "Praise: Jesus Christ"
+    ],
+    "scriptures": [
+      "Revelation 19:16",
+      "Revelation 21:16",
+      "Revelation 19:6"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/202",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "all_hail_king_jesus"
+    "also_in": [
+      {
+        "book": "pftl",
+        "id": "pftl:903",
+        "number": 903,
+        "number_str": "903",
+        "title": "All Hail, King Jesus"
+      },
+      {
+        "book": "phss",
+        "id": "phss:169",
+        "number": 169,
+        "number_str": "169",
+        "title": "All Hail King Jesus"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:178",
+        "number": 178,
+        "number_str": "178",
+        "title": "All Hail, King Jesus"
+      }
+    ],
+    "text_slug": "all_hail_king_jesus",
+    "start_note": "5",
+    "year": "1981"
   },
   {
     "id": "sfwp:203",
@@ -8561,16 +8864,40 @@
     "title": "Come, Christians, join to Sing; Alleluia! Amen!",
     "alt_titles": [],
     "first_line": "Come, Christians, join to Sing; Alleluia! Amen!",
-    "key": "",
+    "key": "A♭ Major",
     "author": "Christian H. Bateman",
     "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "topics": [
+      "Jesus: Kingship & Reign",
+      "Praise: Jesus Christ",
+      "Singing"
+    ],
+    "scriptures": [
+      "Psalm 68:4"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/204",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "come_christians_join_to_sing"
+    "also_in": [
+      {
+        "book": "phss",
+        "id": "phss:119",
+        "number": 119,
+        "number_str": "119",
+        "title": "Come, Christians, Join to Sing"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:143",
+        "number": 143,
+        "number_str": "143",
+        "title": "Come, Christians, Join to Sing"
+      }
+    ],
+    "text_slug": "come_christians_join_to_sing",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2021/04/14/come-christians-join-to-sing/",
+    "year": "1843"
   },
   {
     "id": "sfwp:205",
@@ -9165,16 +9492,39 @@
     "title": "Have you ever stood at the ocean",
     "alt_titles": [],
     "first_line": "Have you ever stood at the ocean",
-    "key": "",
+    "key": "F Major",
     "author": "John Fischer",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "John Fischer; Reid Lancaster",
+    "topics": [
+      "God: Creator",
+      "Jesus: Kingship & Reign"
+    ],
+    "scriptures": [
+      "Isaiah 33:17"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/221",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "have_you_ever_stood_at_the_ocean_with_th"
+    "also_in": [
+      {
+        "book": "sc21",
+        "id": "sc21:693",
+        "number": 693,
+        "number_str": "693",
+        "title": "Have You Seen Jesus My Lord"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:214",
+        "number": 214,
+        "number_str": "214",
+        "title": "Have You Seen Jesus My Lord?"
+      }
+    ],
+    "text_slug": "have_you_ever_stood_at_the_ocean_with_th",
+    "start_note": "3",
+    "youtube_url": "https://www.youtube.com/watch?v=lUyEq94LYKo",
+    "year": "1970"
   },
   {
     "id": "sfwp:222",
@@ -10258,16 +10608,31 @@
     "title": "He has done marvelous",
     "alt_titles": [],
     "first_line": "He has done marvelous",
-    "key": "",
+    "key": "A Major",
     "author": "Anonymous",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Unknown",
+    "topics": [
+      "God: Powerful/Knowing/Present",
+      "Praise: God, The Father"
+    ],
+    "scriptures": [
+      "Psalm 98:1"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/240",
     "copyright_status": "",
-    "also_in": [],
-    "text_slug": "he_has_done_marvelous_he_has_done"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:209",
+        "number": 209,
+        "number_str": "209",
+        "title": "Marvelous Things"
+      }
+    ],
+    "text_slug": "he_has_done_marvelous_he_has_done",
+    "start_note": "1",
+    "youtube_url": "https://www.youtube.com/watch?v=Ydm0zsgi4TY"
   },
   {
     "id": "sfwp:241",
@@ -10360,16 +10725,25 @@
     "title": "Oh Lord hear my prayer",
     "alt_titles": [],
     "first_line": "Oh Lord hear my prayer",
-    "key": "",
+    "key": "G Major",
     "author": "Communaute de Taizé",
-    "composer": "",
+    "composer": "Jacques Berthier",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/242",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "o_lord_hear_my_prayer_o_lord_hear"
+    "also_in": [
+      {
+        "book": "phss",
+        "id": "phss:58",
+        "number": 58,
+        "number_str": "58",
+        "title": "O LORD, Hear My Prayer"
+      }
+    ],
+    "text_slug": "o_lord_hear_my_prayer_o_lord_hear",
+    "year": "1982"
   },
   {
     "id": "sfwp:243",
@@ -10603,16 +10977,25 @@
     "title": "Lord, we praise You, Lord, we praise You",
     "alt_titles": [],
     "first_line": "Lord, we praise You, Lord, we praise You",
-    "key": "",
+    "key": "G Major",
     "author": "Otis Skillings",
-    "composer": "",
+    "composer": "Otis Skillings",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/247",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "lord_we_praise_you"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:56",
+        "number": 56,
+        "number_str": "56",
+        "title": "Lord, We Praise You"
+      }
+    ],
+    "text_slug": "lord_we_praise_you",
+    "year": "1972"
   },
   {
     "id": "sfwp:248",
@@ -13172,16 +13555,75 @@
     "title": "Tho' dark and dreary be life's way and burdens hard to bear",
     "alt_titles": [],
     "first_line": "Tho' dark and dreary be life's way and burdens hard to bear",
-    "key": "",
+    "key": "Eb Major",
     "author": "George W. Sides",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Geo. W. Sides",
+    "topics": [
+      "Christians: Assurance",
+      "Jesus: Love"
+    ],
+    "scriptures": [
+      "Ephesians 3:19"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/291",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "though_dark_and_dreary_be_lifes_way"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:331",
+        "number": 331,
+        "number_str": "331",
+        "title": "Christ's Love is All I Need"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:371",
+        "number": 371,
+        "number_str": "371",
+        "title": "Christ's Love Is All I Need"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:104",
+        "number": 104,
+        "number_str": "104",
+        "title": "Christ's Love Is All I Need"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:195",
+        "number": 195,
+        "number_str": "195",
+        "title": "Christ's Love Is All I Need"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:401",
+        "number": 401,
+        "number_str": "401",
+        "title": "Christ's Love Is All I Need"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:65",
+        "number": 65,
+        "number_str": "65",
+        "title": "Christ's Love Is All I Need"
+      },
+      {
+        "book": "ss",
+        "id": "ss:264",
+        "number": 264,
+        "number_str": "264",
+        "title": "Christ's Love Is All I Need"
+      }
+    ],
+    "text_slug": "though_dark_and_dreary_be_lifes_way",
+    "start_note": "5",
+    "youtube_url": "https://www.youtube.com/watch?v=mTsHXwmtOqg",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2016/07/21/782695/",
+    "year": "1924"
   },
   {
     "id": "sfwp:292",
@@ -14391,16 +14833,133 @@
     "title": "I hear the Savior say, \"Thy strength indeed is small",
     "alt_titles": [],
     "first_line": "I hear the Savior say, \"Thy strength indeed is small",
-    "key": "",
+    "key": "Eb Major",
     "author": "Elvina M. Hall",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "John T. Grape",
+    "topics": [
+      "Gospel",
+      "Invitation",
+      "Jesus: Death",
+      "Jesus: Redeemer",
+      "Affirmation",
+      "Testimony"
+    ],
+    "scriptures": [
+      "Isaiah 1:18",
+      "Isaiah 53:12",
+      "Zechariah 13:1",
+      "Matthew 8:2-3",
+      "1 Timothy 2:6",
+      "Psalm 51:7"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/312",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "i_hear_the_savior_say_thy_strength_indee"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:439",
+        "number": 439,
+        "number_str": "439",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "cgsh",
+        "id": "cgsh:440",
+        "number": 440,
+        "number_str": "440",
+        "title": "Jesus Paid it All"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:488",
+        "number": 488,
+        "number_str": "488",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:677",
+        "number": 677,
+        "number_str": "677",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:368",
+        "number": 368,
+        "number_str": "368",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "phss",
+        "id": "phss:284",
+        "number": 284,
+        "number_str": "284",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:139",
+        "number": 139,
+        "number_str": "139",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:140",
+        "number": 140,
+        "number_str": "140",
+        "title": "I Hear the Savior Say (Jesus Paid It All)"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:316",
+        "number": 316,
+        "number_str": "316",
+        "title": "Jesus Paid it All"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:922",
+        "number": 922,
+        "number_str": "922",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:288",
+        "number": 288,
+        "number_str": "288",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:289",
+        "number": 289,
+        "number_str": "289",
+        "title": "I Hear the Savior Say"
+      },
+      {
+        "book": "ss",
+        "id": "ss:145",
+        "number": 145,
+        "number_str": "145",
+        "title": "Jesus Paid It All"
+      },
+      {
+        "book": "ss",
+        "id": "ss:606",
+        "number": 606,
+        "number_str": "606",
+        "title": "Jesus Paid It All"
+      }
+    ],
+    "text_slug": "i_hear_the_savior_say_thy_strength_indee",
+    "start_note": "1",
+    "youtube_url": "https://www.youtube.com/watch?v=11txgwo1EdQ",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/07/28/quotjesus-paid-it-allquot/",
+    "year": "1865"
   },
   {
     "id": "sfwp:313",
@@ -14516,16 +15075,54 @@
     "title": "The way that He loves is as fair as the day that blesses my way with light",
     "alt_titles": [],
     "first_line": "The way that He loves is as fair as the day that blesses my way with light",
-    "key": "",
+    "key": "F Major",
     "author": "W. Elmo Mercer",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "W. Elmo Mercer",
+    "topics": [
+      "Jesus: Love"
+    ],
+    "scriptures": [
+      "1 John 3:16",
+      "1 John 3:1"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/315",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "the_way_that_he_loves_is_as_fair_as_the_"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:637",
+        "number": 637,
+        "number_str": "637",
+        "title": "The Way That He Loves"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:647",
+        "number": 647,
+        "number_str": "647",
+        "title": "The Way That He Loves"
+      },
+      {
+        "book": "phss",
+        "id": "phss:450",
+        "number": 450,
+        "number_str": "450",
+        "title": "The Way That He Loves"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:323",
+        "number": 323,
+        "number_str": "323",
+        "title": "The Way That He Loves Me"
+      }
+    ],
+    "text_slug": "the_way_that_he_loves_is_as_fair_as_the_",
+    "start_note": "5",
+    "youtube_url": "https://www.youtube.com/watch?v=o2Ytrqlx3cU",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2023/01/28/the-way-that-he-loves/",
+    "year": "1958"
   },
   {
     "id": "sfwp:316",
@@ -15588,16 +16185,86 @@
     "title": "Beneath the cross of Jesus I find a place to stand",
     "alt_titles": [],
     "first_line": "Beneath the cross of Jesus I find a place to stand",
-    "key": "",
+    "key": "Db Major",
     "author": "Kristyn Getty",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Frederick C. Maker",
+    "topics": [
+      "Christian Life",
+      "Christians: Commitment",
+      "Confession of Sin",
+      "Cross",
+      "Lord's Supper: Observance",
+      "Refuge & Rest"
+    ],
+    "scriptures": [
+      "Galatians 6:14",
+      "Philippians 2:8"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/334",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "beneath_the_cross_of_jesus_i_find_a_plac"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:25",
+        "number": 25,
+        "number_str": "25",
+        "title": "Beneath the Cross of Jesus"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:168",
+        "number": 168,
+        "number_str": "168",
+        "title": "Beneath The Cross Of Jesus"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:80",
+        "number": 80,
+        "number_str": "80",
+        "title": "Beneath the Cross of Jesus"
+      },
+      {
+        "book": "phss",
+        "id": "phss:537",
+        "number": 537,
+        "number_str": "537",
+        "title": "Beneath the Cross of Jesus"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:132",
+        "number": 132,
+        "number_str": "132",
+        "title": "Beneath the Cross of Jesus"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:314",
+        "number": 314,
+        "number_str": "314",
+        "title": "Beneath the Cross of Jesus"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:38",
+        "number": 38,
+        "number_str": "38",
+        "title": "Beneath the Cross of Jesus"
+      },
+      {
+        "book": "ss",
+        "id": "ss:328",
+        "number": 328,
+        "number_str": "328",
+        "title": "Beneath the Cross of Jesus"
+      }
+    ],
+    "text_slug": "beneath_the_cross_of_jesus_i_find_a_plac",
+    "start_note": "5",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/04/02/quotbeneath-the-cross-of-jesusquot/",
+    "year": "1869"
   },
   {
     "id": "sfwp:335",
@@ -16061,16 +16728,31 @@
     "title": "No palace, no jewels, no kingdom to rule",
     "alt_titles": [],
     "first_line": "No palace, no jewels, no kingdom to rule",
-    "key": "",
+    "key": "F Major",
     "author": "Donna Douglas",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Donna Douglas; Pam Thumb",
+    "topics": [
+      "Christ: Son of God/Humanity",
+      "Christ: Suffering"
+    ],
+    "scriptures": [
+      "Romans 5:8"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/345",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "no_palace_no_jewels_no_kingdom_to_rule"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:377",
+        "number": 377,
+        "number_str": "377",
+        "title": "He Still Came"
+      }
+    ],
+    "text_slug": "no_palace_no_jewels_no_kingdom_to_rule",
+    "start_note": "1",
+    "year": "1990"
   },
   {
     "id": "sfwp:346",
@@ -16115,18 +16797,75 @@
     "title": "Christ, the Lord, is ris'n today, Hallelujah!",
     "alt_titles": [],
     "first_line": "Christ, the Lord, is ris'n today, Hallelujah!",
-    "key": "",
+    "key": "Db Major",
     "author": "Charles Wesley",
     "composer": "",
     "topics": [
       "Opening"
     ],
-    "scriptures": [],
+    "scriptures": [
+      "Matthew 28:1-9",
+      "1 Corinthians 15:20"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/348",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "christ_the_lord_is_risen_today_wesley"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:574",
+        "number": 574,
+        "number_str": "574",
+        "title": "Christ, the Lord, Is Risen Today"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:53",
+        "number": 53,
+        "number_str": "53",
+        "title": "Christ, The Lord, Is Risen Today"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:97",
+        "number": 97,
+        "number_str": "97",
+        "title": "Christ, the Lord, Is Risen Today"
+      },
+      {
+        "book": "phss",
+        "id": "phss:251",
+        "number": 251,
+        "number_str": "251",
+        "title": "Christ, the Lord, Is Risen Today"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:59",
+        "number": 59,
+        "number_str": "59",
+        "title": "Christ, the Lord, Is Risen Today"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:345",
+        "number": 345,
+        "number_str": "345",
+        "title": "Christ the Lord is Risen Today"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:64",
+        "number": 64,
+        "number_str": "64",
+        "title": "Christ, the Lord, Is Risen Today"
+      }
+    ],
+    "text_slug": "christ_the_lord_is_risen_today_wesley",
+    "start_note": "1",
+    "youtube_url": "https://www.youtube.com/watch?v=9w-XZ_h9aJM",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/04/24/quotchrist-the-lord-is-risen-todayquot/",
+    "year": "1739"
   },
   {
     "id": "sfwp:349",
@@ -16135,16 +16874,76 @@
     "title": "I believe in the One they call Jesus",
     "alt_titles": [],
     "first_line": "I believe in the One they call Jesus",
-    "key": "",
+    "key": "F Major",
     "author": "Alton H. Howard",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Alton H. Howard",
+    "topics": [
+      "Christians: Loyalty",
+      "Faith"
+    ],
+    "scriptures": [
+      "Acts 16:31",
+      "1 Peter 1:8"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/349",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "i_believe_in_the_one_they_called_jesus"
+    "also_in": [
+      {
+        "book": "hfw",
+        "id": "hfw:413",
+        "number": 413,
+        "number_str": "413",
+        "title": "I Believe In Jesus"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:267",
+        "number": 267,
+        "number_str": "267",
+        "title": "I Believe in Jesus"
+      },
+      {
+        "book": "phss",
+        "id": "phss:502",
+        "number": 502,
+        "number_str": "502",
+        "title": "I Believe in Jesus"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:133",
+        "number": 133,
+        "number_str": "133",
+        "title": "I Believe in Jesus"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:356",
+        "number": 356,
+        "number_str": "356",
+        "title": "I Believe in Jesus"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:697",
+        "number": 697,
+        "number_str": "697",
+        "title": "I Believe in Jesus"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:238",
+        "number": 238,
+        "number_str": "238",
+        "title": "I Believe In Jesus"
+      }
+    ],
+    "text_slug": "i_believe_in_the_one_they_called_jesus",
+    "start_note": "1",
+    "youtube_url": "https://www.youtube.com/watch?v=C8p_dQX19rM",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2020/12/17/i-believe-in-jesus/",
+    "year": "1977"
   },
   {
     "id": "sfwp:350",
@@ -16201,16 +17000,31 @@
     "title": "Breath of Heaven, hold me together",
     "alt_titles": [],
     "first_line": "Breath of Heaven, hold me together",
-    "key": "",
+    "key": "F Major",
     "author": "Chris Eaton",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Chris Eaton; Amy Grant",
+    "topics": [
+      "Christians: Holiness & Purity",
+      "Prayer: Petitions"
+    ],
+    "scriptures": [
+      "Revelation 15:4"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/351",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "breath_of_heaven_hold_me_together"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:363",
+        "number": 363,
+        "number_str": "363",
+        "title": "Breath of Heaven"
+      }
+    ],
+    "text_slug": "breath_of_heaven_hold_me_together",
+    "start_note": "3",
+    "year": "1992"
   },
   {
     "id": "sfwp:352",
@@ -17971,18 +18785,84 @@
     "title": "Have Thine own way, Lord! Have Thine own way!",
     "alt_titles": [],
     "first_line": "Have Thine own way, Lord! Have Thine own way!",
-    "key": "",
+    "key": "Eb Major",
     "author": "Adelaide A. Pollard",
-    "composer": "",
+    "composer": "Geo. C. Stebbins",
     "topics": [
       "Response"
     ],
-    "scriptures": [],
+    "scriptures": [
+      "Isaiah 28:16",
+      "Isaiah 64:8",
+      "Jeremiah 18:3-6",
+      "Galatians 2:20",
+      "James 4:15"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/383",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "have_thine_own_way_lord"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:62",
+        "number": 62,
+        "number_str": "62",
+        "title": "Have Thine Own Way"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:146",
+        "number": 146,
+        "number_str": "146",
+        "title": "Have Thine Own Way Lord"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:197",
+        "number": 197,
+        "number_str": "197",
+        "title": "Have Thine Own Way, Lord"
+      },
+      {
+        "book": "phss",
+        "id": "phss:488",
+        "number": 488,
+        "number_str": "488",
+        "title": "Have Thine Own Way, Lord"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:452",
+        "number": 452,
+        "number_str": "452",
+        "title": "Have Thine Own Way"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:552",
+        "number": 552,
+        "number_str": "552",
+        "title": "Have Thine Own Way"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:169",
+        "number": 169,
+        "number_str": "169",
+        "title": "Have Thine Own Way"
+      },
+      {
+        "book": "ss",
+        "id": "ss:84",
+        "number": 84,
+        "number_str": "84",
+        "title": "Have Thine Own Way, Lord"
+      }
+    ],
+    "text_slug": "have_thine_own_way_lord",
+    "start_note": "3",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/06/11/quothave-thine-own-way-lordquot/",
+    "year": "1902"
   },
   {
     "id": "sfwp:384",
@@ -23033,16 +23913,63 @@
     "title": "Thank You, Lord, for loving me, and",
     "alt_titles": [],
     "first_line": "Thank You, Lord, for loving me, and",
-    "key": "",
+    "key": "C Major",
     "author": "Gary Mabry",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Gary L. Mabry",
+    "topics": [
+      "Blessings",
+      "Christians: Christlikeness",
+      "Christians: Home & Family",
+      "Christians: Thanksgiving",
+      "God: Love",
+      "Jesus: Love",
+      "Jesus: Savior",
+      "Salvation"
+    ],
+    "scriptures": [
+      "Ephesians 5:20",
+      "Titus 2:7",
+      "Psalm 95:2",
+      "2 Corinthians 9:15"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/475",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "thank_you_lord_for_loving_me_and_thank"
+    "also_in": [
+      {
+        "book": "pftl",
+        "id": "pftl:888",
+        "number": 888,
+        "number_str": "888",
+        "title": "Thank You, Lord"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:737",
+        "number": 737,
+        "number_str": "737",
+        "title": "Thank You, Lord"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:474",
+        "number": 474,
+        "number_str": "474",
+        "title": "Thank You, Lord"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:781",
+        "number": 781,
+        "number_str": "781",
+        "title": "Thank You, Lord!"
+      }
+    ],
+    "text_slug": "thank_you_lord_for_loving_me_and_thank",
+    "start_note": "low-5",
+    "youtube_url": "https://www.youtube.com/watch?v=ZqSJlT3f-Io",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2021/04/17/thank-you-lord/",
+    "year": "1974"
   },
   {
     "id": "sfwp:476",
@@ -24035,16 +24962,85 @@
     "title": "I will sing of my Redeemer, and His wondrous love to me",
     "alt_titles": [],
     "first_line": "I will sing of my Redeemer, and His wondrous love to me",
-    "key": "",
+    "key": "Ab Major",
     "author": "P. P. Bliss",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "James McGranahan",
+    "topics": [
+      "Gospel",
+      "Jesus: Redeemer",
+      "Praise: Jesus Christ",
+      "Singing"
+    ],
+    "scriptures": [
+      "Matthew 12:20",
+      "Romans 15:9",
+      "Titus 2:13"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/490",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "i_will_sing_of_my_redeemer"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:100",
+        "number": 100,
+        "number_str": "100",
+        "title": "I Will Sing of My Redeemer"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:398",
+        "number": 398,
+        "number_str": "398",
+        "title": "My Redeemer"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:300",
+        "number": 300,
+        "number_str": "300",
+        "title": "I Will Sing of My Redeemer"
+      },
+      {
+        "book": "phss",
+        "id": "phss:156",
+        "number": 156,
+        "number_str": "156",
+        "title": "I Will Sing of My Redeemer"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:103",
+        "number": 103,
+        "number_str": "103",
+        "title": "I Will Sing of My Redeemer"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:513",
+        "number": 513,
+        "number_str": "513",
+        "title": "I Will Sing of My Redeemer"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:232",
+        "number": 232,
+        "number_str": "232",
+        "title": "I Will Sing of My Redeemer"
+      },
+      {
+        "book": "ss",
+        "id": "ss:246",
+        "number": 246,
+        "number_str": "246",
+        "title": "My Redeemer"
+      }
+    ],
+    "text_slug": "i_will_sing_of_my_redeemer",
+    "start_note": "5",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/09/19/quotmy-redeemerquot/",
+    "year": "1876"
   },
   {
     "id": "sfwp:491",
@@ -25896,16 +26892,76 @@
     "title": "I would like to tell you what I think of Jesus",
     "alt_titles": [],
     "first_line": "I would like to tell you what I think of Jesus",
-    "key": "",
+    "key": "Db Major",
     "author": "Charles F. Weigle",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "C. F. Weigle",
+    "topics": [
+      "Guidance",
+      "Jesus: Friend",
+      "Jesus: Love"
+    ],
+    "scriptures": [
+      "1 Peter 1:3-5",
+      "Isaiah 63:7"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/522",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "i_would_love_to_tell_you_what_i_think_of"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:146",
+        "number": 146,
+        "number_str": "146",
+        "title": "No One Ever Cared For Me Like Jesus"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:562",
+        "number": 562,
+        "number_str": "562",
+        "title": "No One Ever Cared For Me Like Jesus"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:448",
+        "number": 448,
+        "number_str": "448",
+        "title": "No One Ever Cared for Me Like Jesus"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:631",
+        "number": 631,
+        "number_str": "631",
+        "title": "No One Ever Cared for Me Like Jesus"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:506",
+        "number": 506,
+        "number_str": "506",
+        "title": "No One Ever Cared for Me like Jesus"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:371",
+        "number": 371,
+        "number_str": "371",
+        "title": "No One Ever Cared for Me Like Jesus"
+      },
+      {
+        "book": "ss",
+        "id": "ss:141",
+        "number": 141,
+        "number_str": "141",
+        "title": "No One Ever Cared for Me Like Jesus"
+      }
+    ],
+    "text_slug": "i_would_love_to_tell_you_what_i_think_of",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2017/05/22/no-one-ever-cared-for-me-like-jesus/",
+    "year": "1932"
   },
   {
     "id": "sfwp:523",
@@ -28548,16 +29604,51 @@
     "title": "Make me a servant, Lord, make me like You",
     "alt_titles": [],
     "first_line": "Make me a servant, Lord, make me like You",
-    "key": "",
+    "key": "F Major",
     "author": "",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Jimmy Owens; Carol Owens",
+    "topics": [
+      "Christians: Christlikeness",
+      "Christians: Commitment",
+      "Christians: Work & Service",
+      "Fellowship",
+      "Prayer: Petitions"
+    ],
+    "scriptures": [
+      "Mark 10:45",
+      "Philippians 2:4",
+      "1 Corinthians 7:22"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/564",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "make_me_a_servant_lord_make_me_like_you"
+    "also_in": [
+      {
+        "book": "phss",
+        "id": "phss:591",
+        "number": 591,
+        "number_str": "591",
+        "title": "Servant Song"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:671",
+        "number": 671,
+        "number_str": "671",
+        "title": "Servant Song"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:694",
+        "number": 694,
+        "number_str": "694",
+        "title": "Servant Song"
+      }
+    ],
+    "text_slug": "make_me_a_servant_lord_make_me_like_you",
+    "start_note": "3",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2019/08/09/servant-song/",
+    "year": "2003"
   },
   {
     "id": "sfwp:565",
@@ -29067,16 +30158,86 @@
     "title": "Purer in heart, O God, Help me to be",
     "alt_titles": [],
     "first_line": "Purer in heart, O God, Help me to be",
-    "key": "",
+    "key": "G Major",
     "author": "Fannie E. Davison",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "J. H. Fillmore",
+    "topics": [
+      "Christians: Aspiration & Longing",
+      "Christians: Holiness & Purity",
+      "Devotion",
+      "Heart",
+      "Prayer: Petitions"
+    ],
+    "scriptures": [
+      "1 Samuel 16:7",
+      "Matthew 5:8"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/571",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "purer_in_heart_o_god_help_me_to_be"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:177",
+        "number": 177,
+        "number_str": "177",
+        "title": "Purer in Heart, O God"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:150",
+        "number": 150,
+        "number_str": "150",
+        "title": "Purer In Heart, O God"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:542",
+        "number": 542,
+        "number_str": "542",
+        "title": "Purer in Heart, O God"
+      },
+      {
+        "book": "phss",
+        "id": "phss:580",
+        "number": 580,
+        "number_str": "580",
+        "title": "Purer in Heart, O God"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:443",
+        "number": 443,
+        "number_str": "443",
+        "title": "Purer in Heart, O God"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:671",
+        "number": 671,
+        "number_str": "671",
+        "title": "Purer in Heart, O God"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:433",
+        "number": 433,
+        "number_str": "433",
+        "title": "Purer in Heart, O God"
+      },
+      {
+        "book": "ss",
+        "id": "ss:53",
+        "number": 53,
+        "number_str": "53",
+        "title": "Purer in Heart, O God"
+      }
+    ],
+    "text_slug": "purer_in_heart_o_god_help_me_to_be",
+    "start_note": "3",
+    "youtube_url": "https://www.youtube.com/watch?v=oC_t3oWlZCk",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2009/12/07/quotpurer-in-heart-o-godquot/",
+    "year": "1877"
   },
   {
     "id": "sfwp:572",
@@ -30789,16 +31950,52 @@
     "title": "Bind us together, Lord; Bind us together",
     "alt_titles": [],
     "first_line": "Bind us together, Lord; Bind us together",
-    "key": "",
+    "key": "F Major",
     "author": "Bob Gillman",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Bob Gillman",
+    "topics": [
+      "Fellowship: With Believers",
+      "Love: brotherly"
+    ],
+    "scriptures": [
+      "John 13:34"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/594",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "there_is_only_one_god"
+    "also_in": [
+      {
+        "book": "pftl",
+        "id": "pftl:847",
+        "number": 847,
+        "number_str": "847",
+        "title": "Bind Us Together"
+      },
+      {
+        "book": "phss",
+        "id": "phss:335",
+        "number": 335,
+        "number_str": "335",
+        "title": "Bind Us Together"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:682",
+        "number": 682,
+        "number_str": "682",
+        "title": "Bind Us Together, Lord"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:704",
+        "number": 704,
+        "number_str": "704",
+        "title": "Bind Us Together"
+      }
+    ],
+    "text_slug": "there_is_only_one_god",
+    "start_note": "3",
+    "year": "1977"
   },
   {
     "id": "sfwp:595",
@@ -31232,16 +32429,26 @@
     "title": "I will meet you in the morning, by the bright riverside",
     "alt_titles": [],
     "first_line": "I will meet you in the morning, by the bright riverside",
-    "key": "",
+    "key": "Ab Major",
     "author": "Albert E. Brumley",
-    "composer": "",
+    "composer": "I. G. Martin",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/601",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "i_will_meet_you_in_the_morning_by_the_br"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:368",
+        "number": 368,
+        "number_str": "368",
+        "title": "The Eastern Gate"
+      }
+    ],
+    "text_slug": "i_will_meet_you_in_the_morning_by_the_br",
+    "start_note": "5",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2022/09/17/the-eastern-gate/"
   },
   {
     "id": "sfwp:602",
@@ -31337,16 +32544,39 @@
     "title": "When He cometh, when He cometh to make up His jewels",
     "alt_titles": [],
     "first_line": "When He cometh, when He cometh to make up His jewels",
-    "key": "",
+    "key": "E♭ Major",
     "author": "William Cushing",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "George F. Root",
+    "topics": [
+      "Children",
+      "Jesus: Second Coming"
+    ],
+    "scriptures": [
+      "Malachi 3:17"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/605",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "when_he_cometh_when_he_cometh"
+    "also_in": [
+      {
+        "book": "pftl",
+        "id": "pftl:812",
+        "number": 812,
+        "number_str": "812",
+        "title": "When He Cometh"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:714",
+        "number": 714,
+        "number_str": "714",
+        "title": "When He Cometh"
+      }
+    ],
+    "text_slug": "when_he_cometh_when_he_cometh",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2009/08/06/quotwhen-he-comethquot/",
+    "year": "1866"
   },
   {
     "id": "sfwp:606",
@@ -31464,16 +32694,54 @@
     "title": "We're part of the fam'ly",
     "alt_titles": [],
     "first_line": "We're part of the fam'ly",
-    "key": "",
+    "key": "F Major",
     "author": "Lanny Wolfe",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Lanny Wolfe",
+    "topics": [
+      "Fellowship",
+      "Love: brotherly",
+      "Unity & Peace"
+    ],
+    "scriptures": [
+      "Romans 12:10"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/608",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "were_part_of_the_family"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:681",
+        "number": 681,
+        "number_str": "681",
+        "title": "God's Family"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:643",
+        "number": 643,
+        "number_str": "643",
+        "title": "God's Family"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:382",
+        "number": 382,
+        "number_str": "382",
+        "title": "God's Family"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:744",
+        "number": 744,
+        "number_str": "744",
+        "title": "God's Family"
+      }
+    ],
+    "text_slug": "were_part_of_the_family",
+    "start_note": "3",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2021/02/03/gods-family/",
+    "year": "1974"
   },
   {
     "id": "sfwp:609",
@@ -31917,16 +33185,33 @@
     "title": "Change my heart, O God, make it ever true",
     "alt_titles": [],
     "first_line": "Change my heart, O God, make it ever true",
-    "key": "",
+    "key": "E♭ Major",
     "author": "Eddie Espinosa",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Eddie Espinosa",
+    "topics": [
+      "Christians: Christlikeness",
+      "God: Potter",
+      "Heart",
+      "Prayer: Petitions"
+    ],
+    "scriptures": [
+      "Psalm 51:10"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/618",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "change_my_heart_o_god"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:692",
+        "number": 692,
+        "number_str": "692",
+        "title": "Change My Heart, O God"
+      }
+    ],
+    "text_slug": "change_my_heart_o_god",
+    "start_note": "3",
+    "year": "1982"
   },
   {
     "id": "sfwp:619",
@@ -31973,16 +33258,25 @@
     "title": "Let's just praise the Lord! Praise the Lord!",
     "alt_titles": [],
     "first_line": "Let's just praise the Lord! Praise the Lord!",
-    "key": "",
+    "key": "E♭ Major",
     "author": "Gloria Gaither",
-    "composer": "",
+    "composer": "William J. Gaither",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/620",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "lets_just_praise_the_lord"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:724",
+        "number": 724,
+        "number_str": "724",
+        "title": "Let's Just Praise the Lord"
+      }
+    ],
+    "text_slug": "lets_just_praise_the_lord",
+    "year": "1972"
   },
   {
     "id": "sfwp:621",
@@ -32762,16 +34056,72 @@
     "title": "Tempted and tried we oft made to wonder",
     "alt_titles": [],
     "first_line": "Tempted and tried we oft made to wonder",
-    "key": "",
+    "key": "F Major",
     "author": "W. B. Stevens",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "W. B. Stevens; J. R. Baxter, Jr.",
+    "topics": [
+      "Christians: Conflict & Trial",
+      "Christians: Temptation",
+      "Encouragement",
+      "Eternal Life"
+    ],
+    "scriptures": [
+      "Jeremiah 12:1",
+      "1 Corinthians 13:9-12",
+      "Revelation 21:4"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/635",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "tempted_and_tried_were_oft_made_to_wonde"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:350",
+        "number": 350,
+        "number_str": "350",
+        "title": "Farther Along"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:138",
+        "number": 138,
+        "number_str": "138",
+        "title": "Farther Along"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:377",
+        "number": 377,
+        "number_str": "377",
+        "title": "Farther Along"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:753",
+        "number": 753,
+        "number_str": "753",
+        "title": "Farther Along"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:119",
+        "number": 119,
+        "number_str": "119",
+        "title": "Farther Along"
+      },
+      {
+        "book": "ss",
+        "id": "ss:473",
+        "number": 473,
+        "number_str": "473",
+        "title": "Farther Along"
+      }
+    ],
+    "text_slug": "tempted_and_tried_were_oft_made_to_wonde",
+    "start_note": "3",
+    "youtube_url": "https://www.youtube.com/watch?v=Yuen30wXajo",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2010/01/05/quotfarther-alongquot/",
+    "year": "1937"
   },
   {
     "id": "sfwp:636",
@@ -32798,16 +34148,33 @@
     "title": "O, what joy His love affords",
     "alt_titles": [],
     "first_line": "O, what joy His love affords",
-    "key": "",
+    "key": "Eb Major",
     "author": "Lanny Wolfe",
-    "composer": "",
+    "composer": "Lanny Wolfe",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/637",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "o_what_joy_his_love_affords"
+    "also_in": [
+      {
+        "book": "sc21",
+        "id": "sc21:383",
+        "number": 383,
+        "number_str": "383",
+        "title": "God's Wonderful People"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:739",
+        "number": 739,
+        "number_str": "739",
+        "title": "God's Wonderful People"
+      }
+    ],
+    "text_slug": "o_what_joy_his_love_affords",
+    "start_note": "1",
+    "year": "1974"
   },
   {
     "id": "sfwp:638",
@@ -32980,16 +34347,31 @@
     "title": "You're my brother, you're my sister, so take me by the hand",
     "alt_titles": [],
     "first_line": "You're my brother, you're my sister, so take me by the hand",
-    "key": "",
+    "key": "F Major",
     "author": "Russ Taff",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "James Hallifhan",
+    "topics": [
+      "Christians: Disciples & Followers",
+      "Fellowship: With Believers"
+    ],
+    "scriptures": [
+      "Ephesians 6:14"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/640",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "youre_my_brother_youre_my_sister_so_take"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:717",
+        "number": 717,
+        "number_str": "717",
+        "title": "We Will Stand"
+      }
+    ],
+    "text_slug": "youre_my_brother_youre_my_sister_so_take",
+    "start_note": "1",
+    "year": "1983"
   },
   {
     "id": "sfwp:641",
@@ -35387,16 +36769,78 @@
     "title": "Dar Lord and Father of mankind",
     "alt_titles": [],
     "first_line": "Dar Lord and Father of mankind",
-    "key": "",
+    "key": "Db Major",
     "author": "John Greenleaf Whittier",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Frederick C. Maker",
+    "topics": [
+      "Devotion",
+      "Forgiveness",
+      "Prayer: Petitions"
+    ],
+    "scriptures": [
+      "Matthew 4:18-22",
+      "Matthew 14:22-23",
+      "Philippians 4:7"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/681",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "dear_lord_and_father_of_mankind"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:338",
+        "number": 338,
+        "number_str": "338",
+        "title": "Dear Lord and Father of Mankind"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:61",
+        "number": 61,
+        "number_str": "61",
+        "title": "Dear Lord And Father Of Mankind"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:122",
+        "number": 122,
+        "number_str": "122",
+        "title": "Dear Lord and Father of Mankind"
+      },
+      {
+        "book": "phss",
+        "id": "phss:468",
+        "number": 468,
+        "number_str": "468",
+        "title": "Dear Lord and Father of Mankind"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:427",
+        "number": 427,
+        "number_str": "427",
+        "title": "Dear Lord and Father of Mankind"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:770",
+        "number": 770,
+        "number_str": "770",
+        "title": "Dear Lord and Father of Mankind"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:77",
+        "number": 77,
+        "number_str": "77",
+        "title": "Dear Lord and Father of Mankind"
+      }
+    ],
+    "text_slug": "dear_lord_and_father_of_mankind",
+    "start_note": "3",
+    "youtube_url": "https://www.youtube.com/watch?v=dXEzYIRulTk",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/05/10/quotdear-lord-and-father-of-mankindquot/",
+    "year": "1872"
   },
   {
     "id": "sfwp:682",
@@ -36929,16 +38373,34 @@
     "title": "Holy God, we praise Your name, Lord of all, we bow before You",
     "alt_titles": [],
     "first_line": "Holy God, we praise Your name, Lord of all, we bow before You",
-    "key": "",
-    "author": "",
+    "key": "F Major",
+    "author": "Ignaz Franz",
     "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "topics": [
+      "Christians: Holiness & Purity",
+      "God: Holiness",
+      "Praise: God, The Father"
+    ],
+    "scriptures": [
+      "Isaiah 6:2-3",
+      "Ezekiel 39:7",
+      "Revelation 15:3-4"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/710",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "holy_god_we_praise_thy_name_lord_of_all"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:16",
+        "number": 16,
+        "number_str": "16",
+        "title": "Holy God, We Praise Your Name"
+      }
+    ],
+    "text_slug": "holy_god_we_praise_thy_name_lord_of_all",
+    "start_note": "1",
+    "year": "1774"
   },
   {
     "id": "sfwp:711",
@@ -40767,16 +42229,39 @@
     "title": "Thy Word is a lamp unto my feet",
     "alt_titles": [],
     "first_line": "Thy Word is a lamp unto my feet",
-    "key": "",
-    "author": "",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "key": "F Major",
+    "author": "Amy Grant",
+    "composer": "Michael W. Smith",
+    "topics": [
+      "Affirmation",
+      "Bible",
+      "Testimony"
+    ],
+    "scriptures": [
+      "Psalm 119:105"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/771",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "thy_word_is_a_lamp_unto_my_feet_and_a_li"
+    "also_in": [
+      {
+        "book": "phss",
+        "id": "phss:49",
+        "number": 49,
+        "number_str": "49",
+        "title": "Thy Word"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:449",
+        "number": 449,
+        "number_str": "449",
+        "title": "Thy Word"
+      }
+    ],
+    "text_slug": "thy_word_is_a_lamp_unto_my_feet_and_a_li",
+    "start_note": "1",
+    "year": "1984"
   },
   {
     "id": "sfwp:772",
@@ -40930,16 +42415,25 @@
     "title": "Spirit of the living God, Fall fresh on me",
     "alt_titles": [],
     "first_line": "Spirit of the living God, Fall fresh on me",
-    "key": "",
-    "author": "",
-    "composer": "",
+    "key": "G Major",
+    "author": "Daniel Iverson",
+    "composer": "Daniel Iverson",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/775",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "spirit_of_the_living_god_fall_iverson"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:422",
+        "number": 422,
+        "number_str": "422",
+        "title": "Spirit of the Living God"
+      }
+    ],
+    "text_slug": "spirit_of_the_living_god_fall_iverson",
+    "year": "1935"
   },
   {
     "id": "sfwp:776",
@@ -41455,16 +42949,33 @@
     "title": "Come into His presence with thanksgiving in your heart and give Him praise",
     "alt_titles": [],
     "first_line": "Come into His presence with thanksgiving in your heart and give Him praise",
-    "key": "",
+    "key": "B♭ Major",
     "author": "Lynn Baird",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Unknown",
+    "topics": [
+      "Opening Songs",
+      "Praise: Jesus Christ",
+      "Prayer: Exhortation",
+      "Worship"
+    ],
+    "scriptures": [
+      "Psalm 100:4"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/785",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "come_into_his_presence_with_thanks_baird"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:435",
+        "number": 435,
+        "number_str": "435",
+        "title": "Come into His Presence"
+      }
+    ],
+    "text_slug": "come_into_his_presence_with_thanks_baird",
+    "start_note": "low-5",
+    "year": "1988"
   },
   {
     "id": "sfwp:786",
@@ -41561,16 +43072,79 @@
     "title": "O to be like Thee! blessed Redemer",
     "alt_titles": [],
     "first_line": "O to be like Thee! blessed Redemer",
-    "key": "",
+    "key": "D Major",
     "author": "Thomas O. Chisholm",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Wm. J. Kirkpatrick",
+    "topics": [
+      "Christ",
+      "Christian Life",
+      "Christians: Christlikeness",
+      "Christians: Humility",
+      "Love: brotherly"
+    ],
+    "scriptures": [
+      "1 Corinthians 11:1",
+      "1 John 3:3",
+      "2 Corinthians 3:18"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/788",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "o_to_be_like_thee_blessed_redeemer_this"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:449",
+        "number": 449,
+        "number_str": "449",
+        "title": "O To Be Like Thee"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:97",
+        "number": 97,
+        "number_str": "97",
+        "title": "O To Be Like Thee"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:499",
+        "number": 499,
+        "number_str": "499",
+        "title": "O to Be Like Thee!"
+      },
+      {
+        "book": "phss",
+        "id": "phss:602",
+        "number": 602,
+        "number_str": "602",
+        "title": "O to Be like Thee!"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:358",
+        "number": 358,
+        "number_str": "358",
+        "title": "O To Be Like Thee"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:408",
+        "number": 408,
+        "number_str": "408",
+        "title": "O to Be Like Thee"
+      },
+      {
+        "book": "ss",
+        "id": "ss:255",
+        "number": 255,
+        "number_str": "255",
+        "title": "O to Be Like Thee"
+      }
+    ],
+    "text_slug": "o_to_be_like_thee_blessed_redeemer_this",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/10/08/quoto-to-be-like-theequot/",
+    "year": "1897"
   },
   {
     "id": "sfwp:789",
@@ -41579,16 +43153,25 @@
     "title": "I lift up my eyes to the hills",
     "alt_titles": [],
     "first_line": "I lift up my eyes to the hills",
-    "key": "",
+    "key": "E♭ Major",
     "author": "Stephen Bray; Don Moen; Martin Nystrom",
-    "composer": "",
+    "composer": "Stephen Bray; Don Moen; Martin Nystrom",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/789",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "i_lift_up_my_eyes_to_the_hills_where"
+    "also_in": [
+      {
+        "book": "sfp",
+        "id": "sfp:436",
+        "number": 436,
+        "number_str": "436",
+        "title": "My Help Comes from the Lord"
+      }
+    ],
+    "text_slug": "i_lift_up_my_eyes_to_the_hills_where",
+    "year": "1989"
   },
   {
     "id": "sfwp:790",
@@ -43027,16 +44610,61 @@
     "title": "In the kingdom of the Lord, Dwell the good, dwell the blest",
     "alt_titles": [],
     "first_line": "In the kingdom of the Lord, Dwell the good, dwell the blest",
-    "key": "",
+    "key": "E Major",
     "author": "Palmer Hartsough",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "F. Clark Perry",
+    "topics": [
+      "Church",
+      "Heaven: Eternal Home",
+      "Kingdom"
+    ],
+    "scriptures": [
+      "Revelation 12:10"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/810",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "in_the_kingdom_of_the_lord_dwell_the_goo"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:608",
+        "number": 608,
+        "number_str": "608",
+        "title": "In the Kingdom of the Lord"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:684",
+        "number": 684,
+        "number_str": "684",
+        "title": "In The Kingdom Of The Lord"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:508",
+        "number": 508,
+        "number_str": "508",
+        "title": "In the Kingdom of the Lord"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:899",
+        "number": 899,
+        "number_str": "899",
+        "title": "In the Kingdom of the Lord"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:261",
+        "number": 261,
+        "number_str": "261",
+        "title": "In the Kingdom of the Lord"
+      }
+    ],
+    "text_slug": "in_the_kingdom_of_the_lord_dwell_the_goo",
+    "start_note": "5",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2021/02/22/in-the-kingdom-of-the-lord/",
+    "year": "1916"
   },
   {
     "id": "sfwp:811",
@@ -44460,16 +46088,81 @@
     "title": "I have heard of a land of the far away strand",
     "alt_titles": [],
     "first_line": "I have heard of a land of the far away strand",
-    "key": "",
+    "key": "F Major",
     "author": "James C. Moore",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Mark M. Jones",
+    "topics": [
+      "Heaven: Eternal Home"
+    ],
+    "scriptures": [
+      "Revelation 21:21"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/833",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "i_have_heard_of_a_land_on_the_far_away_s"
+    "also_in": [
+      {
+        "book": "hfw",
+        "id": "hfw:236",
+        "number": 236,
+        "number_str": "236",
+        "title": "I Have Heard Of A Land"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:276",
+        "number": 276,
+        "number_str": "276",
+        "title": "I Have Heard of a Land"
+      },
+      {
+        "book": "phss",
+        "id": "phss:763",
+        "number": 763,
+        "number_str": "763",
+        "title": "Never Grow Old"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:513",
+        "number": 513,
+        "number_str": "513",
+        "title": "I Have Heard of a Land"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:514",
+        "number": 514,
+        "number_str": "514",
+        "title": "I Have Heard of a Land"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:208",
+        "number": 208,
+        "number_str": "208",
+        "title": "I Have Heard of a Land"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:209",
+        "number": 209,
+        "number_str": "209",
+        "title": "I Have Heard of a Land"
+      },
+      {
+        "book": "ss",
+        "id": "ss:385",
+        "number": 385,
+        "number_str": "385",
+        "title": "I Have Heard of a Land"
+      }
+    ],
+    "text_slug": "i_have_heard_of_a_land_on_the_far_away_s",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/07/01/quoti-have-heard-of-a-landquot/",
+    "year": "1889",
+    "youtube_url": "https://www.youtube.com/watch?v=YTjnSPHXFkA"
   },
   {
     "id": "sfwp:834",
@@ -45019,16 +46712,41 @@
     "title": "Well, I'm tired and so weary",
     "alt_titles": [],
     "first_line": "Well, I'm tired and so weary",
-    "key": "",
+    "key": "Eb Major",
     "author": "Thomas Andrew Dorsey",
-    "composer": "",
+    "composer": "Thomas A. Dorsey",
     "topics": [],
     "scriptures": [],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/843",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "i_am_tired_and_weary_but_i_must_toil_on"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:701",
+        "number": 701,
+        "number_str": "701",
+        "title": "(There Will Be) Peace In The Valley"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:507",
+        "number": 507,
+        "number_str": "507",
+        "title": "(There Will Be) Peace In the Valley"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:891",
+        "number": 891,
+        "number_str": "891",
+        "title": "Peace in the Valley"
+      }
+    ],
+    "text_slug": "i_am_tired_and_weary_but_i_must_toil_on",
+    "start_note": "1",
+    "youtube_url": "https://www.youtube.com/watch?v=WU4_qa6hb18",
+    "year": "1939"
   },
   {
     "id": "sfwp:844",
@@ -46261,18 +47979,47 @@
     "title": "Come, ye disconsolate, wher'er ye languish",
     "alt_titles": [],
     "first_line": "Come, ye disconsolate, wher'er ye languish",
-    "key": "",
-    "author": "",
-    "composer": "",
+    "key": "D Major",
+    "author": "Thomas Moore; Thomas Hastings",
+    "composer": "Samuel Webbe",
     "topics": [
       "Confession"
     ],
-    "scriptures": [],
+    "scriptures": [
+      "Exodus 25:22",
+      "Hebrews 4:16"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/864",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "come_ye_disconsolate_whereer_ye_languish"
+    "also_in": [
+      {
+        "book": "sc21",
+        "id": "sc21:565",
+        "number": 565,
+        "number_str": "565",
+        "title": "Come, Ye Disconsolate"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:950",
+        "number": 950,
+        "number_str": "950",
+        "title": "Come, Ye Disconsolate"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:61",
+        "number": 61,
+        "number_str": "61",
+        "title": "Come, Ye Disconsolate"
+      }
+    ],
+    "text_slug": "come_ye_disconsolate_whereer_ye_languish",
+    "start_note": "5",
+    "youtube_url": "https://www.youtube.com/watch?v=BfuKOgvy980",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/05/04/quotcome-ye-disconsolatequot/",
+    "year": "1818"
   },
   {
     "id": "sfwp:865",
@@ -48508,16 +50255,80 @@
     "title": "There's a Stranger at the door: Let Him in",
     "alt_titles": [],
     "first_line": "There's a Stranger at the door: Let Him in",
-    "key": "",
+    "key": "Db Major",
     "author": "J. B. Atchinson",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "E. O. Excell",
+    "topics": [
+      "Invitation"
+    ],
+    "scriptures": [
+      "Revelation 3:20"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/895",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "theres_a_stranger_at_the_door_let_him_in"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:227",
+        "number": 227,
+        "number_str": "227",
+        "title": "There's a Stranger at the Door"
+      },
+      {
+        "book": "hfw",
+        "id": "hfw:305",
+        "number": 305,
+        "number_str": "305",
+        "title": "Let Him In"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:677",
+        "number": 677,
+        "number_str": "677",
+        "title": "There's a Stranger at the Door"
+      },
+      {
+        "book": "phss",
+        "id": "phss:816",
+        "number": 816,
+        "number_str": "816",
+        "title": "Let Him In"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:577",
+        "number": 577,
+        "number_str": "577",
+        "title": "There's A Stranger at the Door"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:908",
+        "number": 908,
+        "number_str": "908",
+        "title": "There's a Stranger at the Door"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:700",
+        "number": 700,
+        "number_str": "700",
+        "title": "There's a Stranger at the Door"
+      },
+      {
+        "book": "ss",
+        "id": "ss:616",
+        "number": 616,
+        "number_str": "616",
+        "title": "Let Him in"
+      }
+    ],
+    "text_slug": "theres_a_stranger_at_the_door_let_him_in",
+    "start_note": "3",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2013/09/20/let-him-in/",
+    "year": "1881"
   },
   {
     "id": "sfwp:896",
@@ -48664,16 +50475,55 @@
     "title": "A pilgrim was I and awand'ring",
     "alt_titles": [],
     "first_line": "A pilgrim was I and awand'ring",
-    "key": "",
+    "key": "Eb Major",
     "author": "John W. Peterson",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "John W. Peterson",
+    "topics": [
+      "God: Mercy",
+      "Guidance",
+      "Heaven: Eternal Home",
+      "Jesus: Savior"
+    ],
+    "scriptures": [
+      "Psalm 23",
+      "1 Peter 2:25"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/900",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "a_pilgrim_was_i_and_a_wandring"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:624",
+        "number": 624,
+        "number_str": "624",
+        "title": "Surely Goodness And Mercy"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:590",
+        "number": 590,
+        "number_str": "590",
+        "title": "Surely Goodness and Mercy"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:337",
+        "number": 337,
+        "number_str": "337",
+        "title": "Surely Goodness and Mercy"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:462",
+        "number": 462,
+        "number_str": "462",
+        "title": "Surely Goodness And Mercy"
+      }
+    ],
+    "text_slug": "a_pilgrim_was_i_and_a_wandring",
+    "start_note": "5",
+    "year": "1958"
   },
   {
     "id": "sfwp:901",
@@ -50773,16 +52623,45 @@
     "title": "Oh, beautiful Star of Bethlehem",
     "alt_titles": [],
     "first_line": "Oh, beautiful Star of Bethlehem",
-    "key": "",
+    "key": "G Major",
     "author": "Adger M. Pace",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "R. Fisher Boyce; A. M. P.",
+    "topics": [
+      "Jesus: Light"
+    ],
+    "scriptures": [
+      "Luke 2:10"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/940",
     "copyright_status": "copyrighted",
-    "also_in": [],
-    "text_slug": "o_beautiful_star_of_bethlehem_shining"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:568",
+        "number": 568,
+        "number_str": "568",
+        "title": "Beautiful Star of Bethlehem"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:657",
+        "number": 657,
+        "number_str": "657",
+        "title": "Beautiful Star of Bethlehem"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:1005",
+        "number": 1005,
+        "number_str": "1005",
+        "title": "Beautiful Star of Bethlehem"
+      }
+    ],
+    "text_slug": "o_beautiful_star_of_bethlehem_shining",
+    "start_note": "5",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2020/04/11/beautiful-star-of-bethlehem/",
+    "year": "1940"
   },
   {
     "id": "sfwp:941",
@@ -51021,16 +52900,62 @@
     "title": "O come, all ye faithful, joyful and triumphant",
     "alt_titles": [],
     "first_line": "O come, all ye faithful, joyful and triumphant",
-    "key": "",
-    "author": "",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "key": "Ab Major",
+    "author": "Fr. Oakeley",
+    "composer": "John F. Wade (c. 1744)",
+    "topics": [
+      "Christ",
+      "Jesus: Birth",
+      "Praise: God, The Father"
+    ],
+    "scriptures": [
+      "Matthew 2:10-11",
+      "Luke 2:15"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/946",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "o_come_all_ye_faithful_joyful_and_triump"
+    "also_in": [
+      {
+        "book": "cgsh",
+        "id": "cgsh:650",
+        "number": 650,
+        "number_str": "650",
+        "title": "O Come, All Ye Faithful"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:464",
+        "number": 464,
+        "number_str": "464",
+        "title": "O Come, All Ye Faithful"
+      },
+      {
+        "book": "phss",
+        "id": "phss:210",
+        "number": 210,
+        "number_str": "210",
+        "title": "O Come, All Ye Faithful"
+      },
+      {
+        "book": "sc21",
+        "id": "sc21:664",
+        "number": 664,
+        "number_str": "664",
+        "title": "O Come, All Ye Faithful"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:997",
+        "number": 997,
+        "number_str": "997",
+        "title": "O Come, All Ye Faithful"
+      }
+    ],
+    "text_slug": "o_come_all_ye_faithful_joyful_and_triump",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/09/25/quoto-come-all-ye-faithfulquot/",
+    "year": "1744"
   },
   {
     "id": "sfwp:947",
@@ -51657,18 +53582,36 @@
     "title": "Lord, I want to be a Christian in my heart",
     "alt_titles": [],
     "first_line": "Lord, I want to be a Christian in my heart",
-    "key": "",
+    "key": "Eb Major",
     "author": "",
     "composer": "",
     "topics": [
       "Response"
     ],
-    "scriptures": [],
+    "scriptures": [
+      "Matthew 6:21"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/960",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "lord_i_want_to_be_a_christian_in_my_hear"
+    "also_in": [
+      {
+        "book": "sc21",
+        "id": "sc21:356",
+        "number": 356,
+        "number_str": "356",
+        "title": "Lord, I Want To Be A Christian"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:972",
+        "number": 972,
+        "number_str": "972",
+        "title": "Lord, I Want to Be a Christian"
+      }
+    ],
+    "text_slug": "lord_i_want_to_be_a_christian_in_my_hear",
+    "start_note": "1"
   },
   {
     "id": "sfwp:961",
@@ -51965,16 +53908,57 @@
     "title": "When the storms of life are raging, Stand by me",
     "alt_titles": [],
     "first_line": "When the storms of life are raging, Stand by me",
-    "key": "",
+    "key": "Eb Major",
     "author": "Charles Albert Tindley",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "F. A. Clark",
+    "topics": [
+      "Christians: Confidence & Trust",
+      "Christians: Conflict & Trial",
+      "Warfare & Victory",
+      "Christ",
+      "Jesus: Rock"
+    ],
+    "scriptures": [
+      "Isaiah 35:3",
+      "Isaiah 49:2"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/970",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "when_the_storms_of_life_are_raging_stand"
+    "also_in": [
+      {
+        "book": "sc21",
+        "id": "sc21:415",
+        "number": 415,
+        "number_str": "415",
+        "title": "Stand By Me"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:971",
+        "number": 971,
+        "number_str": "971",
+        "title": "Stand By Me"
+      },
+      {
+        "book": "sotc",
+        "id": "sotc:170",
+        "number": 170,
+        "number_str": "170",
+        "title": "He Will Hide Me"
+      },
+      {
+        "book": "ss",
+        "id": "ss:124",
+        "number": 124,
+        "number_str": "124",
+        "title": "He Will Hide Me"
+      }
+    ],
+    "text_slug": "when_the_storms_of_life_are_raging_stand",
+    "start_note": "1",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2022/06/25/stand-by-me/",
+    "year": "1923"
   },
   {
     "id": "sfwp:971",
@@ -52272,16 +54256,36 @@
     "title": "My Savior dear, I love Thee",
     "alt_titles": [],
     "first_line": "My Savior dear, I love Thee",
-    "key": "",
+    "key": "D♭ Major",
     "author": "L. A. Gordon",
-    "composer": "",
+    "composer": "Anonymous",
     "topics": [],
-    "scriptures": [],
+    "scriptures": [
+      "1 John 4:19"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/978",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "my_savior_dear_i_love_thee"
+    "also_in": [
+      {
+        "book": "pftl",
+        "id": "pftl:265",
+        "number": 265,
+        "number_str": "265",
+        "title": "I Love Thee So"
+      },
+      {
+        "book": "ss",
+        "id": "ss:162",
+        "number": 162,
+        "number_str": "162",
+        "title": "I Love Thee So"
+      }
+    ],
+    "text_slug": "my_savior_dear_i_love_thee",
+    "youtube_url": "https://www.youtube.com/watch?v=pBfe9xA7iqQ",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2020/05/28/i-love-thee-so/",
+    "year": "1930"
   },
   {
     "id": "sfwp:979",
@@ -53310,16 +55314,55 @@
     "title": "Teach me Thy way, O Lord, teach me Thy way!",
     "alt_titles": [],
     "first_line": "Teach me Thy way, O Lord, teach me Thy way!",
-    "key": "",
+    "key": "F Major",
     "author": "B. Mansell Ramsey",
-    "composer": "",
-    "topics": [],
-    "scriptures": [],
+    "composer": "Benjamin Mansell Ramsey",
+    "topics": [
+      "Christians: Aspiration & Longing",
+      "Christians: Growth & Fruit-Bearing",
+      "Devotion"
+    ],
+    "scriptures": [
+      "Psalm 25:4-5",
+      "Psalm 27:11"
+    ],
     "scan_urls": [],
     "hymnary_url": "https://hymnary.org/hymn/SfWP2010/1003",
     "copyright_status": "public_domain",
-    "also_in": [],
-    "text_slug": "teach_me_thy_way_o_lord_teach_me_thy_way"
+    "also_in": [
+      {
+        "book": "hfw",
+        "id": "hfw:112",
+        "number": 112,
+        "number_str": "112",
+        "title": "Teach Me Thy Way"
+      },
+      {
+        "book": "pftl",
+        "id": "pftl:620",
+        "number": 620,
+        "number_str": "620",
+        "title": "Teach Me Thy Way"
+      },
+      {
+        "book": "phss",
+        "id": "phss:688",
+        "number": 688,
+        "number_str": "688",
+        "title": "Teach Me Thy Way"
+      },
+      {
+        "book": "sfp",
+        "id": "sfp:762",
+        "number": 762,
+        "number_str": "762",
+        "title": "Teach Me Thy Way, O Lord"
+      }
+    ],
+    "text_slug": "teach_me_thy_way_o_lord_teach_me_thy_way",
+    "start_note": "3",
+    "hymnstudies_url": "https://hymnstudiesblog.wordpress.com/2008/11/02/quotteach-me-thy-wayquot/",
+    "year": "1919"
   },
   {
     "id": "sfwp:1004",
