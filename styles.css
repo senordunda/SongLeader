@@ -5350,11 +5350,30 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 }
 
 @media (max-width: 540px) {
+  .onboarding-body {
+    padding: 14px 14px;
+  }
   .onboarding-grid {
-    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .onboarding-item {
+    padding: 9px 10px;
+  }
+  .onboarding-item h3 {
+    font-size: 0.88rem;
+  }
+  .onboarding-item p {
+    font-size: 0.78rem;
+    line-height: 1.4;
   }
   .onboarding-footer {
     flex-direction: column-reverse;
     align-items: stretch;
+  }
+}
+
+@media (max-width: 340px) {
+  .onboarding-grid {
+    grid-template-columns: 1fr;
   }
 }
