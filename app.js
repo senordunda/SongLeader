@@ -205,6 +205,50 @@
   };
 
   const scriptureCache = new Map();
+  
+  const ONBOARDING_KEY = "songleader_onboarding_seen_v1";
+
+  function openOnboardingModal() {
+    const modal = document.getElementById("onboardingModal");
+    if (modal) modal.classList.remove("hidden");
+  }
+
+  function closeOnboardingModal() {
+    const modal = document.getElementById("onboardingModal");
+    if (modal) modal.classList.add("hidden");
+    try {
+      localStorage.setItem(ONBOARDING_KEY, "1");
+    } catch (_) {}
+  }
+
+  function maybeShowOnboarding() {
+    try {
+      if (localStorage.getItem(ONBOARDING_KEY)) return;
+    } catch (_) {
+      return;
+    }
+    openOnboardingModal();
+  }
+
+  function initOnboardingModal() {
+    const modal = document.getElementById("onboardingModal");
+    const closeBtn = document.getElementById("onboardingCloseBtn");
+    const startBtn = document.getElementById("onboardingStartBtn");
+    const guideLink = document.getElementById("onboardingGuideLink");
+    if (!modal) return;
+
+    if (closeBtn) closeBtn.addEventListener("click", closeOnboardingModal);
+    if (startBtn) startBtn.addEventListener("click", closeOnboardingModal);
+    if (guideLink) guideLink.addEventListener("click", closeOnboardingModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeOnboardingModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+        closeOnboardingModal();
+      }
+    });
+  }
 
   // =========================================================================
   // Web Audio Pitch Pipe Engine (Treble Range, Sustained Hold + 1-3-5-1 Arpeggio)
@@ -6410,7 +6454,14 @@ window.addEventListener("appinstalled", () => {
 
     window.addEventListener("popstate", () => {
       backGuardPushed = false;
-
+      
+	  const onboardingEl = document.getElementById("onboardingModal");
+      if (onboardingEl && !onboardingEl.classList.contains("hidden")) {
+        closeOnboardingModal();
+        armBackGuard();
+        return;
+      }
+	  
       // 1. Close any open modal first
       if (!el.browseModal.classList.contains("hidden")) {
         closeBrowseModal();
@@ -6573,6 +6624,7 @@ window.addEventListener("appinstalled", () => {
     syncSetlistFooterElementsUI();
     bindEvents();
     setupBackNavigation();
+	initOnboardingModal();
     updatePitchUI();
 
     el.landingBookButtons.forEach((btn) => {
@@ -6586,6 +6638,22 @@ window.addEventListener("appinstalled", () => {
     }
 
     await syncActiveBooks();
+	
+	async function selectInitialHymnal(bookId) {
+    if (!HYMNALS[bookId]) return;
+    state.primaryHymnal = bookId;
+    state.multiBookMode = false;
+    state.enabledHymnals = [bookId];
+    try {
+      localStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, bookId);
+      localStorage.setItem(STORAGE_KEYS.MULTI_BOOK, "false");
+      saveJSON(STORAGE_KEYS.ENABLED_HYMNALS, [bookId]);
+      localStorage.setItem(STORAGE_KEYS.ONBOARDED, "true");
+    } catch (_) {}
+    if (el.landingScreen) el.landingScreen.classList.add("hidden");
+    await syncActiveBooks();
+    maybeShowOnboarding();
+  }
   }
 
   init();

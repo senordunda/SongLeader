@@ -1457,6 +1457,70 @@
   </div>
 </div>
 
+  <!-- New-User Welcome / Onboarding Modal -->
+<div id="onboardingModal" class="onboarding-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+  <div class="onboarding-dialog">
+    <div class="onboarding-header">
+      <div>
+        <p class="onboarding-kicker">Welcome to Song Leader</p>
+        <h2 id="onboardingTitle">Quick Start Overview</h2>
+      </div>
+      <button type="button" id="onboardingCloseBtn" class="onboarding-close" aria-label="Close welcome guide">&times;</button>
+    </div>
+
+    <div class="onboarding-body">
+      <p class="onboarding-intro">
+        Everything you need to plan worship and lead a cappella singing. Here are the core tools to get started:
+      </p>
+
+      <div class="onboarding-grid">
+        <div class="onboarding-item">
+          <h3>Instant Search</h3>
+          <p>Search by hymn number, title, first line, topic, scripture, or your own custom tags.</p>
+        </div>
+        <div class="onboarding-item">
+          <h3>Pitch Pipe &amp; Transpose</h3>
+          <p>Play the key, starting pitch, or arpeggio from any song page, and transpose up or down to fit your range.</p>
+        </div>
+        <div class="onboarding-item">
+          <h3>Favorites &amp; Bulk Import</h3>
+          <p>Star hymns you know and love, or paste a list of hymn numbers in Settings to import favorites all at once.</p>
+        </div>
+        <div class="onboarding-item">
+          <h3>Worship Songlists</h3>
+          <p>Build service schedules with song roles and worship elements, or add songs directly from any song page.</p>
+        </div>
+        <div class="onboarding-item">
+          <h3>Multi-Hymnal Support</h3>
+          <p>Switch hymnals or enable multiple books at once in Settings to search across your congregation's library.</p>
+        </div>
+        <div class="onboarding-item">
+          <h3>Singing History Log</h3>
+          <p>Log songs as sung to track your history and filter by hymns that have not been in recent rotation.</p>
+        </div>
+        <div class="onboarding-item onboarding-item-wide">
+          <h3>Google Cloud Sync</h3>
+          <p>Sign in with Google in Settings to back up your favorites, songlists, and history. Plan on desktop Saturday and lead from your phone Sunday!</p>
+        </div>
+      </div>
+
+      <div class="onboarding-more">
+        <span class="onboarding-more-label">Also included:</span>
+        <span>MIDI part playback (S/A/T/B), Quick Build auto-songlists, Browse by Topic or Bible book, inline Scripture pop-ups, Lead Service podium mode, public-domain lyrics &amp; sheet music, "Don't Sing" filtering, Dark Mode, and more!</span>
+      </div>
+    </div>
+
+    <div class="onboarding-footer">
+      <a href="/guide.html" target="_blank" rel="noopener" id="onboardingGuideLink" class="onboarding-btn onboarding-btn-secondary">
+        View Full User Guide
+      </a>
+      <button type="button" id="onboardingStartBtn" class="onboarding-btn onboarding-btn-primary">
+        Get Started
+      </button>
+    </div>
+  </div>
+</div>
+
   <script src="vendor/soundfont-player.min.js"></script>
   <script src="app.js"></script>
   <script type="module" src="cloud-sync.js"></script>
