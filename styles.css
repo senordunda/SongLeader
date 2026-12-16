@@ -585,16 +585,16 @@ body {
 
 .song-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.24rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.24;
   color: var(--ink-primary);
 }
 
 .song-alt-titles {
   margin: 2px 0 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-size: 0.92rem;
   color: var(--ink-secondary);
@@ -1010,8 +1010,8 @@ body {
 }
 
 .fs-title {
-  font-family: var(--font-serif);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: 0.95rem;
   color: var(--ink-primary);
   white-space: nowrap;
@@ -1160,8 +1160,8 @@ body {
 .settings-group > summary {
   cursor: pointer;
   padding: 14px 0;
-  font-family: var(--font-serif);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: 1.05rem;
   color: var(--ink-primary);
 }
@@ -2276,7 +2276,7 @@ body {
 
 .runner-song h2 {
   display: inline;
-  font: bold 1.12rem/1.25 var(--font-serif);
+  font: 500 1.12rem/1.25 var(--font-sans);
   margin: 0;
 }
 
@@ -2298,7 +2298,7 @@ body {
 
 .runner-hymnal {
   text-align: center;
-  font: bold 1.55rem/1.3 var(--font-serif);
+  font: 600 1.55rem/1.3 var(--font-sans);
   padding: 28px 10px;
   background: var(--bg-surface);
   color: var(--ink-primary);
@@ -5015,7 +5015,7 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
    ========================================================================== */
 
 .meta-section .meta-heading {
-  font: 700 1rem/1.3 var(--font-serif);
+  font: 400 1rem/1.3 var(--font-sans);
   letter-spacing: normal;
   text-transform: none;
   color: var(--ink-primary);
@@ -5337,13 +5337,6 @@ html[data-readability="large"] #openQuickBuildBtn {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.qb-match-reason {
-  margin-top: -3px;
-  font-size: 0.8rem;
-  color: var(--ink-secondary);
-  overflow-wrap: anywhere;
 }
 
 .qb-status-msg {

@@ -2425,7 +2425,7 @@ Add it to this songlist anyway?`
       el.precacheHighResBtn.textContent = `Checking ${completed}/${urls.length}…`;
     };
     progress();
-    let advice = "Reopen this service in airplane mode on this device before leading.";
+    let advice = "";
     try {
       if (urls.length) {
         if (!navigator.serviceWorker?.controller || !window.caches) throw new Error("Storage unavailable");
@@ -2478,6 +2478,7 @@ Add it to this songlist anyway?`
     const remaining = songs.length - saved;
     el.offlineSummary.textContent = `${saved} verified · ${remaining} ${remaining === 1 ? "needs" : "need"} a hymnal`;
     el.offlineAdvice.textContent = advice;
+    el.offlineAdvice.classList.toggle("hidden", !advice);
     el.offlineReport.open = true;
     updatePrecacheButtonUI(getSetlistById(state.activeSetlistId));
     if (!el.offlineReport.classList.contains("hidden") && !state.runner && state.activeTab === "setlists") {
@@ -2943,9 +2944,6 @@ Add it to this songlist anyway?`
   function scoreHymnForSlot(hymn, slotName, sermonTopicNorm, keywords, lyricsData) {
     let score = Math.random() * 10; // light tie-breaker
     const roleKind = classifyQuickBuildRole(slotName);
-    let roleReason = "";
-    let keywordReason = "";
-    let scripture = "";
 
     // 1. Role-to-Topic weighting
     const roleCfg = QB_ROLE_RULES[roleKind];
@@ -2953,14 +2951,12 @@ Add it to this songlist anyway?`
       const matchesRole = roleCfg.topics.some((t) => hymn._topicSet.has(t));
       if (matchesRole) {
         score += roleCfg.weight;
-        roleReason = slotName + " pick";
       }
     }
 
     // 2. Sermon topic match
     if (sermonTopicNorm && hymn._topicSet.has(sermonTopicNorm)) {
       score += (roleKind === "beforeSermon" || roleKind === "general") ? 60 : 25;
-      roleReason = "Sermon topic match";
     }
 
     // 3. Up to 3 keywords (title/first line, topics/scriptures, PD lyrics)
@@ -2969,17 +2965,11 @@ Add it to this songlist anyway?`
       keywords.forEach((kw) => {
         if (hymn._titleNorm.includes(kw) || hymn._altNorm.includes(kw) || hymn._firstLineNorm.includes(kw)) {
           score += 35;
-          keywordReason = "Title or first line match";
         } else if (hymn._metaNorm.includes(kw)) {
           score += 25;
-          scripture = scripture || hymn.scriptures.find((ref) => normalizeForSearch(ref).includes(kw));
-          keywordReason = keywordReason || "Keyword match";
         } else {
           if (lyricsNorm === null) lyricsNorm = getPdLyricsTextForHymn(hymn, lyricsData);
-          if (lyricsNorm && lyricsNorm.includes(kw)) {
-            score += 15;
-            keywordReason = keywordReason || "Lyrics match";
-          }
+          if (lyricsNorm && lyricsNorm.includes(kw)) score += 15;
         }
       });
     }
@@ -2990,9 +2980,7 @@ Add it to this songlist anyway?`
       score += 30;
     }
 
-    // Keep the explanation tied to this candidate, even after a shuffle.
-    const reason = scripture ? "Scripture · " + scripture : keywordReason || roleReason;
-    return { score, reason };
+    return score;
   }
 
   function populateQuickBuildTopics() {
@@ -3108,7 +3096,7 @@ let qbLastQueryKey = "";
         let picked = false;
         for (let step = 1; step <= total; step++) {
           const nextIdx = (slotObj.candIndex + step) % total;
-          const candId = slotObj.candidates[nextIdx].id;
+          const candId = slotObj.candidates[nextIdx];
           const candHymn = state.hymnMap.get(String(candId));
           if (candHymn && !isHymnUsedInSet(candHymn, usedKeys)) {
             slotObj.candIndex = nextIdx;
@@ -3128,20 +3116,20 @@ let qbLastQueryKey = "";
         .filter((h) => !isHymnUsedInSet(h, usedKeys))
         .map((h) => ({
           hymn: h,
-          ...scoreHymnForSlot(h, slotObj.slot, sermonTopicNorm, keywords, lyricsData),
+          score: scoreHymnForSlot(h, slotObj.slot, sermonTopicNorm, keywords, lyricsData),
         }))
         .sort((a, b) => b.score - a.score);
 
-      slotObj.candidates = ranked.slice(0, 25).map((r) => ({ id: r.hymn.id, reason: r.reason }));
+      slotObj.candidates = ranked.slice(0, 25).map((r) => r.hymn.id);
       slotObj.scoredSlot = slotObj.slot;
       slotObj.candIndex = 0;
 
-      if (slotObj.candidates.length > 1 && slotObj.candidates[0].id === prevId) {
+      if (slotObj.candidates.length > 1 && slotObj.candidates[0] === prevId) {
         slotObj.candIndex = 1;
       }
 
       if (slotObj.candidates.length > 0) {
-        const chosenId = slotObj.candidates[slotObj.candIndex].id;
+        const chosenId = slotObj.candidates[slotObj.candIndex];
         slotObj.hymnId = chosenId;
         const chosenHymn = state.hymnMap.get(String(chosenId));
         if (chosenHymn) markHymnUsedInSet(chosenHymn, usedKeys);
@@ -3171,7 +3159,7 @@ let qbLastQueryKey = "";
     const total = slotObj.candidates.length;
     for (let step = 1; step <= total; step++) {
       const nextIdx = (slotObj.candIndex + step) % total;
-      const candId = slotObj.candidates[nextIdx].id;
+      const candId = slotObj.candidates[nextIdx];
       const candHymn = state.hymnMap.get(String(candId));
       if (candHymn && !isHymnUsedInSet(candHymn, usedByOthers)) {
         slotObj.candIndex = nextIdx;
@@ -3300,7 +3288,6 @@ let qbLastQueryKey = "";
         slotObj.slot = roleSel.value;
         slotObj.candidates = [];
         shufBtn.disabled = true;
-        row.querySelector(".qb-match-reason")?.remove();
       });
 
       const actions = document.createElement("div");
@@ -3394,13 +3381,6 @@ let qbLastQueryKey = "";
 
       row.appendChild(top);
       row.appendChild(songRow);
-      const reason = h && slotObj.candidates?.[slotObj.candIndex]?.reason;
-      if (reason) {
-        const hint = document.createElement("div");
-        hint.className = "qb-match-reason";
-        hint.textContent = reason;
-        row.appendChild(hint);
-      }
       frag.appendChild(row);
     });
 
@@ -4456,7 +4436,6 @@ let qbLastQueryKey = "";
           const slotObj = state.qbSlots[state.qbPickingSlotIndex];
           if (slotObj) {
             slotObj.hymnId = h.id;
-            slotObj.candIndex = -1; // A manual pick has no generated match explanation.
             slotObj.locked = true;
             renderQuickBuildSlots();
           }
