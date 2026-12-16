@@ -460,7 +460,7 @@
     customSongRoles: loadJSON(STORAGE_KEYS.CUSTOM_SONG_ROLES, []).filter((r) => typeof r === "string" && r.trim()).slice(0, MAX_CUSTOM_ROLES),
     hiddenDefaultRoles: loadJSON(STORAGE_KEYS.HIDDEN_DEFAULT_ROLES, []).filter((r) => typeof r === "string"),
     runner: null, // { setlistId, index }
-    pickerMode: "setlist", // setlist, replace, quickbuild, history
+    pickerMode: "setlist", // setlist, replace, quickbuild, finish, history
     replacingItem: null,
     historyQuery: "",
 
@@ -477,7 +477,6 @@
     manualKey: "C Major",
     highResLoaded: false,
     cachedHighResUrls: new Set(),
-    preloadedImages: new Map(),
     isPrecaching: false,
     zoomLevel: 1.0,
     fsZoomLevel: 1.0,
@@ -547,6 +546,10 @@
     addSongToSetlistBtn: document.getElementById("addSongToSetlistBtn"),
     addElementToSetlistBtn: document.getElementById("addElementToSetlistBtn"),
     precacheHighResBtn: document.getElementById("precacheHighResBtn"),
+    offlineReport: document.getElementById("offlineReport"),
+    offlineSummary: document.getElementById("offlineSummary"),
+    offlineSongs: document.getElementById("offlineSongs"),
+    offlineAdvice: document.getElementById("offlineAdvice"),
     logSetlistSungBtn: document.getElementById("logSetlistSungBtn"),
     setlistStatusMsg: document.getElementById("setlistStatusMsg"),
     deleteSetlistBtn: document.getElementById("deleteSetlistBtn"),
@@ -628,6 +631,7 @@
     detailEmpty: document.getElementById("detailEmpty"),
     detailContent: document.getElementById("detailContent"),
     detailHeader: document.getElementById("detailHeader"),
+    pitchBar: document.getElementById("pitchBar"),
     detailScroll: document.getElementById("detailScroll"),
     elementRunnerView: document.getElementById("elementRunnerView"),
     elementRunnerTitle: document.getElementById("elementRunnerTitle"),
@@ -647,6 +651,12 @@
     runnerSlotLabel: document.getElementById("runnerSlotLabel"),
     runnerPosLabel: document.getElementById("runnerPosLabel"),
     runnerNextBtn: document.getElementById("runnerNextBtn"),
+    runnerSong: document.getElementById("runnerSong"),
+    runnerTitle: document.getElementById("runnerTitle"),
+    runnerCue: document.getElementById("runnerCue"),
+    runnerUpNext: document.getElementById("runnerUpNext"),
+    runnerCardLabel: document.getElementById("runnerCardLabel"),
+    runnerHymnal: document.getElementById("runnerHymnal"),
     runnerCloseBtn: document.getElementById("runnerCloseBtn"),
 
     supplementBanner: document.getElementById("supplementBanner"),
@@ -786,6 +796,17 @@
     pickerSlotRow: document.getElementById("pickerSlotRow"),
     pickerSlotSelect: document.getElementById("pickerSlotSelect"),
     songPickerResults: document.getElementById("songPickerResults"),
+    pickerDueOnly: document.getElementById("pickerDueOnly"),
+
+    finishServiceModal: document.getElementById("finishServiceModal"),
+    finishServiceTitle: document.getElementById("finishServiceTitle"),
+    finishServiceSummary: document.getElementById("finishServiceSummary"),
+    finishServiceWarning: document.getElementById("finishServiceWarning"),
+    finishSongList: document.getElementById("finishSongList"),
+    addFinishSongBtn: document.getElementById("addFinishSongBtn"),
+    closeFinishServiceBtn: document.getElementById("closeFinishServiceBtn"),
+    cancelFinishServiceBtn: document.getElementById("cancelFinishServiceBtn"),
+    saveFinishServiceBtn: document.getElementById("saveFinishServiceBtn"),
 
     markSungModal: document.getElementById("markSungModal"),
     closeMarkSungBtn: document.getElementById("closeMarkSungBtn"),
@@ -804,6 +825,8 @@
     elementPickerModal: document.getElementById("elementPickerModal"),
     closeElementPickerBtn: document.getElementById("closeElementPickerBtn"),
     elementPickerList: document.getElementById("elementPickerList"),
+    elementPickerTitle: document.getElementById("elementPickerTitle"),
+    pickSongFromAddBtn: document.getElementById("pickSongFromAddBtn"),
     listenModal: document.getElementById("listenModal"),
     listenModalTitle: document.getElementById("listenModalTitle"),
     closeListenModalBtn: document.getElementById("closeListenModalBtn"),
@@ -1178,6 +1201,11 @@
     requestAnimationFrame(fitBrandTitle);
   }
 
+  function isFavoriteDue(hymn) {
+    const lastDate = state.lastSungMap.get(hymn.id);
+    return state.favorites.has(hymn.id) && (!lastDate || daysSinceISO(lastDate) >= 90);
+  }
+
   function getBrowsableHymns() {
     return state.hymns.filter((h) => {
       if (!state.showSupplement && isSupplement(h)) return false;
@@ -1187,9 +1215,9 @@
   }
 
   function updateHymnNavButtons() {
-    if (!state.selectedId) return;
-    const list = getBrowsableHymns();
-    const idx = list.findIndex((h) => h.id === state.selectedId);
+    const service = state.runner && getSetlistById(state.runner.setlistId);
+    const list = service ? service.items : getBrowsableHymns();
+    const idx = service ? state.runner.index : list.findIndex((h) => h.id === state.selectedId);
     const hasPrev = idx > 0;
     const hasNext = idx >= 0 && idx < list.length - 1;
 
@@ -1200,6 +1228,11 @@
   }
 
   function navigateHymnByOffset(delta) {
+    if (state.runner) {
+      const { setlistId, index } = state.runner;
+      startPodiumAt(setlistId, index + delta);
+      return;
+    }
     if (!state.selectedId) return;
     const list = getBrowsableHymns();
     const idx = list.findIndex((h) => h.id === state.selectedId);
@@ -1559,6 +1592,7 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
 
   function syncTunePlayerUI() {
     const playing = tpState.isPlaying;
+    el.tpPlayPauseBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
     if (el.tpPlayIcon) el.tpPlayIcon.classList.toggle("hidden", playing);
     if (el.tpPauseIcon) el.tpPauseIcon.classList.toggle("hidden", !playing);
     if (el.fsPlayTuneBtn) el.fsPlayTuneBtn.textContent = playing ? "❚❚ Tune" : "▶ Tune";
@@ -1574,7 +1608,9 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     }
     if (el.tpPartBtns) {
       el.tpPartBtns.forEach((b) => {
-        b.classList.toggle("active", tpState.activePart === Number(b.dataset.part));
+        const selected = tpState.activePart === Number(b.dataset.part);
+        b.classList.toggle("active", selected);
+        b.setAttribute("aria-pressed", String(selected));
       });
     }
     if (el.tpTempoLabel) el.tpTempoLabel.textContent = `${tpState.tempo.toFixed(2).replace(/0$/, "")}x`;
@@ -1754,6 +1790,7 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
       }
     }
 
+    if (state.selectedId !== hymn.id) return false;
     tpState.slug = slug;
     tpState.duration = raw.d || 0;
     tpState.notes = assignSatbParts(raw.n || []);
@@ -1762,16 +1799,19 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     return tpState.notes.length > 0;
   }
 
+  function setPracticeOpen(open) {
+    el.tunePlayerBar.classList.toggle("hidden", !open);
+    el.detailPlayTuneBtn.classList.toggle("is-active", open);
+    el.detailPlayTuneBtn.setAttribute("aria-expanded", String(open));
+  }
+
   async function updateTuneAvailabilityForSong(hymn) {
     stopTunePlayback();
     tpState.slug = "";
     tpState.notes = [];
     tpState.duration = 0;
-    if (el.tunePlayerBar) el.tunePlayerBar.classList.add("hidden");
-    if (el.detailPlayTuneBtn) {
-      el.detailPlayTuneBtn.classList.add("hidden");
-      el.detailPlayTuneBtn.classList.remove("is-active");
-    }
+    setPracticeOpen(false);
+    el.detailPlayTuneBtn.classList.add("hidden");
     if (el.fsPlayTuneBtn) el.fsPlayTuneBtn.classList.add("hidden");
 
     if (!hymn || !hymn.is_public_domain) return;
@@ -1985,9 +2025,13 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     return cfg.topics.some((t) => hymn._topicSet.has(t));
   }
 
+  function normalizeHymnQuery(query) {
+    return query.trim().replace(/^#\s*(?=\d)/, "");
+  }
+
   function scoreHymnMatch(h, queryStr) {
-    const q = normalizeForSearch(queryStr);
-    const rawQ = queryStr.trim().toLowerCase();
+    const rawQ = normalizeHymnQuery(queryStr).toLowerCase();
+    const q = normalizeForSearch(rawQ);
     if (!q && !rawQ) return 1;
     const isNumericQuery = /^\d+$/.test(rawQ);
     const songTags = state.customTags[h.id] || [];
@@ -2296,124 +2340,149 @@ Add it to this songlist anyway?`
     if (state.activeSetlistId === sl.id) {
       renderSetlistEditor();
     }
+    if (state.runner?.setlistId === sl.id) updateRunnerBar();
     return true;
   }
 
-  function getSetlistHighResUrls(sl) {
-    if (!sl || !Array.isArray(sl.items)) return [];
-    const urls = [];
-    sl.items.forEach((it) => {
-      if (isWorshipElementItem(it)) return;
-      const h = state.hymnMap.get(String(it.hymnId));
-      if (h && h.has_scan && Array.isArray(h.scan_urls)) {
-        h.scan_urls.forEach((u) => {
-          const hi = u.replace("/low/", "/high/");
-          if (!urls.includes(hi)) urls.push(hi);
-        });
-      }
-    });
-    return urls;
+  // The service worker reads the same cache when a scan is opened after a restart.
+  const SHEET_MUSIC_CACHE = "songleader-sheets-v1";
+  let offlineReportKey = "";
+
+  function highResPages(hymn) {
+    return hymn?.has_scan ? hymn.scan_urls.map((url) => url.replace("/low/", "/high/")) : [];
   }
 
   function isHymnHighResCached(hymn) {
-    if (!hymn || !hymn.has_scan || hymn.scan_urls.length === 0) return false;
-    return hymn.scan_urls.every((u) => state.cachedHighResUrls.has(u.replace("/low/", "/high/")));
+    const pages = highResPages(hymn);
+    return pages.length > 0 && pages.every((url) => state.cachedHighResUrls.has(url));
+  }
+
+  function offlineSongs(sl) {
+    return sl.items.filter((it) => !isWorshipElementItem(it)).map((it) => {
+      const hymn = state.hymnMap.get(String(it.hymnId));
+      const name = hymn ? `${shouldShowBookBadgeForHymn(hymn) ? hymn.bookCode + " " : ""}#${hymn.number_str} ${hymn.title}` : `Song ${it.hymnId}`;
+      return { name, pages: highResPages(hymn) };
+    });
   }
 
   function updatePrecacheButtonUI(sl) {
-    if (!el.precacheHighResBtn) return;
-    if (state.isPrecaching) return;
-    const urls = getSetlistHighResUrls(sl);
-    if (urls.length === 0) {
-      el.precacheHighResBtn.disabled = true;
-      el.precacheHighResBtn.textContent = "No Scans";
-      el.precacheHighResBtn.classList.remove("loaded");
-      return;
-    }
-    const allCached = urls.every((u) => state.cachedHighResUrls.has(u));
-    if (allCached) {
-      el.precacheHighResBtn.disabled = false;
-      el.precacheHighResBtn.textContent = "High-Res Cached ✓";
-      el.precacheHighResBtn.classList.add("loaded");
-    } else {
-      el.precacheHighResBtn.disabled = false;
-      el.precacheHighResBtn.textContent = `Pre-Cache High-Res (${urls.length})`;
-      el.precacheHighResBtn.classList.remove("loaded");
+    const songs = sl ? offlineSongs(sl) : [];
+    const sameReport = sl && offlineReportKey === JSON.stringify([sl.id, songs]);
+    el.offlineReport.classList.toggle("hidden", !sameReport);
+    el.precacheHighResBtn.disabled = state.isPrecaching || !songs.length;
+    if (!state.isPrecaching) el.precacheHighResBtn.textContent = "Prepare for Offline";
+  }
+
+  // Opaque cross-origin responses don't expose HTTP status. Decode a fresh
+  // image URL served ONLY from Cache Storage, never from the network.
+  function verifyStoredPage(url) {
+    return new Promise((resolve) => {
+      const probe = new URL(url, document.baseURI);
+      probe.searchParams.set("__sl_verify", String(Math.random()));
+      const img = new Image();
+      const finish = (ok) => {
+        clearTimeout(timer);
+        img.onload = img.onerror = null;
+        resolve(ok);
+      };
+      const timer = setTimeout(() => finish(false), 15000);
+      img.onload = () => finish(img.naturalWidth > 0);
+      img.onerror = () => finish(false);
+      img.src = probe.href;
+    });
+  }
+
+  async function preparePage(cache, url) {
+    if (await cache.match(url) && await verifyStoredPage(url)) return true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+    try {
+      const response = await fetch(url, {
+        mode: "no-cors", credentials: "omit", cache: "reload", signal: controller.signal,
+      });
+      if (!response.ok && response.type !== "opaque") return false;
+      await cache.put(url, response);
+      if (await cache.match(url) && await verifyStoredPage(url)) return true;
+      // Discard even an opaque 404 so a later online retry can repair it.
+      await cache.delete(url);
+      return false;
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
-  function precacheSetlistHighRes(setlistId) {
+  async function precacheSetlistHighRes(setlistId) {
     const sl = getSetlistById(setlistId);
     if (!sl || state.isPrecaching) return;
-
-    const urls = getSetlistHighResUrls(sl);
-    if (urls.length === 0) return;
-
-    const toFetch = urls.filter((u) => !state.cachedHighResUrls.has(u));
-    if (toFetch.length === 0) {
-      el.setlistStatusMsg.textContent = `All ${urls.length} High-Res page${urls.length === 1 ? "" : "s"} are already cached.`;
-      el.setlistStatusMsg.classList.remove("hidden");
-      updatePrecacheButtonUI(sl);
-      return;
+    const songs = offlineSongs(sl);
+    const urls = [...new Set(songs.flatMap((song) => song.pages))];
+    const verified = new Set();
+    state.isPrecaching = true;
+    offlineReportKey = "";
+    updatePrecacheButtonUI(sl);
+    let completed = 0;
+    const progress = () => {
+      el.precacheHighResBtn.textContent = `Checking ${completed}/${urls.length}…`;
+    };
+    progress();
+    let advice = "Reopen this service in airplane mode on this device before leading.";
+    try {
+      if (urls.length) {
+        if (!navigator.serviceWorker?.controller || !window.caches) throw new Error("Storage unavailable");
+        const cache = await caches.open(SHEET_MUSIC_CACHE);
+        // Bound concurrent requests and image decoding on phones.
+        const pending = urls.slice();
+        const worker = async () => {
+          while (pending.length) {
+            const url = pending.shift();
+            try {
+              if (await preparePage(cache, url)) verified.add(url);
+            } catch (_) {
+              // A failed page or storage quota must not stop the remaining songs.
+            }
+            completed++;
+            progress();
+          }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        if (verified.size !== urls.length) {
+          advice = "Some pages could not be verified. Check storage and try again online, or bring the hymnal.";
+        }
+      } else {
+        advice = "No scans are available for these songs. Bring the hymnal.";
+      }
+    } catch (_) {
+      advice = "Offline storage is unavailable. Reopen the app online and try again, or bring the hymnal.";
+    } finally {
+      state.isPrecaching = false;
     }
 
-    state.isPrecaching = true;
-    el.precacheHighResBtn.disabled = true;
-    el.precacheHighResBtn.classList.remove("loaded");
-
-    let completed = 0;
-    let failed = 0;
-    const total = toFetch.length;
-
-    const updateProgress = () => {
-      el.precacheHighResBtn.textContent = `Caching (${completed}/${total})…`;
-      el.setlistStatusMsg.textContent = `Pre-caching High-Res scans: ${completed} of ${total} page${total === 1 ? "" : "s"}…`;
-      el.setlistStatusMsg.classList.remove("hidden");
-    };
-    updateProgress();
-
-    const finishOne = (url, ok) => {
-      completed++;
-      if (ok) {
-        state.cachedHighResUrls.add(url);
-      } else {
-        failed++;
-      }
-
-      if (completed >= total) {
-        state.isPrecaching = false;
-        updatePrecacheButtonUI(getSetlistById(state.activeSetlistId));
-        if (failed === 0) {
-          el.setlistStatusMsg.textContent = `Cached all ${urls.length} High-Res sheet music page${urls.length === 1 ? "" : "s"} for this service.`;
-        } else {
-          el.setlistStatusMsg.textContent = `Cached ${total - failed} of ${total} High-Res pages (${failed} failed to load).`;
-        }
-        el.setlistStatusMsg.classList.remove("hidden");
-
-        // If the currently open song is now cached, refresh its viewer to High-Res
-        if (state.selectedId) {
-          const currentHymn = state.hymnMap.get(state.selectedId);
-          if (currentHymn && isHymnHighResCached(currentHymn) && !state.highResLoaded) {
-            renderSheetMusic(currentHymn, true);
-          }
-        }
-      } else {
-        updateProgress();
-      }
-    };
-
-    toFetch.forEach((url) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        state.preloadedImages.set(url, img);
-        finishOne(url, true);
-      };
-      img.onerror = () => {
-        finishOne(url, false);
-      };
-      img.src = url;
+    urls.forEach((url) => {
+      if (verified.has(url)) state.cachedHighResUrls.add(url);
+      else state.cachedHighResUrls.delete(url);
     });
+    let saved = 0;
+    el.offlineSongs.innerHTML = "";
+    for (const { name, pages } of songs) {
+      const count = pages.filter((url) => verified.has(url)).length;
+      const complete = pages.length && count === pages.length;
+      if (complete) saved++;
+      const row = document.createElement("li");
+      const status = document.createElement("strong");
+      status.textContent = complete ? "✓ Download verified"
+        : !pages.length ? "Use hymnal · No scan" : `Use hymnal · ${count}/${pages.length} pages verified`;
+      row.append(name, status);
+      el.offlineSongs.appendChild(row);
+    }
+    offlineReportKey = JSON.stringify([sl.id, songs]);
+    const remaining = songs.length - saved;
+    el.offlineSummary.textContent = `${saved} verified · ${remaining} ${remaining === 1 ? "needs" : "need"} a hymnal`;
+    el.offlineAdvice.textContent = advice;
+    el.offlineReport.open = true;
+    updatePrecacheButtonUI(getSetlistById(state.activeSetlistId));
+    if (!el.offlineReport.classList.contains("hidden") && !state.runner && state.activeTab === "setlists") {
+      el.offlineSummary.scrollIntoView({ block: "nearest" });
+    }
   }
 
   function isWorshipElementItem(it) {
@@ -2453,6 +2522,9 @@ Add it to this songlist anyway?`
   }
 
   function syncSetlistFooterElementsUI() {
+    // Preserve the separate buttons for people who enabled worship elements.
+    el.addSongToSetlistBtn.textContent = state.worshipElementsEnabled ? "+ Add Song" : "+ Add ▾";
+    el.addSongToSetlistBtn.setAttribute("aria-label", state.worshipElementsEnabled ? "Add song" : "Add song or worship element");
     if (el.addElementToSetlistBtn) {
       el.addElementToSetlistBtn.classList.toggle("hidden", !state.worshipElementsEnabled);
     }
@@ -2709,11 +2781,14 @@ Add it to this songlist anyway?`
     if (state.activeSetlistId === sl.id) {
       renderSetlistEditor();
     }
+    if (state.runner?.setlistId === sl.id) updateRunnerBar();
     return true;
   }
 
   function openElementPickerModal() {
     if (!el.elementPickerModal || !el.elementPickerList) return;
+    el.elementPickerTitle.textContent = state.worshipElementsEnabled ? "Add Worship Element" : "Add to Songlist";
+    el.pickSongFromAddBtn.classList.toggle("hidden", state.worshipElementsEnabled);
     el.elementPickerList.innerHTML = "";
     WORSHIP_ELEMENTS.forEach((elemName) => {
       const li = document.createElement("li");
@@ -2741,10 +2816,15 @@ Add it to this songlist anyway?`
       el.elementPickerList.appendChild(li);
     });
     el.elementPickerModal.classList.remove("hidden");
+    el.elementPickerList.scrollTop = 0;
+    const first = state.worshipElementsEnabled ? el.elementPickerList.querySelector("button") : el.pickSongFromAddBtn;
+    first?.focus();
   }
 
   function closeElementPickerModal() {
-    if (el.elementPickerModal) el.elementPickerModal.classList.add("hidden");
+    el.elementPickerModal.classList.add("hidden");
+    const trigger = state.worshipElementsEnabled ? el.addElementToSetlistBtn : el.addSongToSetlistBtn;
+    trigger.focus();
   }
 
   // =========================================================================
@@ -2863,6 +2943,9 @@ Add it to this songlist anyway?`
   function scoreHymnForSlot(hymn, slotName, sermonTopicNorm, keywords, lyricsData) {
     let score = Math.random() * 10; // light tie-breaker
     const roleKind = classifyQuickBuildRole(slotName);
+    let roleReason = "";
+    let keywordReason = "";
+    let scripture = "";
 
     // 1. Role-to-Topic weighting
     const roleCfg = QB_ROLE_RULES[roleKind];
@@ -2870,12 +2953,14 @@ Add it to this songlist anyway?`
       const matchesRole = roleCfg.topics.some((t) => hymn._topicSet.has(t));
       if (matchesRole) {
         score += roleCfg.weight;
+        roleReason = slotName + " pick";
       }
     }
 
     // 2. Sermon topic match
     if (sermonTopicNorm && hymn._topicSet.has(sermonTopicNorm)) {
       score += (roleKind === "beforeSermon" || roleKind === "general") ? 60 : 25;
+      roleReason = "Sermon topic match";
     }
 
     // 3. Up to 3 keywords (title/first line, topics/scriptures, PD lyrics)
@@ -2884,11 +2969,17 @@ Add it to this songlist anyway?`
       keywords.forEach((kw) => {
         if (hymn._titleNorm.includes(kw) || hymn._altNorm.includes(kw) || hymn._firstLineNorm.includes(kw)) {
           score += 35;
+          keywordReason = "Title or first line match";
         } else if (hymn._metaNorm.includes(kw)) {
           score += 25;
+          scripture = scripture || hymn.scriptures.find((ref) => normalizeForSearch(ref).includes(kw));
+          keywordReason = keywordReason || "Keyword match";
         } else {
           if (lyricsNorm === null) lyricsNorm = getPdLyricsTextForHymn(hymn, lyricsData);
-          if (lyricsNorm && lyricsNorm.includes(kw)) score += 15;
+          if (lyricsNorm && lyricsNorm.includes(kw)) {
+            score += 15;
+            keywordReason = keywordReason || "Lyrics match";
+          }
         }
       });
     }
@@ -2899,7 +2990,9 @@ Add it to this songlist anyway?`
       score += 30;
     }
 
-    return score;
+    // Keep the explanation tied to this candidate, even after a shuffle.
+    const reason = scripture ? "Scripture · " + scripture : keywordReason || roleReason;
+    return { score, reason };
   }
 
   function populateQuickBuildTopics() {
@@ -3015,7 +3108,7 @@ let qbLastQueryKey = "";
         let picked = false;
         for (let step = 1; step <= total; step++) {
           const nextIdx = (slotObj.candIndex + step) % total;
-          const candId = slotObj.candidates[nextIdx];
+          const candId = slotObj.candidates[nextIdx].id;
           const candHymn = state.hymnMap.get(String(candId));
           if (candHymn && !isHymnUsedInSet(candHymn, usedKeys)) {
             slotObj.candIndex = nextIdx;
@@ -3035,20 +3128,20 @@ let qbLastQueryKey = "";
         .filter((h) => !isHymnUsedInSet(h, usedKeys))
         .map((h) => ({
           hymn: h,
-          score: scoreHymnForSlot(h, slotObj.slot, sermonTopicNorm, keywords, lyricsData),
+          ...scoreHymnForSlot(h, slotObj.slot, sermonTopicNorm, keywords, lyricsData),
         }))
         .sort((a, b) => b.score - a.score);
 
-      slotObj.candidates = ranked.slice(0, 25).map((r) => r.hymn.id);
+      slotObj.candidates = ranked.slice(0, 25).map((r) => ({ id: r.hymn.id, reason: r.reason }));
       slotObj.scoredSlot = slotObj.slot;
       slotObj.candIndex = 0;
 
-      if (slotObj.candidates.length > 1 && slotObj.candidates[0] === prevId) {
+      if (slotObj.candidates.length > 1 && slotObj.candidates[0].id === prevId) {
         slotObj.candIndex = 1;
       }
 
       if (slotObj.candidates.length > 0) {
-        const chosenId = slotObj.candidates[slotObj.candIndex];
+        const chosenId = slotObj.candidates[slotObj.candIndex].id;
         slotObj.hymnId = chosenId;
         const chosenHymn = state.hymnMap.get(String(chosenId));
         if (chosenHymn) markHymnUsedInSet(chosenHymn, usedKeys);
@@ -3078,7 +3171,7 @@ let qbLastQueryKey = "";
     const total = slotObj.candidates.length;
     for (let step = 1; step <= total; step++) {
       const nextIdx = (slotObj.candIndex + step) % total;
-      const candId = slotObj.candidates[nextIdx];
+      const candId = slotObj.candidates[nextIdx].id;
       const candHymn = state.hymnMap.get(String(candId));
       if (candHymn && !isHymnUsedInSet(candHymn, usedByOthers)) {
         slotObj.candIndex = nextIdx;
@@ -3101,7 +3194,7 @@ let qbLastQueryKey = "";
     return button;
   }
 
-  // Keep the original item index even when a hymn is unavailable in this book.
+  // The handle moves the whole slot, including role and cue.
   function makeSlotHandle(row, index, move) {
     row.dataset.slotIndex = String(index);
     const handle = document.createElement("button");
@@ -3205,6 +3298,9 @@ let qbLastQueryKey = "";
       populateSlotSelect(roleSel, slotObj.slot);
       roleSel.addEventListener("change", () => {
         slotObj.slot = roleSel.value;
+        slotObj.candidates = [];
+        shufBtn.disabled = true;
+        row.querySelector(".qb-match-reason")?.remove();
       });
 
       const actions = document.createElement("div");
@@ -3298,6 +3394,13 @@ let qbLastQueryKey = "";
 
       row.appendChild(top);
       row.appendChild(songRow);
+      const reason = h && slotObj.candidates?.[slotObj.candIndex]?.reason;
+      if (reason) {
+        const hint = document.createElement("div");
+        hint.className = "qb-match-reason";
+        hint.textContent = reason;
+        row.appendChild(hint);
+      }
       frag.appendChild(row);
     });
 
@@ -3457,7 +3560,6 @@ let qbLastQueryKey = "";
     sl.items.forEach((it, idx) => {
       const isElem = isWorshipElementItem(it);
       const h = isElem ? null : state.hymnMap.get(String(it.hymnId));
-      if (!isElem && !h) return;
 
       const card = document.createElement("div");
       card.className = isElem ? "setlist-song-item setlist-element-item" : "setlist-song-item";
@@ -3506,6 +3608,12 @@ let qbLastQueryKey = "";
         sl.items.splice(idx, 1);
         saveSetlists();
         renderSetlistEditor();
+        if (state.runner?.setlistId === sl.id) {
+          if (!sl.items.length) return closeSongMobile();
+          if (idx === state.runner.index) return startPodiumAt(sl.id, Math.min(idx, sl.items.length - 1));
+          if (idx < state.runner.index) state.runner.index--;
+          updateRunnerBar();
+        }
       });
 
       controls.appendChild(rmBtn);
@@ -3561,11 +3669,13 @@ let qbLastQueryKey = "";
 
         const numEl = document.createElement("span");
         numEl.className = "setlist-song-num";
-        numEl.textContent = shouldShowBookBadgeForHymn(h) ? `${h.bookCode} #${h.number_str}` : `#${h.number_str}`;
+        numEl.textContent = h
+          ? (shouldShowBookBadgeForHymn(h) ? `${h.bookCode} #${h.number_str}` : `#${h.number_str}`)
+          : "#" + String(it.hymnId).split(":").pop();
 
         const titleEl = document.createElement("span");
         titleEl.className = "setlist-song-title";
-        titleEl.textContent = h.title;
+        titleEl.textContent = h ? h.title : "Song unavailable · Use hymnal";
 
         const keyEl = document.createElement("span");
         keyEl.className = "key-tag";
@@ -3595,109 +3705,121 @@ let qbLastQueryKey = "";
     if (el.elementRunnerView) el.elementRunnerView.classList.toggle("hidden", !active);
   }
 
-  function renderElementRunnerCard(sl, index) {
-    const item = sl.items[index];
-    if (!item || !el.elementRunnerView) return;
-    el.elementRunnerTitle.textContent = item.element || "Worship Element";
-    const cueTxt = (item.cue || "").trim();
-    if (cueTxt) {
-      el.elementRunnerCue.textContent = cueTxt;
-      el.elementRunnerCue.classList.remove("hidden");
-    } else {
-      el.elementRunnerCue.textContent = "";
-      el.elementRunnerCue.classList.add("hidden");
-    }
+  function serviceItemLabel(item) {
+    if (isWorshipElementItem(item)) return item.element || "Worship Element";
+    const h = state.hymnMap.get(String(item.hymnId));
+    if (!h) return physicalHymnalLabel(item);
+    const prefix = shouldShowBookBadgeForHymn(h) ? h.bookCode + " " : "";
+    return prefix + "#" + h.number_str + " " + h.title;
+  }
 
-    const nextItem = sl.items[index + 1];
-    if (nextItem) {
-      let nextLabel = "";
-      if (isWorshipElementItem(nextItem)) {
-        nextLabel = nextItem.element || "Worship Element";
-      } else {
-        const nh = state.hymnMap.get(String(nextItem.hymnId));
-        nextLabel = nh ? `#${nh.number_str} ${nh.title}` : (nextItem.slot || "Song");
-      }
-      el.elementRunnerUpNext.innerHTML = "";
-      const prefix = document.createTextNode("Up next: ");
-      const strong = document.createElement("strong");
-      strong.textContent = nextLabel;
-      el.elementRunnerUpNext.appendChild(prefix);
-      el.elementRunnerUpNext.appendChild(strong);
-      el.elementRunnerUpNext.classList.remove("hidden");
-    } else {
-      el.elementRunnerUpNext.textContent = "";
-      el.elementRunnerUpNext.classList.add("hidden");
-    }
+  function physicalHymnalLabel(item) {
+    const h = state.hymnMap.get(String(item.hymnId));
+    const bookId = getBookIdFromHymnId(item.hymnId);
+    const book = h ? h.bookCode : HYMNALS[bookId]?.code;
+    const number = h ? h.number_str : String(item.hymnId).split(":").pop();
+    return "Use hymnal #" + number + (book && (!h || shouldShowBookBadgeForHymn(h)) ? " · " + book : "");
   }
 
   function startPodiumAt(setlistId, index) {
     const sl = getSetlistById(setlistId);
-    if (!sl || !sl.items[index]) return;
+    const item = sl?.items[index];
+    if (!item) return;
     state.runner = { setlistId, index };
-    const item = sl.items[index];
-    if (isWorshipElementItem(item)) {
+    el.runnerHymnal.classList.add("hidden");
+    el.fsOverlay.classList.remove("service-card", "service-no-scan");
+    el.setlistRunnerBar.scrollTop = 0;
+    const hymn = !isWorshipElementItem(item) && state.hymnMap.get(String(item.hymnId));
+    if (hymn) {
+      openSong(hymn.id, { keepRunner: true });
+      if (state.isFullscreen && hymn.has_scan) openFullscreen();
+    } else {
+      // Never leave a previous score or its audio active on an unavailable item.
       pitchPipe.stopSustained();
       pitchPipe.stopArpeggio();
-      closeFullscreen();
+      stopTunePlayback();
+      setPracticeOpen(false);
       el.detailEmpty.classList.add("hidden");
       el.detailContent.classList.remove("hidden");
       el.songDetailPane.classList.add("mobile-open");
       setElementRunnerMode(true);
-      renderElementRunnerCard(sl, index);
-    } else {
-      setElementRunnerMode(false);
-      openSong(item.hymnId, { keepRunner: true });
     }
     updateRunnerBar();
     syncWakeLock();
   }
 
   function updateRunnerBar() {
-    if (!state.runner) {
-      el.setlistRunnerBar.classList.add("hidden");
-      el.setlistRunnerBar.classList.remove("is-element");
-      return;
-    }
-    const sl = getSetlistById(state.runner.setlistId);
-    if (!sl || !sl.items[state.runner.index]) {
-      state.runner = null;
-      el.setlistRunnerBar.classList.add("hidden");
-      el.setlistRunnerBar.classList.remove("is-element");
-      setElementRunnerMode(false);
-      return;
-    }
-    const item = sl.items[state.runner.index];
+    if (!state.runner) return;
+    const { setlistId, index } = state.runner;
+    const sl = getSetlistById(setlistId);
+    const item = sl?.items[index];
+    if (!item) return exitRunner();
+
     const isElem = isWorshipElementItem(item);
+    const hymn = !isElem && state.hymnMap.get(String(item.hymnId));
+    const cue = (item.cue || "").trim();
+    const next = sl.items[index + 1];
+    const upNext = next ? "Up next · " + serviceItemLabel(next) : "";
+    const title = serviceItemLabel(item);
+    el.detailContent.classList.add("in-service");
     el.setlistRunnerBar.classList.remove("hidden");
     el.setlistRunnerBar.classList.toggle("is-element", isElem);
-    const cueTxt = (item.cue || "").trim();
-    if (isElem) {
-      el.runnerSlotLabel.textContent = item.element || "Worship Element";
-      renderElementRunnerCard(sl, state.runner.index);
-    } else {
-      el.runnerSlotLabel.textContent = cueTxt ? `${item.slot || "Song"} · ${cueTxt}` : (item.slot || "Song");
+    el.runnerSlotLabel.textContent = isElem ? title : (item.slot || "Song");
+    el.runnerPosLabel.textContent = `${index + 1} of ${sl.items.length} · ${sl.name || "Service"}`;
+    el.runnerPrevBtn.disabled = index === 0;
+    el.runnerNextBtn.textContent = next ? "Next →" : "Finish Service";
+    el.runnerNextBtn.setAttribute("aria-label", next ? "Next item in songlist" : "Finish Service");
+    el.runnerSong.classList.toggle("hidden", !hymn);
+    el.runnerTitle.textContent = title;
+    el.runnerCue.textContent = cue;
+    el.runnerUpNext.textContent = upNext;
+    el.runnerHymnal.textContent = hymn && !hymn.has_scan ? physicalHymnalLabel(item) : "";
+    el.runnerHymnal.classList.toggle("hidden", !hymn || hymn.has_scan);
+
+    if (!hymn) {
+      el.runnerCardLabel.textContent = isElem ? "Worship Element" : "Song unavailable";
+      el.elementRunnerTitle.textContent = title;
+      el.elementRunnerCue.textContent = cue;
+      el.elementRunnerCue.classList.toggle("hidden", !cue);
+      el.elementRunnerUpNext.textContent = upNext;
+      el.elementRunnerUpNext.classList.toggle("hidden", !upNext);
+      el.elementRunnerView.scrollTop = 0;
     }
-    el.runnerPosLabel.textContent = `${state.runner.index + 1} of ${sl.items.length} · ${sl.name || "Service"}`;
-    el.runnerPrevBtn.disabled = state.runner.index <= 0;
-    el.runnerNextBtn.disabled = state.runner.index >= sl.items.length - 1;
+    el.fsOverlay.classList.toggle("service-card", !hymn);
+    el.fsOverlay.classList.toggle("service-no-scan", !!hymn && !hymn.has_scan);
+    updateHymnNavButtons();
+  }
+
+  // Move the same controls and fallback views into the overlay. Only one set
+  // of service navigation buttons should ever be visible or focusable.
+  function placeServiceControls(fullscreen) {
+    el.fsOverlay.classList.toggle("in-service", fullscreen);
+    if (fullscreen) {
+      el.fsOverlay.prepend(el.setlistRunnerBar);
+      el.fsOverlay.append(el.elementRunnerView, el.runnerHymnal);
+    } else {
+      el.detailHeader.after(el.setlistRunnerBar, el.elementRunnerView);
+      el.sheetSection.before(el.runnerHymnal);
+    }
   }
 
   function exitRunner() {
-    const wasElementView = el.elementRunnerView && !el.elementRunnerView.classList.contains("hidden");
+    if (!state.runner) return;
+    closeFullscreen();
     state.runner = null;
+    el.detailContent.classList.remove("in-service");
     el.setlistRunnerBar.classList.add("hidden");
-    el.setlistRunnerBar.classList.remove("is-element");
+    el.runnerHymnal.classList.add("hidden");
+    el.fsOverlay.classList.remove("service-card", "service-no-scan");
     setElementRunnerMode(false);
-    if (wasElementView) {
-      if (!state.selectedId) {
-        el.detailContent.classList.add("hidden");
-        el.detailEmpty.classList.remove("hidden");
-      }
-      el.songDetailPane.classList.remove("mobile-open");
+    if (!state.selectedId) {
+      el.detailContent.classList.add("hidden");
+      el.detailEmpty.classList.remove("hidden");
     }
+    el.songDetailPane.classList.remove("mobile-open");
+    updateHymnNavButtons();
     syncWakeLock();
   }
-
 
   function copySetlistToClipboard(setlistId) {
     const sl = getSetlistById(setlistId);
@@ -3865,7 +3987,7 @@ let qbLastQueryKey = "";
       const due90 = pool.filter((h) => { const d = state.lastSungMap.get(h.id); return !d || daysSinceISO(d) >= 90; }).length;
       const due60 = pool.filter((h) => { const d = state.lastSungMap.get(h.id); return !d || daysSinceISO(d) >= 60; }).length;
       const never = pool.filter((h) => !state.lastSungMap.get(h.id)).length;
-      const favDue90 = pool.filter((h) => state.favorites.has(h.id) && (!state.lastSungMap.get(h.id) || daysSinceISO(state.lastSungMap.get(h.id)) >= 90)).length;
+      const favDue90 = pool.filter(isFavoriteDue).length;
 
       const options = [
         { key: "fav90", title: "Favorites Due for Rotation (90+ days)", sub: "Turns on ★ Favorites + Not sung in 90+ days", count: favDue90 },
@@ -3921,6 +4043,102 @@ let qbLastQueryKey = "";
     if (state.selectedId && state.hymnMap.has(state.selectedId)) {
       renderSongHistoryInDetail(state.hymnMap.get(state.selectedId));
     }
+  }
+
+  // The checked rows are a draft for History only. Keep the plan intact.
+  let serviceReview = null;
+
+  function openFinishService(sl) {
+    if (!sl) return;
+    const leading = state.runner?.setlistId === sl.id;
+    serviceReview = { sl, leading, date: sl.date || getTodayISO(), trigger: document.activeElement };
+    el.finishServiceTitle.textContent = leading ? "Finish Service" : "Log Service as Sung";
+    el.finishServiceSummary.textContent = `${sl.name || "Worship Service"} · ${formatDisplayDate(serviceReview.date)}`;
+    el.finishServiceWarning.classList.toggle("hidden", !sl.loggedAt);
+    el.finishSongList.innerHTML = "";
+    sl.items.forEach((item) => {
+      if (!isWorshipElementItem(item) && item.hymnId) {
+        appendReviewSong(String(item.hymnId), item.slot || "Song");
+      }
+    });
+    updateReviewCount();
+    el.finishServiceModal.classList.remove("hidden");
+    el.finishSongList.parentElement.scrollTop = 0;
+    el.closeFinishServiceBtn.focus();
+  }
+
+  function appendReviewSong(id, role) {
+    const h = state.hymnMap.get(id);
+    const row = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "toggle-checkbox";
+    box.value = id;
+    box.checked = true;
+    const label = document.createElement("span");
+    const book = h && shouldShowBookBadgeForHymn(h) ? h.bookCode + " " : "";
+    label.textContent = h ? `${book}#${h.number_str} ${h.title}` : `Hymn ${id}`;
+    const slot = document.createElement("small");
+    slot.textContent = role;
+    label.appendChild(slot);
+    row.append(box, label);
+    el.finishSongList.appendChild(row);
+    return box;
+  }
+
+  function updateReviewCount() {
+    const count = el.finishSongList.querySelectorAll("input:checked").length;
+    const skip = count === 0 && serviceReview.leading;
+    el.saveFinishServiceBtn.disabled = !count && !skip;
+    el.saveFinishServiceBtn.textContent = skip ? "Finish without logging"
+      : `Log ${count} song${count === 1 ? "" : "s"}`;
+  }
+
+  function closeFinishService() {
+    el.finishServiceModal.classList.add("hidden");
+    serviceReview?.trigger?.focus();
+    serviceReview = null;
+  }
+
+  function saveFinishService() {
+    if (!serviceReview) return;
+    const { sl, leading, date } = serviceReview;
+    if (getSetlistById(sl.id) !== sl) {
+      closeFinishService();
+      showToast("The songlist changed. Open it again to review.");
+      return;
+    }
+    const selected = Array.from(el.finishSongList.querySelectorAll("input:checked"));
+    if (!selected.length && !leading) return;
+    if (selected.length && sl.loggedAt &&
+        !window.confirm("Already logged. Add the checked songs to History again?")) return;
+    closeFinishService();
+    if (leading) closeSongMobile();
+    if (selected.length) {
+      selected.forEach((box) => {
+        state.history.unshift({
+          id: makeId("hist"),
+          hymnId: box.value,
+          date,
+          service: sl.name || "Worship Service",
+          createdAt: Date.now(),
+        });
+      });
+      sl.loggedAt = new Date().toISOString();
+      saveSetlists();
+      saveHistory();
+    }
+    if (leading) {
+      switchTab("setlists");
+      openSetlistEditor(sl.id);
+    } else {
+      renderSetlistEditor();
+    }
+    el.setlistStatusMsg.textContent = selected.length
+      ? `Logged ${selected.length} song${selected.length === 1 ? "" : "s"} to History (${formatDisplayDate(date)}).`
+      : "Service finished without logging.";
+    el.setlistStatusMsg.classList.remove("hidden");
+    if (leading) showToast(el.setlistStatusMsg.textContent);
   }
 
   function logSongSung(hymnId, dateISO, serviceLabel = "") {
@@ -4117,11 +4335,15 @@ let qbLastQueryKey = "";
       setlist: "Add Song to Service",
       replace: "Replace Song — " + (item?.slot || "Other"),
       quickbuild: "Pick Song for Slot",
+      finish: "Add Song to History",
       history: "Log Song to History",
     }[mode];
     el.pickerSlotRow.classList.toggle("hidden", mode !== "setlist");
     if (mode === "setlist") populateSlotSelect(el.pickerSlotSelect);
     el.songPickerInput.value = "";
+    el.pickerDueOnly.checked = false;
+    const planning = ["setlist", "replace", "quickbuild"].includes(mode);
+    el.pickerDueOnly.parentElement.classList.toggle("hidden", !planning || !state.favorites.size);
     renderSongPickerResults();
     el.songPickerModal.classList.remove("hidden");
     setTimeout(() => el.songPickerInput.focus(), 40);
@@ -4130,13 +4352,16 @@ let qbLastQueryKey = "";
   function closeSongPicker() {
     state.replacingItem = null;
     el.songPickerModal.classList.add("hidden");
+    if (serviceReview) el.addFinishSongBtn.focus();
   }
 
   function renderSongPickerResults() {
     const q = el.songPickerInput.value;
     const matches = [];
+    const dueOnly = el.pickerDueOnly.checked;
 
     for (const h of state.hymns) {
+      if (dueOnly && (!isFavoriteDue(h) || (state.hideDontSing && state.dontSing[h.id]))) continue;
       if (!state.showSupplement && isSupplement(h)) continue;
       const score = scoreHymnMatch(h, q);
       if (score > 0) matches.push({ hymn: h, score });
@@ -4147,7 +4372,16 @@ let qbLastQueryKey = "";
     }
 
     el.songPickerResults.innerHTML = "";
-    const top = matches.slice(0, 60);
+    el.songPickerResults.scrollTop = 0;
+    if (dueOnly && !matches.length) {
+      const empty = document.createElement("li");
+      empty.className = "picker-empty";
+      empty.textContent = q.trim() ? "No due favorites match this search." :
+        "No favorites are due in your current selection.";
+      el.songPickerResults.appendChild(empty);
+      return;
+    }
+    const top = dueOnly ? matches : matches.slice(0, 60);
     const frag = document.createDocumentFragment();
 
     top.forEach(({ hymn: h }) => {
@@ -4190,6 +4424,15 @@ let qbLastQueryKey = "";
         if (state.pickerMode === "setlist") {
           const added = addHymnToSetlist(state.activeSetlistId, h.id, el.pickerSlotSelect.value);
           if (added) closeSongPicker();
+        } else if (state.pickerMode === "finish") {
+          closeSongPicker();
+          if (!serviceReview) return;
+          const id = String(h.id);
+          const existing = Array.from(el.finishSongList.querySelectorAll("input")).find((box) => box.value === id);
+          const box = existing || appendReviewSong(id, "Added for History");
+          box.checked = true;
+          box.focus();
+          updateReviewCount();
         } else if (state.pickerMode === "replace") {
           const sl = getSetlistById(state.activeSetlistId);
           const item = state.replacingItem;
@@ -4204,11 +4447,16 @@ let qbLastQueryKey = "";
           saveSetlists();
           renderSetlistsHome();
           renderSetlistEditor();
-          updateRunnerBar();
+          if (state.runner?.setlistId === sl.id && sl.items[state.runner.index] === item) {
+            startPodiumAt(sl.id, state.runner.index);
+          } else {
+            updateRunnerBar();
+          }
         } else if (state.pickerMode === "quickbuild") {
           const slotObj = state.qbSlots[state.qbPickingSlotIndex];
           if (slotObj) {
             slotObj.hymnId = h.id;
+            slotObj.candIndex = -1; // A manual pick has no generated match explanation.
             slotObj.locked = true;
             renderQuickBuildSlots();
           }
@@ -4525,6 +4773,7 @@ let qbLastQueryKey = "";
   }
 
   function closeSongMobile() {
+    exitRunner();
     pitchPipe.stopSustained();
     pitchPipe.stopArpeggio();
 	stopTunePlayback();
@@ -4566,8 +4815,23 @@ let qbLastQueryKey = "";
       img.draggable = false;
       img.src = url;
 
-      if (onLoad) img.addEventListener("load", onLoad);
-      if (onError) img.addEventListener("error", onError);
+      img.addEventListener("load", () => {
+        if (img.isConnected && hymn.id === state.selectedId && onLoad) onLoad();
+      });
+      img.addEventListener("error", () => {
+        if (!img.isConnected || hymn.id !== state.selectedId) return;
+        // A failed high-resolution request may still have a usable standard scan.
+        if (img.getAttribute("src") !== hymn.scan_urls[idx]) {
+          img.src = hymn.scan_urls[idx];
+          if (onError) onError(true);
+          return;
+        }
+        if (onError) onError(false);
+        const notice = document.createElement("div");
+        notice.className = "runner-hymnal";
+        notice.textContent = "Page " + (idx + 1) + " unavailable · Use hymnal #" + hymn.number_str;
+        img.replaceWith(notice);
+      });
 
       wrap.appendChild(img);
 
@@ -4613,7 +4877,7 @@ let qbLastQueryKey = "";
     el.loadHighResBtn.classList.remove("hidden");
     el.fullscreenBtn.classList.remove("hidden");
 
-    const urls = hymn.scan_urls.map((u) => (useHighRes ? u.replace("/low/", "/high/") : u));
+    const urls = useHighRes ? highResPages(hymn) : hymn.scan_urls;
     const totalPages = urls.length;
 
     if (useHighRes) {
@@ -4625,26 +4889,22 @@ let qbLastQueryKey = "";
     }
 
     let loadedCount = 0;
-    let failedCount = 0;
+    let failed = false;
 
     const onLoad = () => {
       loadedCount++;
-      if (useHighRes && loadedCount + failedCount === totalPages) {
+      if (useHighRes && !failed && loadedCount === totalPages) {
         state.highResLoaded = true;
-        urls.forEach((u) => state.cachedHighResUrls.add(u));
         syncHighResButtons("loaded");
         el.scanStatusLabel.textContent = totalPages > 1 ? `Sheet Music · High-Res (${totalPages} pages)` : "Sheet Music · High-Res";
-        if (state.activeSetlistId) updatePrecacheButtonUI(getSetlistById(state.activeSetlistId));
       }
     };
 
-    const onError = () => {
-      failedCount++;
-      if (failedCount === totalPages) {
-        el.sheetPages.classList.add("hidden");
-        el.noScanFallback.classList.remove("hidden");
-        el.fallbackHymnaryBtn.href = hymn.hymnary_url || "#";
-      }
+    const onError = (retrying) => {
+      failed = true;
+      state.highResLoaded = false;
+      syncHighResButtons("idle");
+      el.scanStatusLabel.textContent = retrying ? "High-res unavailable" : "Sheet music incomplete";
     };
 
     el.sheetPages.appendChild(buildPageElements(hymn, urls, onLoad, onError));
@@ -4662,15 +4922,19 @@ let qbLastQueryKey = "";
     if (!hymn || !hymn.has_scan) return;
 
     state.isFullscreen = true;
+    if (state.runner && el.setlistRunnerBar.parentElement !== el.fsOverlay) placeServiceControls(true);
     const showFsBook = shouldShowBookBadgeForHymn(hymn);
     el.fsBookBadge.textContent = hymn.bookCode || "PFTL";
     el.fsBookBadge.classList.toggle("hidden", !showFsBook);
     el.fsNumber.textContent = `#${hymn.number_str}`;
     el.fsTitle.textContent = hymn.title;
 
-    const urls = hymn.scan_urls.map((u) => (state.highResLoaded ? u.replace("/low/", "/high/") : u));
-    el.fsPages.innerHTML = "";
-    el.fsPages.appendChild(buildPageElements(hymn, urls));
+    // When advancing in fullscreen, renderSheetMusic has already built these pages.
+    if (el.fsOverlay.classList.contains("hidden")) {
+      const urls = state.highResLoaded || isHymnHighResCached(hymn) ? highResPages(hymn) : hymn.scan_urls;
+      el.fsPages.innerHTML = "";
+      el.fsPages.appendChild(buildPageElements(hymn, urls));
+    }
 
     el.fsOverlay.classList.remove("hidden");
     el.fsViewport.scrollTop = 0;
@@ -4685,9 +4949,11 @@ let qbLastQueryKey = "";
   function closeFullscreen() {
     if (!state.isFullscreen) return;
     state.isFullscreen = false;
+    if (state.runner) placeServiceControls(false);
     pitchPipe.stopSustained();
     pitchPipe.stopArpeggio();
     el.fsOverlay.classList.add("hidden");
+    el.fsPages.innerHTML = "";
     syncWakeLock();
   }
 
@@ -5346,7 +5612,7 @@ let subLabel = "";
 
   function handleQuickJumpSubmit(e) {
     e.preventDefault();
-    const raw = el.quickJumpInput.value.trim();
+    const raw = normalizeHymnQuery(el.quickJumpInput.value);
     if (!raw) return;
 
     el.quickJumpError.classList.add("hidden");
@@ -5657,7 +5923,14 @@ window.addEventListener("appinstalled", () => {
       saveSetlists();
     });
 
-    el.addSongToSetlistBtn.addEventListener("click", () => openSongPicker("setlist"));
+    el.addSongToSetlistBtn.addEventListener("click", () => {
+      if (state.worshipElementsEnabled) openSongPicker("setlist");
+      else openElementPickerModal();
+    });
+    el.pickSongFromAddBtn.addEventListener("click", () => {
+      closeElementPickerModal();
+      openSongPicker("setlist");
+    });
     el.precacheHighResBtn.addEventListener("click", () => {
       if (state.activeSetlistId) precacheSetlistHighRes(state.activeSetlistId);
     });
@@ -5670,34 +5943,15 @@ window.addEventListener("appinstalled", () => {
     });
 
     el.logSetlistSungBtn.addEventListener("click", () => {
-      const sl = getSetlistById(state.activeSetlistId);
-      if (!sl) return;
-      const songItems = (sl.items || []).filter((it) => !isWorshipElementItem(it) && it.hymnId);
-      if (songItems.length === 0) return;
-
-      if (sl.loggedAt) {
-        const ok = window.confirm("This service was already logged to history. Log all songs again?");
-        if (!ok) return;
-      }
-
-      const dateISO = sl.date || getTodayISO();
-      const serviceLabel = sl.name || "Worship Service";
-      songItems.forEach((it) => {
-        state.history.unshift({
-          id: makeId("hist"),
-          hymnId: String(it.hymnId),
-          date: dateISO,
-          service: serviceLabel,
-          createdAt: Date.now(),
-        });
-      });
-      sl.loggedAt = new Date().toISOString();
-      saveSetlists();
-      saveHistory();
-      renderSetlistEditor();
-
-      el.setlistStatusMsg.textContent = `Logged ${songItems.length} song${songItems.length === 1 ? "" : "s"} to History (${formatDisplayDate(dateISO)}).`;
-      el.setlistStatusMsg.classList.remove("hidden");
+      openFinishService(getSetlistById(state.activeSetlistId));
+    });
+    el.addFinishSongBtn.addEventListener("click", () => openSongPicker("finish"));
+    el.finishSongList.addEventListener("change", updateReviewCount);
+    el.saveFinishServiceBtn.addEventListener("click", saveFinishService);
+    el.cancelFinishServiceBtn.addEventListener("click", closeFinishService);
+    el.closeFinishServiceBtn.addEventListener("click", closeFinishService);
+    el.finishServiceModal.addEventListener("click", (e) => {
+      if (e.target === el.finishServiceModal) closeFinishService();
     });
 
     el.deleteSetlistBtn.addEventListener("click", () => {
@@ -5720,8 +5974,7 @@ window.addEventListener("appinstalled", () => {
         showToast("Tune file not available offline yet.", 2000);
         return;
       }
-      if (el.tunePlayerBar) el.tunePlayerBar.classList.remove("hidden");
-      if (el.detailPlayTuneBtn) el.detailPlayTuneBtn.classList.add("is-active");
+      setPracticeOpen(true);
       startTunePlayback(tpState.offsetSec >= tpState.duration - 0.1 ? 0 : tpState.offsetSec);
     };
 
@@ -5731,15 +5984,13 @@ window.addEventListener("appinstalled", () => {
         if (!isOpen) {
           const ok = await loadTuneForCurrentSong();
           if (ok && el.tunePlayerBar) {
-            el.tunePlayerBar.classList.remove("hidden");
-            el.detailPlayTuneBtn.classList.add("is-active");
+            setPracticeOpen(true);
           } else if (!ok) {
             showToast("Tune file not available offline yet.", 2000);
           }
         } else {
           stopTunePlayback();
-          el.tunePlayerBar.classList.add("hidden");
-          el.detailPlayTuneBtn.classList.remove("is-active");
+          setPracticeOpen(false);
         }
       });
     }
@@ -5750,8 +6001,8 @@ window.addEventListener("appinstalled", () => {
     if (el.tpCloseBtn) {
       el.tpCloseBtn.addEventListener("click", () => {
         stopTunePlayback();
-        if (el.tunePlayerBar) el.tunePlayerBar.classList.add("hidden");
-        if (el.detailPlayTuneBtn) el.detailPlayTuneBtn.classList.remove("is-active");
+        setPracticeOpen(false);
+        el.detailPlayTuneBtn.focus({ preventScroll: true });
       });
     }
     if (el.tpScrubSlider) {
@@ -5871,19 +6122,19 @@ window.addEventListener("appinstalled", () => {
  }
 
     // Podium Runner Bar
-    el.runnerPrevBtn.addEventListener("click", () => {
-      if (!state.runner || state.runner.index <= 0) return;
-      startPodiumAt(state.runner.setlistId, state.runner.index - 1);
-    });
-
+    el.runnerPrevBtn.addEventListener("click", () => navigateHymnByOffset(-1));
     el.runnerNextBtn.addEventListener("click", () => {
       if (!state.runner) return;
       const sl = getSetlistById(state.runner.setlistId);
-      if (!sl || state.runner.index >= sl.items.length - 1) return;
-      startPodiumAt(state.runner.setlistId, state.runner.index + 1);
+      if (!sl) return;
+      if (state.runner.index === sl.items.length - 1) {
+        closeFullscreen();
+        openFinishService(sl);
+      } else {
+        navigateHymnByOffset(1);
+      }
     });
-
-    el.runnerCloseBtn.addEventListener("click", exitRunner);
+    el.runnerCloseBtn.addEventListener("click", closeSongMobile);
 
     // History Tab Events
     el.logSongHistoryBtn.addEventListener("click", () => openSongPicker("history"));
@@ -5942,6 +6193,7 @@ window.addEventListener("appinstalled", () => {
       if (e.target === el.songPickerModal) closeSongPicker();
     });
     el.songPickerInput.addEventListener("input", renderSongPickerResults);
+    el.pickerDueOnly.addEventListener("change", renderSongPickerResults);
 
     // Mark as Sung Modal
     el.closeMarkSungBtn.addEventListener("click", closeMarkSungModal);
@@ -6342,6 +6594,7 @@ window.addEventListener("appinstalled", () => {
         else if (!el.quickJumpModal.classList.contains("hidden")) closeQuickJump();
         else if (!el.addToSetlistModal.classList.contains("hidden")) closeAddToSetlistModal();
         else if (!el.songPickerModal.classList.contains("hidden")) closeSongPicker();
+        else if (serviceReview) closeFinishService();
         else if (!el.markSungModal.classList.contains("hidden")) closeMarkSungModal();
         else if (el.elementPickerModal && !el.elementPickerModal.classList.contains("hidden")) closeElementPickerModal();
         else if (el.listenModal && !el.listenModal.classList.contains("hidden")) closeListenModal();
@@ -6522,6 +6775,11 @@ window.addEventListener("appinstalled", () => {
       }
       if (!el.songPickerModal.classList.contains("hidden")) {
         closeSongPicker();
+        armBackGuard();
+        return;
+      }
+      if (serviceReview) {
+        closeFinishService();
         armBackGuard();
         return;
       }

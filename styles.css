@@ -571,6 +571,7 @@ body {
 }
 
 .detail-scroll {
+  --ink-muted: var(--ink-secondary);
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -655,6 +656,13 @@ body {
   font-size: 0.79rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.sheet-toolbar-actions .btn-tool,
+.sheet-toolbar-actions .btn-highres,
+.fs-actions .btn-tool {
+  min-height: 38px;
+  min-width: 38px;
 }
 
 .btn-tool:active {
@@ -763,6 +771,7 @@ body {
 
 /* Metadata Section */
 .meta-section {
+  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1144,10 +1153,46 @@ body {
   color: var(--ink-secondary);
 }
 
-.settings-list {
-  margin-top: 12px;
+.settings-group {
   border-top: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
+}
+
+.settings-group > summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink-primary);
+}
+
+.settings-group > summary span {
+  display: block;
+  margin-top: 2px;
+  font: 400 0.82rem/1.4 var(--font-sans);
+  color: var(--ink-secondary);
+}
+
+.settings-group[open] > summary span {
+  display: none;
+}
+
+.settings-group .settings-section:first-of-type {
+  margin-top: 0;
+}
+
+.settings-list {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.settings-list #primaryHymnalRow {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-list #primaryHymnalSelect {
+  width: 100%;
+  max-width: none;
 }
 
 .setting-row {
@@ -1548,7 +1593,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 12px;
 }
 
 .custom-tags-list {
@@ -2130,6 +2174,46 @@ body {
   grid-column: 1 / -1;
 }
 
+.setlist-footer-actions .btn-precache {
+  white-space: normal;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.offline-report {
+  padding: 10px 12px;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  font-size: .88rem;
+}
+
+.offline-report summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offline-report ul {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offline-report li {
+  padding: 6px 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.offline-report strong {
+  display: block;
+}
+
+.offline-report p {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
 .setlist-status-msg {
   margin: 0;
   font-size: 0.82rem;
@@ -2146,13 +2230,110 @@ body {
 /* Podium / Setlist Runner Bar in Song Detail */
 .runner-bar {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  max-height: 40%;
+  overflow-y: auto;
   padding: 6px 10px;
   background: var(--accent-tint);
   border-bottom: 1px solid #DFB9C0;
+}
+
+/* One service header for the detail pane and the fullscreen score. */
+.in-service .detail-header,
+.in-service .song-title-block,
+.in-service .fs-title-wrap,
+.in-service.service-card .fs-viewport,
+.in-service.service-card .fs-actions > :not(#fsCloseBtn),
+.in-service.service-no-scan .fs-viewport,
+.in-service.service-no-scan .fs-actions > :not(#fsHoldPitchBtn):not(#fsStartNoteBtn):not(#fsArpBtn):not(#fsCloseBtn),
+.in-service .runner-hymnal:not(.hidden) + .sheet-section {
+  display: none;
+}
+
+.runner-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.runner-controls .btn-runner,
+.runner-controls .btn-runner-close {
+  min-height: 38px;
+  min-width: 36px;
+}
+
+.runner-center strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.runner-song {
+  margin-top: 5px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--ink-primary);
+}
+
+.runner-song h2 {
+  display: inline;
+  font: bold 1.12rem/1.25 var(--font-serif);
+  margin: 0;
+}
+
+.runner-song strong:not(:empty) {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 1rem;
+  margin-left: 5px;
+  padding: 1px 6px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+}
+
+#runnerUpNext:not(:empty) {
+  margin-top: 3px;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.runner-hymnal {
+  text-align: center;
+  font: bold 1.55rem/1.3 var(--font-serif);
+  padding: 28px 10px;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border-top: 3px solid var(--accent);
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.fs-overlay.in-service .fs-toolbar {
+  justify-content: center;
+}
+
+.fs-overlay.in-service .fs-actions {
+  justify-content: center;
+}
+
+.fs-overlay.in-service .btn-fs-pitch,
+.fs-overlay.in-service .btn-fs-close {
+  min-height: 36px;
+}
+
+.fs-overlay.in-service .btn-fs-close {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.fs-overlay.in-service > .runner-hymnal {
+  margin: auto 0;
+}
+
+@media (max-height: 500px) {
+  .runner-song { margin-top: 1px; }
+  .runner-song h2, .runner-song strong:not(:empty) { font-size: 0.95rem; }
+  .runner-controls .btn-runner { min-height: 32px; }
+  .fs-overlay.in-service .fs-toolbar { padding-block: 3px; }
 }
 
 .runner-center {
@@ -2405,6 +2586,71 @@ body {
   flex-direction: column;
 }
 
+/* Service review keeps the actions reachable even for a long songlist. */
+#finishServiceModal {
+  align-items: center;
+  padding: 12px;
+  z-index: 1300;
+}
+
+#finishServiceModal .modal-dialog {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+}
+
+.finish-service-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px 0;
+  overflow-wrap: anywhere;
+}
+
+.finish-service-body p {
+  margin: 0 0 8px;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+}
+
+#finishServiceWarning {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.finish-service-tools,
+#finishSongList label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.finish-service-tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+#finishSongList label {
+  border-top: 1px solid var(--border-hairline);
+  cursor: pointer;
+}
+
+#finishSongList small {
+  display: block;
+  color: var(--ink-secondary);
+}
+
+#finishServiceModal .modal-actions {
+  padding: 10px 12px;
+  margin: 0;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-paper);
+}
+
+#saveFinishServiceBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .modal-body-form {
   padding: 14px;
   display: flex;
@@ -2472,6 +2718,21 @@ body {
 
 .picker-controls .search-input {
   padding-left: 12px;
+}
+
+.picker-due-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.picker-empty {
+  padding: 16px 12px;
+  color: var(--ink-secondary);
 }
 
 .picker-slot-row {
@@ -3991,7 +4252,19 @@ html[data-theme="dark"] .runner-bar.is-element .btn-runner {
   padding: 16px;
 }
 
+#elementPickerModal .modal-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+}
+
+#pickSongFromAddBtn {
+  background: var(--accent-tint);
+  flex-shrink: 0;
+}
+
 .element-picker-list {
+  overflow-y: auto;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -4013,7 +4286,7 @@ html[data-theme="dark"] .runner-bar.is-element .btn-runner {
   font-weight: 600;
 }
 
-.element-picker-row:last-child {
+.element-picker-list li:last-child .element-picker-row {
   border-bottom: none;
 }
 
@@ -4679,7 +4952,7 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
   margin-bottom: 6px;
 }
 
-.meta-group-head .meta-label {
+.meta-group-head .meta-heading {
   margin: 0;
 }
 
@@ -4741,8 +5014,24 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
    Public Domain Lyrics Card
    ========================================================================== */
 
-#lyricsGroup {
-  margin-bottom: 14px;
+.meta-section .meta-heading {
+  font: 700 1rem/1.3 var(--font-serif);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink-primary);
+}
+
+.song-bottom-resources .meta-heading {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.meta-group-head {
+  flex-wrap: wrap;
+}
+
+.credits-list dd {
+  overflow-wrap: anywhere;
 }
 
 .lyrics-details {
@@ -5000,6 +5289,13 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
   white-space: nowrap;
 }
 
+.qb-match-reason {
+  margin-top: -3px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
 .qb-status-msg {
   margin: 0;
   font-size: 0.82rem;
@@ -5095,13 +5391,24 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
    Docked MIDI Tune Player
    ========================================================================== */
 
+.btn-icon-tune {
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  min-height: 38px;
+}
+
 .btn-icon-tune.is-active {
-  color: var(--accent);
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
 }
 
 .tune-player-bar {
   border-top: 1px solid var(--border-hairline);
-  background: var(--surface);
+  background: var(--bg-surface);
   padding: 8px 12px;
   display: flex;
   flex-direction: column;
@@ -5128,11 +5435,11 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 }
 
 .tp-icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   border-radius: 7px;
   border: 1px solid var(--border-hairline);
-  background: var(--surface);
+  background: var(--bg-surface);
   color: var(--ink-secondary);
   display: inline-flex;
   align-items: center;
@@ -5156,7 +5463,9 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 
 .tp-scrub {
   flex: 1 1 auto;
-  min-width: 80px;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -5164,17 +5473,18 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 .tp-time {
   font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   white-space: nowrap;
 }
 
 .tp-part-btn,
 .tp-seg-btn,
 .tp-mini-btn {
-  height: 26px;
+  min-height: 36px;
+  min-width: 36px;
   border-radius: 6px;
   border: 1px solid var(--border-hairline);
-  background: var(--surface);
+  background: var(--bg-surface);
   color: var(--ink-secondary);
   font-size: 0.76rem;
   font-weight: 700;
@@ -5196,6 +5506,26 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
   min-width: 30px;
   text-align: center;
   color: var(--ink-secondary);
+}
+
+@media (max-width: 380px) {
+  .tune-player-bar {
+    padding: 6px 8px;
+  }
+
+  .tp-row-main {
+    gap: 4px;
+  }
+
+  .tp-icon-btn {
+    width: 36px;
+  }
+
+  .tp-part-btn,
+  .tp-seg-btn {
+    min-width: 34px;
+    padding: 0 5px;
+  }
 }
 
 /* New-User Onboarding Modal */

@@ -312,15 +312,21 @@
             <div id="setlistSongsList" class="setlist-songs-list"></div>
 
             <div id="setlistSongsEmpty" class="setlist-songs-empty hidden">
-              <p>No songs in this service yet. Tap <strong>+ Add Song</strong> below or add from any hymn page.</p>
+              <p>Add a song, prayer, Scripture reading, or other worship element below.</p>
             </div>
 
             <div id="setlistFooterActions" class="setlist-footer-actions">
-              <button type="button" id="precacheHighResBtn" class="btn-highres btn-precache" title="Pre-load high-resolution sheet music for all songs in this songlist">Pre-Cache High-Res</button>
-              <button type="button" id="addSongToSetlistBtn" class="btn-secondary btn-add-song">+ Add Song</button>
+              <button type="button" id="precacheHighResBtn" class="btn-highres btn-precache" title="Download and verify high-resolution sheet music for this service">Prepare for Offline</button>
+              <button type="button" id="addSongToSetlistBtn" class="btn-secondary btn-add-song" aria-haspopup="dialog">+ Add ▾</button>
               <button type="button" id="logSetlistSungBtn" class="btn-primary btn-log-full">Log Service as Sung</button>
               <button type="button" id="addElementToSetlistBtn" class="btn-secondary btn-add-element hidden">+ Add Element</button>
             </div>
+
+            <details id="offlineReport" class="offline-report hidden">
+              <summary id="offlineSummary" aria-live="polite"></summary>
+              <ul id="offlineSongs"></ul>
+              <p id="offlineAdvice"></p>
+            </details>
 
             <p id="setlistStatusMsg" class="setlist-status-msg hidden" aria-live="polite"></p>
 
@@ -347,8 +353,8 @@
             <div class="setlist-settings-card">
               <label class="setting-row setting-toggle-row" for="enableWorshipElementsToggle" style="padding: 2px 0;">
                 <div class="setting-text">
-                  <strong>Enable Worship Elements</strong>
-                  <p class="setting-desc">Show the <strong>+ Add Element</strong> button in songlists to include Announcements, Prayer, Scripture, Lesson, Lord's Supper, Offering, and Other.</p>
+                  <strong>Separate Add Buttons</strong>
+                  <p class="setting-desc">Show Add Song and Add Element as separate buttons. The combined Add menu includes both by default.</p>
                 </div>
                 <input type="checkbox" id="enableWorshipElementsToggle" class="toggle-checkbox" />
               </label>
@@ -415,7 +421,10 @@
       <!-- LEFT PANE 4: Settings & Backup -->
       <section id="view-settings" class="pane pane-placeholder" aria-label="Settings and backup">
         <div class="placeholder-card">
-          <h2>Settings &amp; Backup</h2>
+          <h2>Settings</h2>
+
+          <details class="settings-group">
+            <summary>Hymnals<span>Books, supplements, and search filters</span></summary>
 
           <div class="settings-list">
             <div class="setting-row" id="primaryHymnalRow">
@@ -483,6 +492,44 @@
               </label>
             </div>
 
+            <label id="showSupplementRow" class="setting-row setting-toggle-row" for="showSupplementToggle">
+              <div class="setting-text">
+                <strong>Show 901+ Supplement Songs</strong>
+                <p class="setting-desc">Include songs #901–#990 from the PFTL expanded edition in browse and search results (highlighted in warm tan).</p>
+              </div>
+              <input type="checkbox" id="showSupplementToggle" class="toggle-checkbox" />
+            </label>
+
+            <label class="setting-row setting-toggle-row">
+  <span class="setting-text">
+    <strong>Hide "Don't Sing" Hymns</strong>
+    <span class="setting-desc">Completely remove flagged "Don't Sing" hymns from the search list and Prev/Next navigation instead of graying them out.</span>
+  </span>
+  <input type="checkbox" id="hideDontSingToggle" class="toggle-checkbox" />
+</label>
+
+<label class="setting-row setting-toggle-row">
+  <span class="setting-text">
+    <strong>Hide Invitation &amp; Lord's Supper Filters</strong>
+    <span class="setting-desc">Hide the Inv and LS filter buttons from the main hymnal search bar.</span>
+  </span>
+  <input type="checkbox" id="hideTopicFiltersToggle" class="toggle-checkbox" />
+</label>
+
+            <label class="setting-row setting-toggle-row" for="hideSearchFooterToggle">
+              <div class="setting-text">
+                <strong>Hide Search Footer Bar</strong>
+                <p class="setting-desc">Hide the description and Privacy Policy bar at the bottom of the hymn search list.</p>
+              </div>
+              <input type="checkbox" id="hideSearchFooterToggle" class="toggle-checkbox" />
+            </label>
+
+          </div>
+          </details>
+
+          <details class="settings-group">
+            <summary>Reading &amp; Leading<span>Display, Bible translation, pitch, and screen sleep</span></summary>
+          <div class="settings-list">
             <label class="setting-row setting-toggle-row" for="darkModeToggle">
               <div class="setting-text">
                 <strong>Dark Mode</strong>
@@ -530,45 +577,15 @@
             <label class="setting-row setting-toggle-row" for="wakeLockToggle">
               <div class="setting-text">
                 <strong>Keep Screen Awake</strong>
-                <p class="setting-desc">Prevent screen sleep while in Podium Mode or Fullscreen sheet music.</p>
+                <p class="setting-desc">Keep the screen on during Lead Service and fullscreen viewing.</p>
               </div>
               <input type="checkbox" id="wakeLockToggle" class="toggle-checkbox" checked />
             </label>
-
-            <label id="showSupplementRow" class="setting-row setting-toggle-row" for="showSupplementToggle">
-              <div class="setting-text">
-                <strong>Show 901+ Supplement Songs</strong>
-                <p class="setting-desc">Include songs #901–#990 from the PFTL expanded edition in browse and search results (highlighted in warm tan).</p>
-              </div>
-              <input type="checkbox" id="showSupplementToggle" class="toggle-checkbox" />
-            </label>
-
-            <label class="setting-row setting-toggle-row">
-  <span class="setting-text">
-    <strong>Hide "Don't Sing" Hymns</strong>
-    <span class="setting-desc">Completely remove flagged "Don't Sing" hymns from the search list and Prev/Next navigation instead of graying them out.</span>
-  </span>
-  <input type="checkbox" id="hideDontSingToggle" class="toggle-checkbox" />
-</label>
-
-<label class="setting-row setting-toggle-row">
-  <span class="setting-text">
-    <strong>Hide Invitation &amp; Lord's Supper Filters</strong>
-    <span class="setting-desc">Hide the Inv and LS filter buttons from the main hymnal search bar.</span>
-  </span>
-  <input type="checkbox" id="hideTopicFiltersToggle" class="toggle-checkbox" />
-</label>
-
-            <label class="setting-row setting-toggle-row" for="hideSearchFooterToggle">
-              <div class="setting-text">
-                <strong>Hide Search Footer Bar</strong>
-                <p class="setting-desc">Hide the description and Privacy Policy bar at the bottom of the hymn search list.</p>
-              </div>
-              <input type="checkbox" id="hideSearchFooterToggle" class="toggle-checkbox" />
-            </label>
-
           </div>
+          </details>
 
+          <details class="settings-group">
+            <summary>Data &amp; Backup<span>Personal library, cloud sync, import, and export</span></summary>
           <div class="settings-section">
             <h3 class="settings-subheading">Your Personal Library</h3>
             <div class="stats-grid" id="libraryStats">
@@ -658,6 +675,7 @@
           <div class="settings-section settings-danger">
             <button type="button" id="clearDataBtn" class="btn-danger-outline">Reset All Personal Data</button>
           </div>
+          </details>
 
           <div class="settings-section" id="installAppSection">
   <h3 class="settings-subheading">Install This App</h3>
@@ -724,19 +742,26 @@
 
           <!-- Podium / Setlist Runner Bar (shown when stepping through a service) -->
           <div id="setlistRunnerBar" class="runner-bar hidden">
-            <button type="button" id="runnerPrevBtn" class="btn-runner" aria-label="Previous item in songlist">← Prev</button>
-            <div class="runner-center">
-              <strong id="runnerSlotLabel">Opening</strong>
-              <span id="runnerPosLabel">1 of 5 · Sunday AM</span>
+            <div class="runner-controls">
+              <button type="button" id="runnerPrevBtn" class="btn-runner" aria-label="Previous item in songlist">← Prev</button>
+              <div class="runner-center">
+                <strong id="runnerSlotLabel">Opening</strong>
+                <span id="runnerPosLabel">1 of 5 · Sunday AM</span>
+              </div>
+              <button type="button" id="runnerNextBtn" class="btn-runner" aria-label="Next item in songlist">Next →</button>
+              <button type="button" id="runnerCloseBtn" class="btn-runner-close" aria-label="Exit songlist mode" title="Exit songlist mode">&times;</button>
             </div>
-            <button type="button" id="runnerNextBtn" class="btn-runner" aria-label="Next item in songlist">Next →</button>
-            <button type="button" id="runnerCloseBtn" class="btn-runner-close" aria-label="Exit songlist mode" title="Exit songlist mode">&times;</button>
+            <div id="runnerSong" class="runner-song" aria-live="polite">
+              <h2 id="runnerTitle"></h2>
+              <strong id="runnerCue"></strong>
+              <div id="runnerUpNext"></div>
+            </div>
           </div>
 
           <!-- Worship Element Podium View (shown in Lead Service mode when stepping onto a non-song element) -->
           <div id="elementRunnerView" class="element-runner-view hidden">
             <div class="element-runner-card">
-              <span class="element-runner-kicker">Worship Element</span>
+              <span id="runnerCardLabel" class="element-runner-kicker">Worship Element</span>
               <h2 id="elementRunnerTitle" class="element-runner-title">Prayer</h2>
               <p id="elementRunnerCue" class="element-runner-cue hidden"></p>
               <div id="elementRunnerUpNext" class="element-runner-upnext hidden"></div>
@@ -783,16 +808,19 @@
                     <polyline class="sung-check" points="7 12.5 10.5 16 17.5 8.5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </button>
-				<button type="button" id="detailPlayTuneBtn" class="btn-icon-action btn-icon-tune hidden" aria-label="Play Tune" title="Play Tune">
+                <button type="button" id="detailPlayTuneBtn" class="btn-icon-action btn-icon-tune hidden" aria-controls="tunePlayerBar" aria-expanded="false" title="Practice vocal parts">
                   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                     <path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     <circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2" />
                     <circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2" />
                   </svg>
+                  <span>Practice</span>
                 </button>
                 <span id="detailLastSungBadge" class="last-sung-pill hidden"></span>
               </div>
             </div>
+
+            <div id="runnerHymnal" class="runner-hymnal hidden"></div>
 
             <!-- Sheet Music Section -->
             <div id="sheetSection" class="sheet-section">
@@ -832,15 +860,62 @@
               </div>
             </div>
 
-            <div id="lyricsGroup" class="meta-group hidden">
-  <details id="lyricsDetails" class="lyrics-details">
-    <summary class="lyrics-summary">
-      <span class="meta-label">Lyrics</span>
-      <span id="lyricsCountBadge" class="lyrics-count-badge"></span>
-    </summary>
-    <div id="detailLyrics" class="lyrics-body"></div>
-  </details>
-</div>
+            <!-- Keep hymn resources together, ahead of personal edits. -->
+            <div class="meta-section" id="metaSection">
+              <div id="lyricsGroup" class="meta-group hidden">
+                <details id="lyricsDetails" class="lyrics-details">
+                  <summary class="lyrics-summary">
+                    <span class="meta-label meta-heading">Lyrics</span>
+                    <span id="lyricsCountBadge" class="lyrics-count-badge"></span>
+                  </summary>
+                  <div id="detailLyrics" class="lyrics-body"></div>
+                </details>
+              </div>
+              <div class="meta-group" id="scripturesGroup">
+                <h3 class="meta-heading">Scripture References</h3>
+                <div id="detailScriptures" class="meta-tags"></div>
+              </div>
+
+              <div class="meta-group song-bottom-resources hidden" id="songResourcesGroup">
+                <h3 class="meta-heading">Hymn Study &amp; Recordings</h3>
+                <button type="button" id="detailListenBtn" class="btn-quick-action hidden" title="Listen to a cappella recording">
+                  ▶ Listen on YouTube
+                </button>
+                <a id="detailHymnStudyLink" class="btn-quick-action btn-quick-link ext-link-inline hidden" href="#" target="_blank" rel="noopener noreferrer" title="Read hymn history &amp; study on HymnStudiesBlog">
+                  <span>Hymn Studies Blog</span>
+                  <svg class="ext-link-icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="15 3 21 3 21 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <line x1="10" y1="14" x2="21" y2="3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+                <a id="detailHymnaryLink" class="btn-quick-action btn-quick-link ext-link-inline hidden" href="#" target="_blank" rel="noopener noreferrer" title="View hymn page on Hymnary.org">
+                  <span>Hymnary</span>
+                  <svg class="ext-link-icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="15 3 21 3 21 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <line x1="10" y1="14" x2="21" y2="3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </div>
+
+              <div id="creditsGroup" class="meta-group hidden">
+                <div class="meta-group-head">
+                  <h3 class="meta-heading">Credits &amp; Copyright</h3>
+                  <span id="detailCopyrightBadge" class="copyright-badge hidden"></span>
+                </div>
+                <dl id="detailCreditsList" class="credits-list"></dl>
+              </div>
+              <div class="meta-group hidden" id="alsoInGroup">
+                <h3 class="meta-heading">Also in Other Hymnals</h3>
+                <div id="detailAlsoIn" class="meta-tags"></div>
+              </div>
+
+              <div class="meta-group" id="topicsGroup">
+                <h3 class="meta-heading">Topics</h3>
+                <div id="detailTopics" class="meta-tags"></div>
+              </div>
+            </div>
 
             <!-- Personal Organization Section -->
             <div class="personal-section">
@@ -875,48 +950,6 @@
                 <h3 class="meta-heading">Singing History for This Hymn</h3>
                 <ul id="detailSongHistoryList" class="song-history-list"></ul>
               </div>
-            </div>
-
-            <!-- Built-in Metadata, Resources, Starting Note, Also In, & Don't Sing -->
-            <div class="meta-section" id="metaSection">
-              <div class="meta-group" id="topicsGroup">
-                <h3 class="meta-heading">Topics</h3>
-                <div id="detailTopics" class="meta-tags"></div>
-              </div>
-              <div class="meta-group" id="scripturesGroup">
-                <h3 class="meta-heading">Scripture References</h3>
-                <div id="detailScriptures" class="meta-tags"></div>
-              </div>
-
-              <div class="song-bottom-resources hidden" id="songResourcesGroup">
-                <button type="button" id="detailListenBtn" class="btn-quick-action hidden" title="Listen to a cappella recording">
-                  ▶ Listen on YouTube
-                </button>
-                <a id="detailHymnStudyLink" class="btn-quick-action btn-quick-link ext-link-inline hidden" href="#" target="_blank" rel="noopener noreferrer" title="Read hymn history &amp; study on HymnStudiesBlog">
-                  <span>Hymn Studies Blog</span>
-                  <svg class="ext-link-icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                    <polyline points="15 3 21 3 21 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                    <line x1="10" y1="14" x2="21" y2="3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </a>
-                <a id="detailHymnaryLink" class="btn-quick-action btn-quick-link ext-link-inline hidden" href="#" target="_blank" rel="noopener noreferrer" title="View hymn page on Hymnary.org">
-                  <span>Hymnary</span>
-                  <svg class="ext-link-icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                    <polyline points="15 3 21 3 21 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                    <line x1="10" y1="14" x2="21" y2="3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </a>
-              </div>
-
-<div id="creditsGroup" class="meta-group hidden">
-  <div class="meta-group-head">
-    <h4 class="meta-label">Credits &amp; Copyright</h4>
-    <span id="detailCopyrightBadge" class="copyright-badge hidden"></span>
-  </div>
-  <dl id="detailCreditsList" class="credits-list"></dl>
-</div>
 
               <div class="meta-group start-note-group">
                 <div class="start-note-row">
@@ -936,11 +969,6 @@
                     <option value="8">High Do (8)</option>
                   </select>
                 </div>
-              </div>
-
-              <div class="meta-group hidden" id="alsoInGroup">
-                <h3 class="meta-heading">Also in Other Hymnals</h3>
-                <div id="detailAlsoIn" class="meta-tags"></div>
               </div>
 
               <div class="meta-group dontsing-card">
@@ -995,10 +1023,10 @@
 
             <div class="tp-row tp-row-sub">
               <div class="tp-group" role="group" aria-label="SATB vocal parts">
-                <button type="button" class="tp-part-btn" data-part="0" title="Soprano">S</button>
-                <button type="button" class="tp-part-btn" data-part="1" title="Alto">A</button>
-                <button type="button" class="tp-part-btn" data-part="2" title="Tenor">T</button>
-                <button type="button" class="tp-part-btn" data-part="3" title="Bass">B</button>
+                <button type="button" class="tp-part-btn" data-part="0" aria-label="Soprano" title="Soprano">S</button>
+                <button type="button" class="tp-part-btn" data-part="1" aria-label="Alto" title="Alto">A</button>
+                <button type="button" class="tp-part-btn" data-part="2" aria-label="Tenor" title="Tenor">T</button>
+                <button type="button" class="tp-part-btn" data-part="3" aria-label="Bass" title="Bass">B</button>
                 <button type="button" id="tpPartModeBtn" class="tp-seg-btn" title="Toggle Solo vs Focus mode">Focus</button>
               </div>
 
@@ -1153,7 +1181,7 @@
           id="quickJumpInput"
           class="quick-jump-input"
           inputmode="numeric"
-          pattern="[0-9]*"
+          pattern="#?\s*[0-9]+"
           placeholder="e.g. 412"
           autocomplete="off"
         />
@@ -1234,6 +1262,10 @@
           placeholder="Search #, title, lyric, or scripture…"
           autocomplete="off"
         />
+        <label class="picker-due-toggle">
+          <input type="checkbox" id="pickerDueOnly" class="toggle-checkbox" />
+          Favorites due for rotation (90+ days)
+        </label>
         <div id="pickerSlotRow" class="picker-slot-row">
           <label for="pickerSlotSelect">Slot:</label>
           <select id="pickerSlotSelect" class="form-select form-select-sm">
@@ -1250,6 +1282,29 @@
         </div>
       </div>
       <ul id="songPickerResults" class="picker-results" role="list"></ul>
+    </div>
+  </div>
+
+  <!-- Review the service without changing its planned order. -->
+  <div id="finishServiceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="finishServiceTitle" aria-describedby="finishServiceSummary">
+    <div class="modal-dialog modal-picker">
+      <div class="modal-header">
+        <h2 id="finishServiceTitle">Finish Service</h2>
+        <button type="button" id="closeFinishServiceBtn" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="finish-service-body">
+        <p id="finishServiceSummary"></p>
+        <p id="finishServiceWarning" class="hidden">Already logged. Saving again will add new history entries.</p>
+        <div class="finish-service-tools">
+          <strong>What did you sing?</strong>
+          <button type="button" id="addFinishSongBtn" class="btn-secondary btn-sm">+ Add song</button>
+        </div>
+        <div id="finishSongList"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelFinishServiceBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="saveFinishServiceBtn" class="btn-primary" aria-live="polite">Log songs</button>
+      </div>
     </div>
   </div>
 
@@ -1331,13 +1386,14 @@
     </div>
   </div>
 
-  <!-- Add Worship Element Modal -->
+  <!-- Add to Songlist -->
   <div id="elementPickerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="elementPickerTitle">
     <div class="modal-dialog modal-wide">
       <div class="modal-header">
-        <h2 id="elementPickerTitle">Add Worship Element</h2>
+        <h2 id="elementPickerTitle">Add to Songlist</h2>
         <button type="button" id="closeElementPickerBtn" class="modal-close" aria-label="Close">&times;</button>
       </div>
+      <button type="button" id="pickSongFromAddBtn" class="element-picker-row" aria-haspopup="dialog">Song<span aria-hidden="true">›</span></button>
       <ul id="elementPickerList" class="element-picker-list" role="list"></ul>
     </div>
   </div>
