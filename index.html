@@ -55,7 +55,7 @@
   <meta name="apple-mobile-web-app-title" content="Song Leader" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=63" />
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -139,7 +139,7 @@
       <!-- LEFT PANE 1: Hymnal Browser -->
       <section id="view-hymnal" class="pane pane-list active-tab" aria-label="Hymnal directory">
         <div class="search-controls">
-          <div class="search-input-wrap">
+          <div class="search-input-wrap hymnal-search">
             <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
               <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -149,12 +149,16 @@
               id="searchInput"
               class="search-input"
               enterkeyhint="search"
-              placeholder="Search #, title, lyric, tag, scripture..."
+              aria-label="Search hymns by number, title, first line, tag, Scripture or notes"
+              placeholder="Search #, title, first line…"
               autocomplete="off"
               autocorrect="off"
               spellcheck="false"
             />
             <button type="button" id="clearSearchBtn" class="clear-btn hidden" aria-label="Clear search">&times;</button>
+            <button type="button" id="lyricsSearchBtn" class="lyrics-search-btn" aria-pressed="false" aria-label="Search lyrics only">
+              <span aria-hidden="true">✓</span> Lyrics
+            </button>
           </div>
 
           <!-- Compact Filter Row: Topic Group (All / Inv / LS) + Stackable Fav & Scans -->
@@ -238,6 +242,7 @@
         <div id="emptyState" class="empty-state hidden">
           <p class="empty-title">No matching hymns</p>
           <p class="empty-subtitle">Try clearing a filter or searching by hymn number, alternate title, or first line.</p>
+          <button type="button" class="btn-secondary hidden" id="searchAlternativeBtn">Search lyrics</button>
         </div>
         <div class="list-legal-footer">
   <span class="list-legal-desc">
@@ -718,6 +723,16 @@
             <p>Choose a song from the index or use <strong># Jump</strong> to open sheet music and starting pitch controls.</p>
           </div>
         </div>
+
+        <section id="lyricsReader" class="detail-content hidden" aria-labelledby="lyricsReaderTitle">
+          <div class="lyrics-reader-header">
+            <button type="button" id="lyricsBackBtn" class="btn-back" aria-label="Back to search results">‹ Back</button>
+            <span id="lyricsReaderNumber"></span>
+            <button type="button" id="lyricsSongBtn" class="btn-secondary">Song details <span aria-hidden="true">›</span></button>
+          </div>
+          <h2 id="lyricsReaderTitle" class="song-title"></h2>
+          <div id="lyricsReaderBody" class="detail-scroll" tabindex="0" role="region" aria-label="Full lyrics"></div>
+        </section>
 
         <div id="detailContent" class="detail-content hidden">
           <!-- Sticky Detail Header -->
@@ -1585,7 +1600,7 @@
 </div>
 
   <script src="vendor/soundfont-player.min.js"></script>
-  <script src="app.js?v=61"></script>
+  <script src="app.js?v=63"></script>
   <script type="module" src="cloud-sync.js"></script>
   
 </body>

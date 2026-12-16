@@ -418,6 +418,7 @@
     enabledHymnals: loadJSON(STORAGE_KEYS.ENABLED_HYMNALS, ["pftl"]),
     activeBookFilter: "all",
     searchQuery: "",
+    lyricsSearch: false,
     topicCategory: "all",
     onlyFavorites: false,
     onlyWithScans: false,
@@ -496,6 +497,8 @@
     landingBookButtons: Array.from(document.querySelectorAll(".landing-book-btn")),
     brandTitle: document.getElementById("brandTitle"),
     searchInput: document.getElementById("searchInput"),
+    lyricsSearchBtn: document.getElementById("lyricsSearchBtn"),
+    searchAlternativeBtn: document.getElementById("searchAlternativeBtn"),
     bookFilterRow: document.getElementById("bookFilterRow"),
     bookFilterSelect: document.getElementById("bookFilterSelect"),
     clearSearchBtn: document.getElementById("clearSearchBtn"),
@@ -711,6 +714,12 @@
     lyricsDetails: document.getElementById("lyricsDetails"),
     lyricsCountBadge: document.getElementById("lyricsCountBadge"),
     detailLyrics: document.getElementById("detailLyrics"),
+    lyricsReader: document.getElementById("lyricsReader"),
+    lyricsReaderBody: document.getElementById("lyricsReaderBody"),
+    lyricsReaderNumber: document.getElementById("lyricsReaderNumber"),
+    lyricsReaderTitle: document.getElementById("lyricsReaderTitle"),
+    lyricsBackBtn: document.getElementById("lyricsBackBtn"),
+    lyricsSongBtn: document.getElementById("lyricsSongBtn"),
 
     manualKeyWrap: document.getElementById("manualKeyWrap"),
     manualKeySelect: document.getElementById("manualKeySelect"),
@@ -1828,51 +1837,62 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     }
   }
 
-  async function renderPublicDomainLyrics(hymn) {
-    if (!el.lyricsGroup || !el.detailLyrics || !el.lyricsDetails) return;
+  // Share the same public-domain check and book-specific lookup across all lyric views.
+  function getLyricSections(hymn, data = pdLyricsCache) {
+    if (!hymn?.is_public_domain || !data?.by_id) return [];
+    const book = String(hymn.bookId || hymn.bookCode || "").toLowerCase();
+    const number = String(hymn.number_str || hymn.number || "").trim();
+    const slug = data.by_id[`${book}:${number}`] || data.by_id[String(hymn.id).toLowerCase()];
+    const sections = slug && data.lyrics?.[slug]?.sections;
+    return Array.isArray(sections) ? sections : [];
+  }
 
-    // Reset immediately when switching songs
-    el.lyricsDetails.open = false;
-    el.detailLyrics.innerHTML = "";
-    if (el.lyricsCountBadge) el.lyricsCountBadge.textContent = "";
+  // Multiple books can share a lyric entry. Normalize each verse just once.
+  const lyricIndex = new WeakMap();
+  function searchableLyrics(hymn) {
+    const sections = getLyricSections(hymn);
+    if (!sections.length) return [];
+    if (!lyricIndex.has(sections)) {
+      const indexed = sections.map(({ label, text }) => {
+        // Some transcripts include a source credit after the final verse.
+        const words = String(text || "").split(/\nSource:/i)[0].replace(/\[(chorus|refrain)\]/gi, "").trim();
+        return { label, text: words, normalized: normalizeForSearch(words) };
+      });
+      lyricIndex.set(sections, indexed.filter(s => s.normalized));
+    }
+    return lyricIndex.get(sections);
+  }
 
-    // Strict fail-closed copyright guard
-    if (!hymn || !hymn.is_public_domain) {
-      el.lyricsGroup.classList.add("hidden");
+  // Match the normalized words against the original punctuation and line breaks.
+  function appendLyricText(node, text, query, excerpt = false) {
+    if (!query) {
+      node.textContent = text;
       return;
     }
-
-    const expectedId = hymn.id;
-    const data = await loadPdLyrics();
-
-    // Guard against rapid song switching while pd_lyrics.json is loading
-    if (!data || state.selectedId !== expectedId) {
-      return;
-    }
-
-    const bookCode = String(hymn.bookId || hymn.bookCode || "").toLowerCase();
-    const numStr = String(hymn.number_str || hymn.number || "").trim();
-    const lookupKeys = [
-      `${bookCode}:${numStr}`,
-      String(hymn.id || "").toLowerCase(),
-    ];
-
-    let slug = null;
-    for (const k of lookupKeys) {
-      if (data.by_id && data.by_id[k]) {
-        slug = data.by_id[k];
-        break;
+    // normalizeForSearch only admits word characters, apostrophes and spaces.
+    const pattern = query.replace(/'/g, "['’`]").replace(/ /g, "[^\\w'’`]+");
+    const re = new RegExp(pattern, "gi");
+    let cursor = 0;
+    for (const match of text.matchAll(re)) {
+      const mark = document.createElement("mark");
+      mark.textContent = match[0];
+      const end = match.index + match[0].length;
+      if (excerpt) {
+        // Keep the match near the start even on a narrow phone.
+        const lead = Math.min(12, Math.max(0, 20 - match[0].length));
+        const start = Math.max(0, match.index - lead);
+        const prefix = text.slice(start, match.index);
+        node.append(start ? "…" + prefix.replace(/^\S*\s?/, "") : prefix, mark, text.slice(end, end + 100));
+        return;
       }
+      node.append(text.slice(cursor, match.index), mark);
+      cursor = end;
     }
+    node.append(text.slice(cursor));
+  }
 
-    const entry = slug && data.lyrics ? data.lyrics[slug] : null;
-    const sections = entry && Array.isArray(entry.sections) ? entry.sections : [];
-
-    if (sections.length === 0) {
-      el.lyricsGroup.classList.add("hidden");
-      return;
-    }
-
+  function renderLyricSections(container, sections, query = "") {
+    container.textContent = "";
     sections.forEach((sec) => {
       const wrap = document.createElement("div");
       const labelTxt = String(sec.label || "").trim();
@@ -1888,15 +1908,23 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
 
       const p = document.createElement("p");
       p.className = "lyric-section-text";
-      p.textContent = sec.text || "";
+      appendLyricText(p, sec.text || "", query);
       wrap.appendChild(p);
-
-      el.detailLyrics.appendChild(wrap);
+      container.appendChild(wrap);
     });
+  }
 
-    if (el.lyricsCountBadge) {
-      el.lyricsCountBadge.textContent = "Tap to expand";
-    }
+  async function renderPublicDomainLyrics(hymn) {
+    el.lyricsDetails.open = false;
+    el.detailLyrics.textContent = "";
+    el.lyricsGroup.classList.add("hidden");
+    if (!hymn?.is_public_domain) return;
+    const data = await loadPdLyrics();
+    if (state.selectedId !== hymn.id) return;
+    const sections = getLyricSections(hymn, data);
+    if (!sections.length) return;
+    renderLyricSections(el.detailLyrics, sections);
+    el.lyricsCountBadge.textContent = "Tap to expand";
     el.lyricsGroup.classList.remove("hidden");
   }
 
@@ -2051,9 +2079,11 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     return 0;
   }
 
-  function getFilteredHymns() {
+  function getFilteredHymns(lyricQuery) {
     const hasQuery = Boolean(state.searchQuery.trim());
     const matches = [];
+    let available = 0;
+    let total = 0;
 
     for (const h of state.hymns) {
       if (isMultiBookActive() && state.activeBookFilter !== "all" && h.bookId !== state.activeBookFilter) continue;
@@ -2081,6 +2111,16 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
         }
       }
 
+      if (state.lyricsSearch) {
+        total++;
+        const sections = searchableLyrics(h);
+        if (!sections.length) continue;
+        available++;
+        const lyric = lyricQuery && sections.find(s => s.normalized.includes(lyricQuery));
+        if (!lyricQuery || lyric) matches.push({ hymn: h, lyric });
+        continue;
+      }
+
       if (!hasQuery) {
         matches.push({ hymn: h, score: 0 });
         continue;
@@ -2090,18 +2130,56 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
       if (score > 0) matches.push({ hymn: h, score });
     }
 
-    if (hasQuery) {
+    if (hasQuery && !state.lyricsSearch) {
       matches.sort((a, b) => {
         if (b.score !== a.score) return b.score - a.score;
         return (a.hymn.number ?? 999999) - (b.hymn.number ?? 999999);
       });
     }
 
-    return matches.map((m) => m.hymn);
+    return { matches, available, total };
+  }
+
+  const normalPlaceholder = el.searchInput.placeholder;
+  const normalSearchLabel = el.searchInput.getAttribute("aria-label");
+
+  async function setLyricsSearch(active) {
+    clearLyricsRoute();
+    state.lyricsSearch = active;
+    el.lyricsSearchBtn.setAttribute("aria-pressed", String(active));
+    el.searchInput.placeholder = active ? "Words from a song…" : normalPlaceholder;
+    el.searchInput.setAttribute("aria-label", active ? "Search available lyrics" : normalSearchLabel);
+    el.hymnList.scrollTop = 0;
+    if (!state.searchQuery) el.searchInput.focus();
+    if (active && !pdLyricsCache) {
+      const loading = loadPdLyrics();
+      renderHymnList();
+      await loading;
+      if (!state.lyricsSearch) return;
+    }
+    renderHymnList();
+  }
+
+  function showSearchMessage(title, hint, action = "") {
+    el.emptyState.querySelector(".empty-title").textContent = title;
+    el.emptyState.querySelector(".empty-subtitle").textContent = hint;
+    el.searchAlternativeBtn.textContent = action;
+    el.searchAlternativeBtn.classList.toggle("hidden", !action);
+    el.emptyState.classList.remove("hidden");
   }
 
   function renderHymnList() {
-    const list = getFilteredHymns();
+    if (state.lyricsSearch && !pdLyricsCache) {
+      el.hymnList.textContent = "";
+      el.emptyState.classList.add("hidden");
+      el.resultsSummary.textContent = pdLyricsPromise ? "Loading lyrics…" : "Lyrics unavailable";
+      if (!pdLyricsPromise) {
+        showSearchMessage("Couldn’t load lyrics", "Check your connection or turn off Lyrics to search the hymnal.", "Retry");
+      }
+      return;
+    }
+    const lyricQuery = state.lyricsSearch ? normalizeForSearch(state.searchQuery) : "";
+    const { matches: list, available, total } = getFilteredHymns(lyricQuery);
     const parts = [];
 
     if (isMultiBookActive() && state.activeBookFilter !== "all") {
@@ -2117,7 +2195,11 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     else if (state.activeRotationFilter === "due60") parts.push("Due 60d+");
     else if (state.activeRotationFilter === "never") parts.push("Never Sung");
 
-    if (state.searchQuery.trim()) {
+    if (state.lyricsSearch) {
+      el.resultsSummary.textContent = lyricQuery
+        ? `${list.length} match${list.length === 1 ? "" : "es"} · ${available} song${available === 1 ? "" : "s"} with lyrics`
+        : `Lyrics available for ${available} of ${total} song${total === 1 ? "" : "s"}`;
+    } else if (state.searchQuery.trim()) {
       const scopeSuffix = parts.length ? ` in ${parts.join(" · ")}` : "";
       el.resultsSummary.textContent = `${list.length} match${list.length === 1 ? "" : "es"} for "${state.searchQuery.trim()}"${scopeSuffix}`;
     } else if (parts.length) {
@@ -2135,13 +2217,18 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     el.hymnList.innerHTML = "";
 
     if (list.length === 0) {
-      el.emptyState.classList.remove("hidden");
+      if (state.lyricsSearch) {
+        showSearchMessage("No matching lyrics", "Only songs with available lyrics are searched. Try a shorter phrase or clear a filter.", "Try regular search");
+      } else {
+        showSearchMessage("No matching hymns", "Try clearing a filter or searching by hymn number, alternate title, or first line.",
+          state.searchQuery.trim() ? "Search lyrics" : "");
+      }
       return;
     }
     el.emptyState.classList.add("hidden");
 
     const frag = document.createDocumentFragment();
-    for (const h of list) {
+    for (const { hymn: h, lyric } of list) {
       const isFav = state.favorites.has(h.id);
       const dsEntry = state.dontSing[h.id];
       const songTags = state.customTags[h.id] || [];
@@ -2157,10 +2244,8 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
       attachLongPressFavorite(btn, h);
 
       if (isSupplement(h)) btn.classList.add("is-supplement");
-
-      if (isSupplement(h)) btn.classList.add("is-supplement");
       if (dsEntry) btn.classList.add("is-dontsing");
-      if (h.id === state.selectedId) btn.classList.add("selected");
+      if (h.id === (lyricsRoute?.id || state.selectedId)) btn.classList.add("selected");
 
       const numCol = document.createElement("div");
       numCol.className = "hymn-num-col";
@@ -2210,10 +2295,18 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
         reasonLine.className = "hymn-dontsing-reason";
         reasonLine.textContent = `Don't sing: ${dsEntry.reason}`;
         infoDiv.appendChild(reasonLine);
-      } else {
+      }
+      if (lyric || !dsEntry?.reason) {
         const subLine = document.createElement("div");
         subLine.className = "hymn-sub-line";
-        subLine.textContent = h.first_line;
+        if (lyric) {
+          subLine.classList.add("lyric-excerpt");
+          const cue = String(lyric.label || "").replace(/^Verse /i, "v. ");
+          if (cue) subLine.append(cue + " · ");
+          appendLyricText(subLine, lyric.text, lyricQuery, true);
+        } else {
+          subLine.textContent = h.first_line;
+        }
         infoDiv.appendChild(subLine);
       }
 
@@ -2944,15 +3037,7 @@ Add it to this songlist anyway?`
   }
 
   function getPdLyricsTextForHymn(hymn, lyricsData) {
-    if (!lyricsData || !hymn || !hymn.is_public_domain) return "";
-    const bookCode = String(hymn.bookId || hymn.bookCode || "").toLowerCase();
-    const numStr = String(hymn.number_str || hymn.number || "").trim();
-    const slug =
-      (lyricsData.by_id && lyricsData.by_id[`${bookCode}:${numStr}`]) ||
-      (lyricsData.by_id && lyricsData.by_id[String(hymn.id || "").toLowerCase()]);
-    const entry = slug && lyricsData.lyrics ? lyricsData.lyrics[slug] : null;
-    if (!entry || !Array.isArray(entry.sections)) return "";
-    return normalizeForSearch(entry.sections.map((s) => s.text || "").join(" "));
+    return normalizeForSearch(getLyricSections(hymn, lyricsData).map(s => s.text || "").join(" "));
   }
 
   function scoreHymnForSlot(hymn, slotName, sermonTopicNorm, keywords, lyricsData) {
@@ -4683,10 +4768,79 @@ let qbLastQueryKey = "";
     renderHymnList();
   }
 
+  // Only the Hymnal results can start this route. Keep the rendered verses
+  // while viewing the song so Back can restore the exact reading position.
+  let lyricsRoute = null;
+
+  function selectHymnRow(id) {
+    el.hymnList.querySelector(".hymn-row.selected")?.classList.remove("selected");
+    const row = id && el.hymnList.querySelector(`.hymn-row[data-id="${CSS.escape(id)}"]`);
+    if (row) row.classList.add("selected");
+  }
+
+  function clearLyricsRoute() {
+    if (!lyricsRoute) return;
+    if (!el.lyricsReader.classList.contains("hidden")) {
+      el.lyricsReader.classList.add("hidden");
+      el.detailEmpty.classList.remove("hidden");
+      el.songDetailPane.classList.remove("mobile-open");
+      selectHymnRow(null);
+    }
+    el.lyricsReaderBody.textContent = "";
+    el.backToListBtn.classList.remove("to-lyrics");
+    el.backToListBtn.setAttribute("aria-label", "Back to hymn list");
+    el.backToListBtn.querySelector("span").textContent = "Back";
+    lyricsRoute = null;
+  }
+
+  function showLyricsReader(hymn) {
+    if (!hymn && !lyricsRoute) return;
+    exitRunner();
+    pitchPipe.stopSustained();
+    pitchPipe.stopArpeggio();
+    stopTunePlayback();
+    state.selectedId = null;
+    el.detailContent.classList.add("hidden");
+    el.detailEmpty.classList.add("hidden");
+    el.songDetailPane.classList.add("mobile-open");
+    el.lyricsReader.classList.remove("hidden");
+    const body = el.lyricsReaderBody;
+    if (!hymn) {
+      body.scrollTop = lyricsRoute.scrollTop;
+      el.lyricsSongBtn.focus({ preventScroll: true });
+      return;
+    }
+    lyricsRoute = { id: hymn.id, scrollTop: 0 };
+    selectHymnRow(hymn.id);
+    const book = shouldShowBookBadgeForHymn(hymn) ? hymn.bookCode + " " : "";
+    el.lyricsReaderNumber.textContent = book + "#" + hymn.number_str;
+    el.lyricsReaderTitle.textContent = hymn.title;
+    renderLyricSections(body, searchableLyrics(hymn), normalizeForSearch(state.searchQuery));
+    body.scrollTop = 0;
+    const first = body.querySelector("mark");
+    if (first) {
+      const section = first.closest(".lyric-section");
+      const start = body.getBoundingClientRect().top;
+      // Keep the verse label visible unless a long verse would hide the hit.
+      body.scrollTop = Math.max(section.getBoundingClientRect().top - start - 12,
+        first.getBoundingClientRect().top - start - body.clientHeight / 3);
+    }
+    body.focus({ preventScroll: true });
+  }
+
+  function backFromSong() {
+    if (!lyricsRoute) return closeSongMobile();
+    if (el.lyricsReader.classList.contains("hidden")) return showLyricsReader();
+    const row = el.hymnList.querySelector(".hymn-row.selected");
+    clearLyricsRoute();
+    (row || el.lyricsSearchBtn).focus({ preventScroll: true });
+  }
+
   function openSong(hymnId, options = {}) {
     const hymn = state.hymnMap.get(String(hymnId));
     if (!hymn) return;
 
+    if (!options.fromLyrics) clearLyricsRoute();
     if (!options.keepRunner) {
       exitRunner();
     }
@@ -4700,9 +4854,7 @@ let qbLastQueryKey = "";
     state.zoomLevel = 1.0;
     state.fsZoomLevel = 1.0;
 
-    document.querySelectorAll(".hymn-row.selected").forEach((r) => r.classList.remove("selected"));
-    const activeRow = el.hymnList.querySelector(`.hymn-row[data-id="${CSS.escape(hymn.id)}"]`);
-    if (activeRow) activeRow.classList.add("selected");
+    selectHymnRow(hymn.id);
 
     el.detailEmpty.classList.add("hidden");
     el.detailContent.classList.remove("hidden");
@@ -4766,6 +4918,7 @@ let qbLastQueryKey = "";
   }
 
   function closeSongMobile() {
+    clearLyricsRoute();
     exitRunner();
     pitchPipe.stopSustained();
     pitchPipe.stopArpeggio();
@@ -5758,8 +5911,16 @@ window.addEventListener("appinstalled", () => {
 
   function bindEvents() {
     // Search & Filters
+    el.lyricsSearchBtn.addEventListener("click", () => setLyricsSearch(!state.lyricsSearch));
+    el.searchAlternativeBtn.addEventListener("click", () => {
+      const retry = state.lyricsSearch && !pdLyricsCache;
+      setLyricsSearch(retry || !state.lyricsSearch);
+      el.lyricsSearchBtn.focus({ preventScroll: true });
+    });
     el.searchInput.addEventListener("input", () => {
+      clearLyricsRoute();
       state.searchQuery = el.searchInput.value;
+      el.hymnList.scrollTop = 0;
       el.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
       renderHymnList();
     });
@@ -5775,6 +5936,7 @@ window.addEventListener("appinstalled", () => {
     });
 
     el.clearSearchBtn.addEventListener("click", () => {
+      clearLyricsRoute();
       state.searchQuery = "";
       el.searchInput.value = "";
       el.clearSearchBtn.classList.add("hidden");
@@ -6356,11 +6518,24 @@ window.addEventListener("appinstalled", () => {
     el.hymnList.addEventListener("click", (e) => {
       const row = e.target.closest(".hymn-row");
       if (!row) return;
-      openSong(row.dataset.id);
+      if (state.lyricsSearch) showLyricsReader(state.hymnMap.get(row.dataset.id));
+      else openSong(row.dataset.id);
+    });
+
+    el.lyricsBackBtn.addEventListener("click", backFromSong);
+    el.lyricsSongBtn.addEventListener("click", () => {
+      if (!lyricsRoute) return;
+      lyricsRoute.scrollTop = el.lyricsReaderBody.scrollTop;
+      el.lyricsReader.classList.add("hidden");
+      el.backToListBtn.classList.add("to-lyrics");
+      el.backToListBtn.setAttribute("aria-label", "Back to lyrics");
+      el.backToListBtn.querySelector("span").textContent = "Lyrics";
+      openSong(lyricsRoute.id, { fromLyrics: true });
+      el.backToListBtn.focus({ preventScroll: true });
     });
 
     // Detail Header: Back, Prev/Next Hymn, & Favorite
-    el.backToListBtn.addEventListener("click", closeSongMobile);
+    el.backToListBtn.addEventListener("click", backFromSong);
     el.prevHymnBtn.addEventListener("click", () => navigateHymnByOffset(-1));
     el.nextHymnBtn.addEventListener("click", () => navigateHymnByOffset(1));
     el.fsPrevHymnBtn.addEventListener("click", () => navigateHymnByOffset(-1));
@@ -6597,6 +6772,7 @@ window.addEventListener("appinstalled", () => {
         else if (state.isFullscreen) closeFullscreen();
         else if (el.pitchPipeModal && !el.pitchPipeModal.classList.contains("hidden")) closePitchPipeModal();
         else if (el.quickBuildModal && !el.quickBuildModal.classList.contains("hidden")) closeQuickBuildModal();
+        else if (lyricsRoute) backFromSong();
       }
     });
 
@@ -6812,9 +6988,9 @@ window.addEventListener("appinstalled", () => {
         return;
       }
 
-      // 3. On mobile, close the Song Detail overlay back to the list/setlist
-      if (isMobileViewport() && el.songDetailPane.classList.contains("mobile-open")) {
-        closeSongMobile();
+      // 3. Step back through a lyric result, or dismiss mobile Song Detail.
+      if (lyricsRoute || (isMobileViewport() && el.songDetailPane.classList.contains("mobile-open"))) {
+        backFromSong();
         armBackGuard();
         return;
       }
