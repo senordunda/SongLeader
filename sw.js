@@ -1,12 +1,12 @@
-const CACHE_NAME = 'songleader-core-v62';
+const CACHE_NAME = 'songleader-core-v63';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=61',
-  './app.js?v=61',
+  './styles.css?v=63',
+  './app.js?v=63',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -25,7 +25,11 @@ const CORE_ASSETS = [
 // Install: Cache core app shell and JSON data
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => Promise.all([
+      cache.addAll(CORE_ASSETS),
+      // Keep lyric search available offline without making it a requirement for installation.
+      cache.add('./pd_lyrics.json').catch(() => {}),
+    ]))
   );
   self.skipWaiting();
 });
@@ -118,10 +122,18 @@ self.addEventListener('fetch', (event) => {
 
   // Strategy B2: Cache-first for local app files & JSON data
   if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(event.request).then((cachedResponse) => {
-        return cachedResponse || fetch(event.request);
-      })
-    );
+    event.respondWith((async () => {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      const response = await fetch(event.request);
+      // A retry can recover the optional lyrics file after a failed install download.
+      if (response.ok && url.href === new URL('./pd_lyrics.json', self.registration.scope).href) {
+        try {
+          const core = await caches.open(CACHE_NAME);
+          await core.put(event.request, response.clone());
+        } catch (_) { /* Still serve the response if storage is full. */ }
+      }
+      return response;
+    })());
   }
 });
