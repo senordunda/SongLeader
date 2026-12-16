@@ -460,7 +460,8 @@
     customSongRoles: loadJSON(STORAGE_KEYS.CUSTOM_SONG_ROLES, []).filter((r) => typeof r === "string" && r.trim()).slice(0, MAX_CUSTOM_ROLES),
     hiddenDefaultRoles: loadJSON(STORAGE_KEYS.HIDDEN_DEFAULT_ROLES, []).filter((r) => typeof r === "string"),
     runner: null, // { setlistId, index }
-    pickerMode: "setlist", // 'setlist' | 'history'
+    pickerMode: "setlist", // setlist, replace, quickbuild, history
+    replacingItem: null,
     historyQuery: "",
 
     quickBuildTemplate: loadJSON(STORAGE_KEYS.QUICK_BUILD_TEMPLATE, [
@@ -3088,66 +3089,113 @@ let qbLastQueryKey = "";
     }
   }
 
+  function makeSongPickerButton(label, onPick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "qb-icon-btn";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    button.addEventListener("click", onPick);
+    return button;
+  }
+
+  // Keep the original item index even when a hymn is unavailable in this book.
+  function makeSlotHandle(row, index, move) {
+    row.dataset.slotIndex = String(index);
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "qb-drag-handle";
+    handle.title = "Drag to reorder or use the up and down arrow keys";
+    handle.setAttribute("aria-label", "Move slot " + (index + 1));
+    handle.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown");
+    handle.innerHTML =
+      '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="3.5" r="1.3" fill="currentColor"/><circle cx="5.5" cy="8" r="1.3" fill="currentColor"/><circle cx="10.5" cy="8" r="1.3" fill="currentColor"/><circle cx="5.5" cy="12.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="12.5" r="1.3" fill="currentColor"/></svg>';
+    handle.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      const sibling = e.key === "ArrowUp" ? row.previousElementSibling : row.nextElementSibling;
+      if (!sibling) return;
+      const list = row.parentElement;
+      const to = Number(sibling.dataset.slotIndex);
+      move(index, to);
+      list.querySelector(`[data-slot-index="${to}"] .qb-drag-handle`)?.focus();
+    });
+    handle.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      const list = row.parentElement;
+      const scroll = list.closest(".setlist-editor-scroll, .qb-body");
+      let target = null;
+      let frame = 0;
+      row.classList.add("is-dragging");
+
+      function highlight(x, y) {
+        const hit = document.elementFromPoint(x, y)?.closest("[data-slot-index]");
+        const next = hit?.parentElement === list && hit !== row ? hit : null;
+        if (target === next) return;
+        target?.classList.remove("is-drag-over", "drop-after");
+        target = next;
+        if (target) {
+          target.classList.add("is-drag-over");
+          target.classList.toggle("drop-after", Number(target.dataset.slotIndex) > index);
+        }
+      }
+
+      function track(event) {
+        if (event.pointerId !== e.pointerId) return;
+        cancelAnimationFrame(frame);
+        const { clientX: x, clientY: y } = event;
+        highlight(x, y);
+        if (!scroll) return;
+        const rect = scroll.getBoundingClientRect();
+        if (x < rect.left || x > rect.right) return;
+        const step = y < rect.top + 36 ? -7 : y > rect.bottom - 36 ? 7 : 0;
+        if (step) frame = requestAnimationFrame(() => {
+          const before = scroll.scrollTop;
+          scroll.scrollTop += step;
+          if (scroll.scrollTop !== before) track(event);
+        });
+      }
+
+      function finish(event) {
+        if (event.pointerId !== e.pointerId) return;
+        cancelAnimationFrame(frame);
+        handle.removeEventListener("pointermove", track);
+        handle.removeEventListener("pointerup", finish);
+        handle.removeEventListener("lostpointercapture", finish);
+        row.classList.remove("is-dragging");
+        if (event.type === "pointerup") highlight(event.clientX, event.clientY);
+        target?.classList.remove("is-drag-over", "drop-after");
+        if (event.type === "pointerup" && target && row.isConnected) {
+          move(index, Number(target.dataset.slotIndex));
+        }
+      }
+
+      handle.addEventListener("pointermove", track);
+      handle.addEventListener("pointerup", finish);
+      handle.addEventListener("lostpointercapture", finish);
+    });
+    return handle;
+  }
+
   function renderQuickBuildSlots() {
     if (!el.qbSlotsList) return;
     el.qbSlotsList.innerHTML = "";
 
     const frag = document.createDocumentFragment();
 
-    let dragFromIndex = -1;
-    let dragOverIndex = -1;
-
-    const clearDragVisuals = () => {
-      el.qbSlotsList.querySelectorAll(".qb-slot-row").forEach((r) => {
-        r.classList.remove("is-dragging", "is-drag-over");
-      });
-    };
-
-    const startSlotDrag = (e, fromIdx, rowEl) => {
-      e.preventDefault();
-      dragFromIndex = fromIdx;
-      dragOverIndex = fromIdx;
-      rowEl.classList.add("is-dragging");
-
-      const onMove = (moveEvt) => {
-        const target = document.elementFromPoint(moveEvt.clientX, moveEvt.clientY);
-        const overRow = target ? target.closest(".qb-slot-row") : null;
-        el.qbSlotsList.querySelectorAll(".qb-slot-row.is-drag-over").forEach((r) => {
-          r.classList.remove("is-drag-over");
-        });
-        if (overRow && overRow.dataset.slotIndex !== undefined) {
-          const overIdx = Number(overRow.dataset.slotIndex);
-          if (!Number.isNaN(overIdx)) {
-            dragOverIndex = overIdx;
-            if (overIdx !== dragFromIndex) overRow.classList.add("is-drag-over");
-          }
-        }
-      };
-
-      const onEnd = () => {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onEnd);
-        window.removeEventListener("pointercancel", onEnd);
-        clearDragVisuals();
-
-        if (dragFromIndex >= 0 && dragOverIndex >= 0 && dragFromIndex !== dragOverIndex) {
-          const [moved] = state.qbSlots.splice(dragFromIndex, 1);
-          state.qbSlots.splice(dragOverIndex, 0, moved);
-          renderQuickBuildSlots();
-        }
-        dragFromIndex = -1;
-        dragOverIndex = -1;
-      };
-
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onEnd);
-      window.addEventListener("pointercancel", onEnd);
+    const moveSlot = (from, to) => {
+      const [moved] = state.qbSlots.splice(from, 1);
+      state.qbSlots.splice(to, 0, moved);
+      renderQuickBuildSlots();
     };
 
     state.qbSlots.forEach((slotObj, idx) => {
       const row = document.createElement("div");
       row.className = "qb-slot-row" + (slotObj.locked ? " is-locked" : "");
-      row.dataset.slotIndex = String(idx);
 
       const top = document.createElement("div");
       top.className = "qb-slot-top";
@@ -3173,15 +3221,7 @@ let qbLastQueryKey = "";
         '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><polyline points="16 3 21 3 21 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="20" x2="21" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="21 16 21 21 16 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="15" y1="15" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="4" x2="9" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
       shufBtn.addEventListener("click", () => shuffleQuickBuildSlot(idx));
 
-      // Manual pick icon button
-      const pickBtn = document.createElement("button");
-      pickBtn.type = "button";
-      pickBtn.className = "qb-icon-btn";
-      pickBtn.title = "Pick song manually";
-      pickBtn.setAttribute("aria-label", "Pick song manually");
-      pickBtn.innerHTML =
-        '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-      pickBtn.addEventListener("click", () => {
+      const pickBtn = makeSongPickerButton("Pick song manually", () => {
         state.qbPickingSlotIndex = idx;
         openSongPicker("quickbuild");
       });
@@ -3219,18 +3259,10 @@ let qbLastQueryKey = "";
       actions.appendChild(lockBtn);
       actions.appendChild(rmBtn);
 
-     const leftWrap = document.createElement("div");
+      const leftWrap = document.createElement("div");
       leftWrap.className = "qb-slot-left";
 
-      const handle = document.createElement("span");
-      handle.className = "qb-drag-handle";
-      handle.title = "Drag to reorder";
-      handle.setAttribute("aria-label", "Drag to reorder");
-      handle.innerHTML =
-        '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="3.5" r="1.3" fill="currentColor"/><circle cx="5.5" cy="8" r="1.3" fill="currentColor"/><circle cx="10.5" cy="8" r="1.3" fill="currentColor"/><circle cx="5.5" cy="12.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="12.5" r="1.3" fill="currentColor"/></svg>';
-      handle.addEventListener("pointerdown", (e) => startSlotDrag(e, idx, row));
-
-      leftWrap.appendChild(handle);
+      leftWrap.appendChild(makeSlotHandle(row, idx, moveSlot));
       leftWrap.appendChild(roleSel);
       top.appendChild(leftWrap);
       top.appendChild(actions);
@@ -3411,6 +3443,17 @@ let qbLastQueryKey = "";
     el.setlistSongsEmpty.classList.add("hidden");
 
     const frag = document.createDocumentFragment();
+    const moveItem = (from, to) => {
+      const runner = state.runner?.setlistId === sl.id ? state.runner : null;
+      const current = runner && sl.items[runner.index];
+      const [moved] = sl.items.splice(from, 1);
+      sl.items.splice(to, 0, moved);
+      if (current) runner.index = sl.items.indexOf(current);
+      saveSetlists();
+      renderSetlistEditor();
+      updateRunnerBar();
+    };
+
     sl.items.forEach((it, idx) => {
       const isElem = isWorshipElementItem(it);
       const h = isElem ? null : state.hymnMap.get(String(it.hymnId));
@@ -3450,31 +3493,9 @@ let qbLastQueryKey = "";
       const controls = document.createElement("div");
       controls.className = "slot-item-controls";
 
-      const upBtn = document.createElement("button");
-      upBtn.type = "button";
-      upBtn.className = "btn-slot-move";
-      upBtn.textContent = "▲";
-      upBtn.disabled = idx === 0;
-      upBtn.title = "Move up";
-      upBtn.addEventListener("click", () => {
-        if (idx === 0) return;
-        [sl.items[idx - 1], sl.items[idx]] = [sl.items[idx], sl.items[idx - 1]];
-        saveSetlists();
-        renderSetlistEditor();
-      });
-
-      const downBtn = document.createElement("button");
-      downBtn.type = "button";
-      downBtn.className = "btn-slot-move";
-      downBtn.textContent = "▼";
-      downBtn.disabled = idx === sl.items.length - 1;
-      downBtn.title = "Move down";
-      downBtn.addEventListener("click", () => {
-        if (idx >= sl.items.length - 1) return;
-        [sl.items[idx + 1], sl.items[idx]] = [sl.items[idx], sl.items[idx + 1]];
-        saveSetlists();
-        renderSetlistEditor();
-      });
+      if (!isElem) {
+        controls.appendChild(makeSongPickerButton("Replace song", () => openSongPicker("replace", it)));
+      }
 
       const rmBtn = document.createElement("button");
       rmBtn.type = "button";
@@ -3487,8 +3508,6 @@ let qbLastQueryKey = "";
         renderSetlistEditor();
       });
 
-      controls.appendChild(upBtn);
-      controls.appendChild(downBtn);
       controls.appendChild(rmBtn);
 
       const cueInput = document.createElement("input");
@@ -3498,6 +3517,7 @@ let qbLastQueryKey = "";
       cueInput.value = it.cue || "";
       cueInput.title = isElem ? "Worship element details" : "Verse selection or leader cue";
 
+      top.appendChild(makeSlotHandle(card, idx, moveItem));
       top.appendChild(slotSelect);
       top.appendChild(cueInput);
       top.appendChild(controls);
@@ -4090,14 +4110,15 @@ let qbLastQueryKey = "";
     el.addToSetlistModal.classList.add("hidden");
   }
 
-  function openSongPicker(mode) {
-    state.pickerMode = mode; // 'setlist' | 'history'
-    el.songPickerTitle.textContent =
-      mode === "setlist"
-        ? "Add Song to Service"
-        : mode === "quickbuild"
-        ? "Pick Song for Slot"
-        : "Log Song to History";
+  function openSongPicker(mode, item = null) {
+    state.pickerMode = mode;
+    state.replacingItem = item;
+    el.songPickerTitle.textContent = {
+      setlist: "Add Song to Service",
+      replace: "Replace Song — " + (item?.slot || "Other"),
+      quickbuild: "Pick Song for Slot",
+      history: "Log Song to History",
+    }[mode];
     el.pickerSlotRow.classList.toggle("hidden", mode !== "setlist");
     if (mode === "setlist") populateSlotSelect(el.pickerSlotSelect);
     el.songPickerInput.value = "";
@@ -4107,6 +4128,7 @@ let qbLastQueryKey = "";
   }
 
   function closeSongPicker() {
+    state.replacingItem = null;
     el.songPickerModal.classList.add("hidden");
   }
 
@@ -4168,6 +4190,21 @@ let qbLastQueryKey = "";
         if (state.pickerMode === "setlist") {
           const added = addHymnToSetlist(state.activeSetlistId, h.id, el.pickerSlotSelect.value);
           if (added) closeSongPicker();
+        } else if (state.pickerMode === "replace") {
+          const sl = getSetlistById(state.activeSetlistId);
+          const item = state.replacingItem;
+          if (!item || !sl?.items.includes(item) || isWorshipElementItem(item) ||
+              String(item.hymnId) === String(h.id)) {
+            closeSongPicker();
+            return;
+          }
+          if (!confirmSpecialSongForSetlist(h)) return;
+          item.hymnId = h.id;
+          closeSongPicker();
+          saveSetlists();
+          renderSetlistsHome();
+          renderSetlistEditor();
+          updateRunnerBar();
         } else if (state.pickerMode === "quickbuild") {
           const slotObj = state.qbSlots[state.qbPickingSlotIndex];
           if (slotObj) {

@@ -2031,21 +2031,27 @@ body {
   gap: 3px;
 }
 
-.btn-slot-move {
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-paper);
-  color: var(--ink-secondary);
-  border-radius: 2px;
-  width: 26px;
-  height: 26px;
-  font-size: 0.75rem;
-  line-height: 1;
-  cursor: pointer;
+.setlist-song-top .slot-select {
+  min-width: 0;
+  max-width: 44%;
 }
 
-.btn-slot-move:disabled {
-  opacity: 0.35;
-  cursor: default;
+.setlist-song-top .slot-cue-input {
+  flex-basis: 60px;
+}
+
+@media (max-width: 380px) {
+  .setlist-song-top {
+    flex-wrap: wrap;
+  }
+  .setlist-song-top .slot-select {
+    flex: 1;
+    max-width: none;
+  }
+  .setlist-song-top .slot-cue-input {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 .btn-slot-remove {
@@ -3024,7 +3030,7 @@ html[data-readability="large"] .slot-select {
   padding: 0 8px;
 }
 
-html[data-readability="large"] .btn-slot-move,
+html[data-readability="large"] .slot-item-controls .qb-icon-btn,
 html[data-readability="large"] .btn-slot-remove {
   width: 34px;
   height: 34px;
@@ -5044,6 +5050,10 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
 }
 
 .qb-drag-handle {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  user-select: none;
   width: 24px;
   height: 28px;
   display: inline-flex;
@@ -5060,14 +5070,21 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
   color: var(--accent);
 }
 
+.setlist-song-item.is-dragging,
 .qb-slot-row.is-dragging {
   opacity: 0.45;
   border-style: dashed;
   border-color: var(--accent);
 }
 
+.setlist-song-item.is-drag-over,
 .qb-slot-row.is-drag-over {
   box-shadow: 0 -2px 0 0 var(--accent);
+}
+
+.setlist-song-item.is-drag-over.drop-after,
+.qb-slot-row.is-drag-over.drop-after {
+  box-shadow: 0 2px 0 0 var(--accent);
 }
 
 #songPickerModal {
