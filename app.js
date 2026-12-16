@@ -97,6 +97,7 @@
     "Before Sermon",
     "Invitation",
     "Closing",
+    "Baptism",
     "Other",
   ];
 
@@ -825,6 +826,7 @@
     elementPickerModal: document.getElementById("elementPickerModal"),
     closeElementPickerBtn: document.getElementById("closeElementPickerBtn"),
     elementPickerList: document.getElementById("elementPickerList"),
+    toggleElementsBtn: document.getElementById("toggleElementsBtn"),
     elementPickerTitle: document.getElementById("elementPickerTitle"),
     pickSongFromAddBtn: document.getElementById("pickSongFromAddBtn"),
     listenModal: document.getElementById("listenModal"),
@@ -2492,9 +2494,13 @@ Add it to this songlist anyway?`
 
   function getAvailableSongRoles(includeCurrent) {
     const visibleDefaults = SERVICE_SLOTS.filter((r) => !state.hiddenDefaultRoles.includes(r));
-    const list = [...visibleDefaults, ...state.customSongRoles];
+    // A saved custom role such as Baptism may now be a built-in role.
+    const custom = state.customSongRoles.filter((name) =>
+      !SERVICE_SLOTS.some((role) => role.toLowerCase() === name.trim().toLowerCase())
+    );
+    const list = [...visibleDefaults, ...custom];
     if (list.length === 0) list.push("Other");
-    if (includeCurrent && !list.includes(includeCurrent)) {
+    if (includeCurrent && !list.some((role) => role.toLowerCase() === includeCurrent.toLowerCase())) {
       list.push(includeCurrent);
     }
     return list;
@@ -2502,14 +2508,14 @@ Add it to this songlist anyway?`
 
   function populateSlotSelect(selectEl, selectedValue) {
     if (!selectEl) return;
-    const prev = selectedValue !== undefined ? selectedValue : selectEl.value;
+    const prev = String(selectedValue ?? selectEl.value).toLowerCase();
     const roles = getAvailableSongRoles(selectedValue !== undefined ? selectedValue : null);
     selectEl.innerHTML = "";
     roles.forEach((roleName) => {
       const opt = document.createElement("option");
       opt.value = roleName;
       opt.textContent = roleName;
-      if (prev === roleName) opt.selected = true;
+      if (prev === roleName.toLowerCase()) opt.selected = true;
       selectEl.appendChild(opt);
     });
     if (!roles.includes(selectEl.value) && roles.length > 0) {
@@ -2786,10 +2792,19 @@ Add it to this songlist anyway?`
     return true;
   }
 
+  function setElementListExpanded(expanded) {
+    el.toggleElementsBtn.setAttribute("aria-expanded", String(expanded));
+    el.elementPickerList.classList.toggle("hidden", !expanded);
+    el.elementPickerList.scrollTop = 0;
+  }
+
   function openElementPickerModal() {
     if (!el.elementPickerModal || !el.elementPickerList) return;
     el.elementPickerTitle.textContent = state.worshipElementsEnabled ? "Add Worship Element" : "Add to Songlist";
     el.pickSongFromAddBtn.classList.toggle("hidden", state.worshipElementsEnabled);
+    el.toggleElementsBtn.classList.toggle("hidden", state.worshipElementsEnabled);
+    // Only the dedicated Add Element shortcut opens directly to the list.
+    setElementListExpanded(state.worshipElementsEnabled);
     el.elementPickerList.innerHTML = "";
     WORSHIP_ELEMENTS.forEach((elemName) => {
       const li = document.createElement("li");
@@ -2817,7 +2832,6 @@ Add it to this songlist anyway?`
       el.elementPickerList.appendChild(li);
     });
     el.elementPickerModal.classList.remove("hidden");
-    el.elementPickerList.scrollTop = 0;
     const first = state.worshipElementsEnabled ? el.elementPickerList.querySelector("button") : el.pickSongFromAddBtn;
     first?.focus();
   }
@@ -5905,6 +5919,9 @@ window.addEventListener("appinstalled", () => {
     el.addSongToSetlistBtn.addEventListener("click", () => {
       if (state.worshipElementsEnabled) openSongPicker("setlist");
       else openElementPickerModal();
+    });
+    el.toggleElementsBtn.addEventListener("click", () => {
+      setElementListExpanded(el.toggleElementsBtn.getAttribute("aria-expanded") !== "true");
     });
     el.pickSongFromAddBtn.addEventListener("click", () => {
       closeElementPickerModal();

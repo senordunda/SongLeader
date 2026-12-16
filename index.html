@@ -55,7 +55,7 @@
   <meta name="apple-mobile-web-app-title" content="Song Leader" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="stylesheet" href="styles.css?v=61" />
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -866,7 +866,7 @@
               <div id="lyricsGroup" class="meta-group hidden">
                 <details id="lyricsDetails" class="lyrics-details">
                   <summary class="lyrics-summary">
-                    <span class="meta-label">Lyrics</span>
+                    <span class="meta-heading">Lyrics</span>
                     <span id="lyricsCountBadge" class="lyrics-count-badge"></span>
                   </summary>
                   <div id="detailLyrics" class="lyrics-body"></div>
@@ -902,7 +902,7 @@
 
               <div id="creditsGroup" class="meta-group hidden">
                 <div class="meta-group-head">
-                  <h3 class="meta-label">Credits &amp; Copyright</h3>
+                  <h3 class="meta-heading">Credits &amp; Copyright</h3>
                   <span id="detailCopyrightBadge" class="copyright-badge hidden"></span>
                 </div>
                 <dl id="detailCreditsList" class="credits-list"></dl>
@@ -1235,6 +1235,7 @@
             <option value="Before Sermon">Before Sermon</option>
             <option value="Invitation">Invitation</option>
             <option value="Closing">Closing</option>
+            <option value="Baptism">Baptism</option>
             <option value="Other">Other</option>
           </select>
         </div>
@@ -1278,6 +1279,7 @@
             <option value="Before Sermon">Before Sermon</option>
             <option value="Invitation">Invitation</option>
             <option value="Closing">Closing</option>
+            <option value="Baptism">Baptism</option>
             <option value="Other">Other</option>
           </select>
         </div>
@@ -1395,7 +1397,10 @@
         <button type="button" id="closeElementPickerBtn" class="modal-close" aria-label="Close">&times;</button>
       </div>
       <button type="button" id="pickSongFromAddBtn" class="element-picker-row" aria-haspopup="dialog">Song<span aria-hidden="true">›</span></button>
-      <ul id="elementPickerList" class="element-picker-list" role="list"></ul>
+      <button type="button" id="toggleElementsBtn" class="element-picker-row" aria-expanded="false" aria-controls="elementPickerList">
+        Worship Element<span aria-hidden="true">›</span>
+      </button>
+      <ul id="elementPickerList" class="element-picker-list hidden" role="list"></ul>
     </div>
   </div>
 
@@ -1579,7 +1584,7 @@
 </div>
 
   <script src="vendor/soundfont-player.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=61"></script>
   <script type="module" src="cloud-sync.js"></script>
   
 </body>
