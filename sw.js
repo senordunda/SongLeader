@@ -1,11 +1,11 @@
-const CACHE_NAME = 'songleader-core-v56';
+const CACHE_NAME = 'songleader-core-v60';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=60',
   './app.js',
   './manifest.json',
   './icon-192.png',
@@ -53,25 +53,43 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy A: On-demand caching for external sheet music images
-  if (url.origin !== self.location.origin && event.request.destination === 'image') {
+  // A cache-only probe lets the app verify the bytes of an opaque image
+  // without accepting an online response or a previously decoded image.
+  if (event.request.destination === 'image' && url.searchParams.has('__sl_verify')) {
+    url.searchParams.delete('__sl_verify');
     event.respondWith(
-      caches.open(SHEET_MUSIC_CACHE).then(async (cache) => {
-        const cachedImage = await cache.match(event.request);
-        if (cachedImage) return cachedImage;
-
-        try {
-          const networkResponse = await fetch(event.request);
-          if (networkResponse.ok) {
-            cache.put(event.request, networkResponse.clone());
-          }
-          return networkResponse;
-        } catch (err) {
-          // Return nothing if offline and image wasn't previously viewed
-          return new Response('', { status: 408, statusText: 'Offline' });
-        }
-      })
+      caches.open(SHEET_MUSIC_CACHE)
+        .then((cache) => cache.match(url.href))
+        .then((response) => response || Response.error())
     );
+    return;
+  }
+
+  // After a restart the app may request low-res first. Prefer the prepared
+  // high-res scan for that page, even when a low-res image is already stored.
+  if (event.request.destination === 'image' &&
+      (url.origin !== self.location.origin || url.pathname.includes('/low/'))) {
+    event.respondWith((async () => {
+      let cache;
+      try {
+        cache = await caches.open(SHEET_MUSIC_CACHE);
+        if (url.pathname.includes('/low/')) {
+          const high = await cache.match(url.href.replace('/low/', '/high/'));
+          if (high) return high;
+        }
+        const cached = await cache.match(event.request);
+        if (cached) return cached;
+      } catch (_) {
+        // Storage can be blocked. Still allow online viewing.
+      }
+      const response = await fetch(event.request);
+      // Opaque pages are stored explicitly by Prepare for Offline, where
+      // their contents are checked by the image decoder before reporting.
+      if (cache && response.ok) {
+        try { await cache.put(event.request, response.clone()); } catch (_) {}
+      }
+      return response;
+    })());
     return;
   }
 
