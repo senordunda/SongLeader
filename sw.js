@@ -1,11 +1,11 @@
-const CACHE_NAME = 'songleader-core-v59';
+const CACHE_NAME = 'songleader-core-v60';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=60',
   './app.js',
   './manifest.json',
   './icon-192.png',
