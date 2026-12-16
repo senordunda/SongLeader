@@ -5123,8 +5123,58 @@ html[data-hide-topic-filters="true"] .topic-filter-group {
   padding: 12px;
 }
 
-.btn-quick-build-trigger {
+#setlistsHome .subpane-header-actions {
+  display: grid;
+  grid-auto-flow: column;
+}
+
+#openQuickBuildBtn {
+  width: auto;
+  padding: 0 10px;
   color: var(--accent);
+  font: 700 0.82rem var(--font-sans);
+  white-space: nowrap;
+}
+
+#openQuickBuildBtn svg {
+  margin-right: 5px;
+}
+
+html[data-theme="dark"] #openQuickBuildBtn {
+  color: #F1C3CA;
+}
+
+html[data-readability="large"] #openQuickBuildBtn {
+  font-size: 0.92rem;
+  min-height: 42px;
+}
+
+/* The split layout at 860px and above gives Songlists a 430px pane. */
+@media (max-width: 519px), (min-width: 860px) {
+  #setlistsHome .subpane-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+
+  #setlistsHome .subpane-header-actions {
+    display: contents;
+  }
+
+  #setlistsHome .subpane-header h2 {
+    grid-area: 1 / 1 / 2 / -1;
+    margin-right: 49px;
+  }
+
+  #setlistSettingsBtn {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  #openQuickBuildBtn,
+  #newSetlistBtn {
+    min-height: 39px;
+  }
 }
 
 .modal-quick-build {
