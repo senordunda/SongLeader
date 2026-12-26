@@ -55,7 +55,7 @@
   <meta name="apple-mobile-web-app-title" content="Song Leader" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="styles.css?v=63" />
+  <link rel="stylesheet" href="styles.css?v=65" />
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -75,6 +75,18 @@
   <!-- End Meta Pixel Code -->
 </head>
 <body>
+  <div id="libraryWarning" hidden role="alert"></div>
+  <dialog id="guestLibraryDialog" aria-labelledby="guestLibraryTitle" aria-describedby="guestLibrarySummary">
+    <h2 id="guestLibraryTitle">Keep guest data separate?</h2>
+    <p id="guestLibrarySummary"></p>
+    <p>Keep libraries separate on shared devices. Move guest data only if it belongs to you.</p>
+    <form method="dialog" class="backup-actions">
+      <button class="btn-primary" value="separate" autofocus>Keep separate</button>
+      <button class="btn-secondary" value="move">Move guest library to my account</button>
+      <button id="guestExportBtn" type="button" class="btn-secondary">Export guest backup</button>
+      <button class="btn-secondary" value="cancel">Cancel sign-in</button>
+    </form>
+  </dialog>
   <!-- First-Visit Hymnal Picker Landing Screen -->
   <div id="landingScreen" class="landing-screen hidden" role="dialog" aria-modal="true" aria-labelledby="landingTitle">
     <div class="landing-inner">
@@ -293,7 +305,7 @@
             <div class="setlist-meta-card">
               <div class="setlist-meta-row">
                 <input type="text" id="setlistNameInput" class="setlist-name-input" placeholder="e.g. Sunday AM" autocomplete="off" />
-                <input type="date" id="setlistDateInput" class="setlist-date-input" />
+                <input type="date" max="9999-12-31" id="setlistDateInput" class="setlist-date-input" />
               </div>
               <input type="text" id="setlistNotesInput" class="setlist-notes-input" placeholder="Optional service notes (sermon topic, scripture…)" autocomplete="off" />
             </div>
@@ -614,18 +626,31 @@
 
           <div class="settings-section" id="cloudSyncSection">
             <h3 class="settings-subheading">Cloud Backup &amp; Sync</h3>
-            <p class="setting-desc" style="margin-bottom: 10px;">
+            <p class="setting-desc" id="cloudIntro" style="margin-bottom: 10px;">
               Optional — sign in with Google to automatically sync your songlists, singing history, favorites, tags, and notes across devices.
             </p>
 
-            <div id="cloudSignedOutBox">
+            <p id="cloudAvailability" class="backup-status" role="status">Cloud sync is unavailable until connected. Reopen online to connect.</p>
+            <button type="button" id="leaveOfflineBtn" class="btn-secondary hidden">Switch to guest on this device</button>
+            <div id="cloudSignedOutBox" class="hidden">
               <button type="button" id="cloudSignInBtn" class="btn-secondary">Sign in with Google</button>
             </div>
 
             <div id="cloudSignedInBox" class="hidden">
               <p id="cloudAccountLabel" class="setting-desc" style="margin-bottom: 4px;"></p>
+              <p class="setting-desc">Sign out before sharing this device. Your local copy stays in this browser for offline use.</p>
               <p id="cloudSyncStatus" class="backup-status" style="margin-top: 0 !important; margin-bottom: 10px !important;" aria-live="polite"></p>
+              <div id="cloudReview" class="hidden">
+                <p class="setting-desc" id="cloudComparison"></p>
+                <div class="backup-actions">
+                  <button type="button" class="btn-secondary" id="exportRemoteBtn">Export cloud copy</button>
+                  <button type="button" class="btn-secondary" id="useRemoteBtn">Use cloud copy</button>
+                  <button type="button" class="btn-secondary" id="useDeviceBtn">Use this device’s copy</button>
+                  <button type="button" class="btn-secondary" id="resumeCloudBtn">Enable backup again</button>
+                </div>
+              </div>
               <div class="backup-actions">
+                <button type="button" class="btn-secondary hidden" id="previousCopyBtn">Export previous copy</button>
                 <button type="button" id="cloudSyncNowBtn" class="btn-primary btn-sm">Sync Now</button>
                 <button type="button" id="cloudSignOutBtn" class="btn-secondary btn-sm">Sign Out</button>
                 <button type="button" id="cloudDeleteBtn" class="btn-danger-outline">Delete Cloud Data</button>
@@ -669,7 +694,7 @@
           </div>
 
           <div class="settings-section settings-danger">
-            <button type="button" id="clearDataBtn" class="btn-danger-outline">Reset All Personal Data</button>
+            <button type="button" id="clearDataBtn" class="btn-danger-outline">Reset Personal Data on This Device</button>
           </div>
           </details>
 
@@ -1225,7 +1250,7 @@
             </div>
             <div class="form-field">
               <label for="inlineSetlistDate">Date</label>
-              <input type="date" id="inlineSetlistDate" class="form-input" />
+              <input type="date" max="9999-12-31" id="inlineSetlistDate" class="form-input" />
             </div>
           </div>
         </div>
@@ -1329,7 +1354,7 @@
         <div class="form-row-2">
           <div class="form-field">
             <label for="markSungDateInput">Date Sung</label>
-            <input type="date" id="markSungDateInput" class="form-input" required />
+            <input type="date" max="9999-12-31" id="markSungDateInput" class="form-input" required />
           </div>
           <div class="form-field">
             <label for="markSungServiceInput">Service (optional)</label>
@@ -1452,7 +1477,7 @@
         </div>
         <div class="form-field">
           <label for="qbServiceDate">Date</label>
-          <input type="date" id="qbServiceDate" class="form-input" />
+          <input type="date" max="9999-12-31" id="qbServiceDate" class="form-input" />
         </div>
       </div>
 
@@ -1590,8 +1615,11 @@
 </div>
 
   <script src="vendor/soundfont-player.min.js"></script>
-  <script src="app.js?v=64"></script>
-  <script type="module" src="cloud-sync.js"></script>
+  <script src="library-store.js?v=65"></script>
+  <script src="library-merge.js?v=65"></script>
+  <script src="cloud-plan.js?v=65"></script>
+  <script src="app.js?v=65"></script>
+  <script type="module" src="cloud-sync.js?v=65"></script>
   
 </body>
 </html>

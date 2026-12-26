@@ -1,0 +1,382 @@
+"""Browser tests for profile changes, cloud coordination and failure recovery.
+
+From the checkout, run python tests/cloud-sync.py after installing Playwright
+and Chromium (or set CHROME). The app, storage and coordinator run unmodified.
+Only the Firebase imports/initializers are replaced by the in-memory fixture.
+All network requests are intercepted. See firebase/ for real SDK/rules tests.
+"""
+import copy
+import json
+import mimetypes
+import os
+from pathlib import Path
+import unittest
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = 'http://127.0.0.1:47912/'
+SDK = """
+const identity = uid => uid ? {uid, email: uid + "@example.invalid"} : null;
+const auth = { currentUser: identity(localStorage.fixtureUID) };
+const db = {}, provider = {};
+function onAuthStateChanged(_, cb) {
+  window.switchAccount = uid => {
+    localStorage.fixtureUID = uid || "";
+    auth.currentUser = identity(uid);
+    return cb(auth.currentUser);
+  };
+  cb(auth.currentUser);
+}
+const signOut = () => window.switchAccount(null);
+const signInWithPopup = () => window.switchAccount("A");
+const doc = (_, ...parts) => parts.join("/");
+const serverTimestamp = () => ({ seconds: 1800000000, nanoseconds: 0 });
+async function runTransaction(_, run) {
+  let path, raw, write;
+  const result = await run({
+    async get(ref) {
+      path = ref;
+      raw = await fixtureGet(path);
+      if (window.pauseRead) await new Promise(resolve => window.resumeRead = resolve);
+      if (window.disconnected) throw Error("Synthetic outage");
+      return {exists: () => raw !== null, data: () => raw};
+    },
+    set(ref, value) {
+      if (path !== ref) throw Error("Cross-account reference");
+      write = value;
+    }
+  });
+  if (write && !(await fixtureCommit(path, raw, write))) {
+    throw Object.assign(Error("Stale write"), {code: "permission-denied"});
+  }
+  if (window.pauseAck) await new Promise(resolve => window.resumeAck = resolve);
+  return result;
+}
+"""
+CODE = (ROOT / 'cloud-sync.js').read_text().split('// Account session and sync coordinator', 1)[1]
+LEGACY = {'version': 2, 'app': 'pftl-song-leader', 'updatedAt': '2040-01-01T00:00:00Z'}
+PAYLOAD = 'SongLeaderCloudBridge.getBackupPayload().data'
+READY = """() => window.SongLeaderStore && window.switchAccount &&
+    document.querySelectorAll('.hymn-row').length > 0 &&
+    !cloudSyncNowBtn.disabled &&
+    (!cloudSignedOutBox.classList.contains('hidden') ||
+     (!cloudSignedInBox.classList.contains('hidden') && !!cloudSyncStatus.textContent))"""
+
+
+def click(page, name):
+    page.evaluate('id => document.getElementById(id).click()', name)
+
+
+def sync(page, name='cloudSyncNowBtn'):
+    click(page, name)
+    page.wait_for_function(READY)
+    return page.evaluate(PAYLOAD)
+
+
+def favorite(page, song):
+    page.locator('.hymn-row[data-id="' + song + '"]').first.evaluate('el => el.click()')
+    click(page, 'detailFavBtn')
+
+
+def note(page, value):
+    page.locator('.hymn-row[data-id="12"]').first.evaluate('el => el.click()')
+    page.locator('#songNotesInput').evaluate("""(el, value) => {
+        el.value = value;
+        el.dispatchEvent(new Event("input", {bubbles: true}));
+    }""", value)
+
+
+class CloudTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch(executable_path=os.getenv('CHROME') or None,
+            args=['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND'])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def setUp(self):
+        self.cloud, self.writes, self.errors = {}, [], []
+
+    def tearDown(self):
+        for context in self.browser.contexts:
+            context.close()
+        self.assertEqual(self.errors, [])
+
+    def seed(self, uid='A', **data):
+        self.cloud[uid] = dict(LEGACY, data=data)
+
+    def commit(self, path, before, after):
+        uid = path.split('/')[1]
+        self.assertEqual(path, f'users/{uid}/backups/main')
+        if self.cloud.get(uid) != before:
+            return False
+        self.cloud[uid] = after
+        self.writes.append(uid)
+        return True
+
+    def device(self, uid='A', guest=None, prompt=False):
+        ctx = self.browser.new_context(service_workers='block', viewport={'width': 390, 'height': 844})
+        ctx.expose_function('fixtureGet', lambda path: self.cloud.get(path.split('/')[1]))
+        ctx.expose_function('fixtureCommit', self.commit)
+        initial = {'fixtureUID': uid, 'pftl_onboarded_v1': 'true',
+                   'songleader_onboarding_seen_v1': '1', **(guest or {})}
+        ctx.add_init_script('if (localStorage.fixtureUID === undefined) Object.assign(localStorage, ' +
+                            json.dumps(initial) + ');')
+
+        def route(r):
+            if not r.request.url.startswith(SITE) or r.request.method != 'GET':
+                return r.abort()
+            f = (ROOT / (urlsplit(r.request.url).path.strip('/') or 'index.html')).resolve()
+            if not f.is_relative_to(ROOT) or not f.is_file():
+                return r.abort()
+            if f.name == 'cloud-sync.js':
+                return r.fulfill(body=SDK + CODE, content_type='text/javascript')
+            return r.fulfill(path=f, content_type=mimetypes.guess_type(f)[0])
+
+        ctx.route('**/*', route)
+        p = ctx.new_page()
+        p.set_default_timeout(6500)
+        p.on('pageerror', lambda e: self.errors.append(str(e)))
+        p.on('dialog', lambda d: d.accept())
+        p.goto(SITE, wait_until='commit')
+        p.wait_for_function('() => guestLibraryDialog.open' if prompt else READY)
+        return p
+
+    def test_guest_is_separate_until_explicitly_moved(self):
+        p = self.device(guest={'pftl_favorites_v1': '[12]'}, prompt=True)
+        self.assertEqual(self.cloud, {})
+        p.locator('dialog [value=separate]').click()
+        p.wait_for_function(READY)
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], [])
+        self.assertEqual(self.writes, [])
+        click(p, 'cloudSignOutBtn')
+        p.wait_for_function('() => window.SongLeaderStore?.uid === null && !!window.switchAccount')
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], ['12'])
+        p.evaluate('void switchAccount("B")')
+        p.locator('dialog [value=move]').click()
+        p.wait_for_function(READY)
+        self.assertEqual(self.cloud['B']['data']['favorites'], ['12'])
+        self.assertIsNone(p.evaluate('localStorage.getItem("pftl_favorites_v1")'))
+        self.assertNotIn('A', self.cloud)
+
+    def test_account_switch_before_debounce_and_older_cloud(self):
+        self.seed('A', favorites=['12'])
+        self.seed('B', favorites=['13'])
+        p = self.device()
+        favorite(p, '15')
+        p.evaluate('switchAccount("B")')
+        p.wait_for_function(READY)
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], ['13'])
+        p.evaluate('switchAccount("C")')
+        p.wait_for_function(READY)
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], [])
+        self.assertNotIn('C', self.cloud)
+        p.evaluate('switchAccount("A")')
+        p.wait_for_function(READY)
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12', '15'])
+        self.assertEqual(self.cloud['B']['data']['favorites'], ['13'])
+
+    def test_clean_reload_disjoint_favorites_and_setting(self):
+        self.seed(favorites=['12'])
+        p, q = self.device(), self.device()
+        p.reload()
+        p.wait_for_function(READY)
+        self.assertEqual(self.writes, ['A'])
+        favorite(p, '15')
+        favorite(q, '18')
+        click(q, 'darkModeToggle')
+        sync(p)
+        second = sync(q)
+        self.assertEqual(set(second['favorites']), {'12', '15', '18'})
+        self.assertTrue(second['darkMode'])
+        self.assertEqual(sync(p), second)
+        self.assertEqual(len(self.writes), 3)
+
+    def test_deleted_stays_deleted_stale_device_and_manual_restart(self):
+        self.seed(favorites=['12'])
+        p, q, r = self.device(), self.device(), self.device()
+        favorite(p, '18')
+        favorite(q, '15')
+        sync(p, 'cloudDeleteBtn')
+        marker = copy.deepcopy(self.cloud['A'])
+        self.assertEqual(marker['status'], 'deleted')
+        self.assertNotIn('data', marker)
+        sync(q)
+        p.reload()
+        p.wait_for_function(READY)
+        self.assertEqual(self.cloud['A'], marker)
+        self.assertFalse(p.evaluate('resumeCloudBtn.classList.contains("hidden")'))
+        sync(p, 'resumeCloudBtn')
+        self.assertNotEqual(self.cloud['A']['epoch'], marker['epoch'])
+        sync(r)
+        self.assertIn('restarted', r.inner_text('#cloudSyncStatus'))
+        self.assertTrue(r.evaluate('useDeviceBtn.classList.contains("hidden")'))
+        sync(q)
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12', '18'])
+        self.assertEqual(len(self.writes), 3)
+
+    def test_device_reset_theme_change_and_reload_preserve_remote(self):
+        self.seed(favorites=['12'])
+        p = self.device()
+        before = copy.deepcopy(self.cloud)
+        click(p, 'clearDataBtn')
+        click(p, 'darkModeToggle')
+        self.assertEqual(sync(p)['favorites'], [])
+        p.reload()
+        p.wait_for_function(READY)
+        self.assertEqual(self.cloud, before)
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], [])
+        self.assertEqual(sync(p, 'useRemoteBtn')['favorites'], ['12'])
+        self.assertEqual(self.cloud, before)
+
+    def test_conflicting_notes_and_conditional_choice(self):
+        self.seed(favorites=['12'], notes={'12': 'base'})
+        p, q = self.device(), self.device()
+        note(p, 'phone')
+        note(q, 'tablet')
+        sync(p)
+        self.assertEqual(sync(q)['notes']['12'], 'tablet')
+        self.assertIn('same record', q.inner_text('#cloudSyncStatus'))
+        self.assertEqual(self.cloud['A']['data']['notes']['12'], 'phone')
+        note(p, 'newer')
+        sync(p)
+        sync(q, 'useDeviceBtn')
+        self.assertIn('changed again', q.inner_text('#cloudSyncStatus'))
+        self.assertEqual(self.cloud['A']['data']['notes']['12'], 'newer')
+        self.assertEqual(sync(q, 'useRemoteBtn')['notes']['12'], 'newer')
+        self.assertEqual(q.evaluate('SongLeaderStore.recovery().notes["12"]'), 'tablet')
+
+    def test_edit_during_commit_and_delete_during_read(self):
+        self.seed(favorites=['12'])
+        p = self.device()
+        favorite(p, '15')
+        p.evaluate('window.pauseAck = true')
+        click(p, 'cloudSyncNowBtn')
+        p.wait_for_function('!!window.resumeAck')
+        favorite(p, '18')
+        p.evaluate('window.pauseAck = false; resumeAck()')
+        p.wait_for_function(READY)
+        self.assertEqual(sync(p)['favorites'], ['12', '15', '18'])
+        favorite(p, '19')
+        p.evaluate('window.pauseRead = true')
+        click(p, 'cloudSyncNowBtn')
+        p.wait_for_function('!!window.resumeRead')
+        p.evaluate('window.pauseRead = false')
+        sync(p, 'cloudDeleteBtn')
+        p.evaluate('resumeRead()')
+        p.wait_for_timeout(100)
+        self.assertEqual(self.cloud['A']['status'], 'deleted')
+        self.assertEqual(p.evaluate('SongLeaderStore.checkpoint().paused'), 'deleted')
+
+    def test_disconnect_and_failed_delete_remain_paused(self):
+        self.seed(favorites=['12'])
+        p = self.device()
+        favorite(p, '15')
+        p.evaluate('window.disconnected = true')
+        sync(p)
+        self.assertIn('incomplete', p.inner_text('#cloudSyncStatus'))
+        sync(p, 'cloudDeleteBtn')
+        p.reload()
+        p.wait_for_function(READY)
+        self.assertEqual(p.evaluate('SongLeaderStore.checkpoint().paused'), 'deleting')
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12'])
+        sync(p, 'cloudDeleteBtn')
+        self.assertEqual(self.cloud['A']['status'], 'deleted')
+
+    def test_offline_guest_switch_finishes_sign_out_before_any_sync(self):
+        self.seed(favorites=['12'])
+        p = self.device()
+        favorite(p, '15')
+        p.context.route('**/cloud-sync.js*', lambda route: route.abort())
+        p.reload()
+        p.wait_for_function('window.SongLeaderStore && !leaveOfflineBtn.classList.contains("hidden")')
+        click(p, 'leaveOfflineBtn')
+        p.wait_for_function('window.SongLeaderStore?.uid === null')
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], [])
+        self.assertEqual(p.evaluate('SongLeaderStore.pendingSignOut()'), 'A')
+        p.context.unroute('**/cloud-sync.js*')
+        p.reload()
+        p.wait_for_function('window.switchAccount && !cloudSignedOutBox.classList.contains("hidden")')
+        self.assertEqual(p.evaluate('localStorage.fixtureUID'), '')
+        self.assertIsNone(p.evaluate('SongLeaderStore.pendingSignOut()'))
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12'])
+        self.assertEqual(self.writes, ['A'])
+
+    def test_undo_during_service_survives_reload_after_ack(self):
+        self.seed(favorites=['12'])
+        p, q = self.device(), self.device()
+        click(q, 'darkModeToggle')
+        sync(q)
+        favorite(p, '15')
+        p.evaluate('window.pauseAck = true')
+        click(p, 'cloudSyncNowBtn')
+        p.wait_for_function('!!window.resumeAck')
+        favorite(p, '15')
+        p.evaluate('SongLeaderCloudBridge.inService = () => true; resumeAck()')
+        p.wait_for_function(READY)
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], ['12'])
+        self.assertFalse(p.evaluate(PAYLOAD)['darkMode'])
+        p.reload()
+        p.wait_for_function(READY)
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12'])
+        self.assertTrue(p.evaluate(PAYLOAD)['darkMode'])
+
+    def test_retry_cannot_delete_a_new_generation(self):
+        self.seed(favorites=['12'])
+        p, q = self.device(), self.device()
+        p.evaluate('window.disconnected = true')
+        sync(p, 'cloudDeleteBtn')
+        sync(q, 'cloudDeleteBtn')
+        sync(q)
+        sync(q, 'resumeCloudBtn')
+        fresh = copy.deepcopy(self.cloud['A'])
+        p.evaluate('window.disconnected = false')
+        sync(p, 'cloudDeleteBtn')
+        self.assertIn('Deletion canceled', p.inner_text('#cloudSyncStatus'))
+        self.assertEqual(self.cloud['A'], fresh)
+
+    def test_tab_closed_after_commit_preserves_unconfirmed_changes(self):
+        self.seed(favorites=['12'])
+        p = self.device()
+        favorite(p, '15')
+        p.evaluate('window.pauseAck = true')
+        click(p, 'cloudSyncNowBtn')
+        p.wait_for_function('!!window.resumeAck')
+        favorite(p, '18')
+        p.reload()
+        p.wait_for_function(READY)
+        self.assertIn('interrupted', p.inner_text('#cloudSyncStatus'))
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], ['12', '15', '18'])
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12', '15'])
+        sync(p, 'useDeviceBtn')
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12', '15', '18'])
+
+    def test_guest_claim_requires_fresh_consent(self):
+        p = self.device(guest={'pftl_favorites_v1': '[12]'}, prompt=True)
+        p.evaluate('localStorage.pftl_favorites_v1 = "[12, 15]"')
+        p.locator('dialog [value=move]').click()
+        p.wait_for_function('guestLibraryDialog.open && guestLibrarySummary.textContent.includes("2 favorites")')
+        self.assertEqual(self.writes, [])
+        self.assertIsNone(p.evaluate('SongLeaderStore.uid'))
+        self.assertEqual(p.evaluate('localStorage.pftl_favorites_v1'), '[12, 15]')
+
+    def test_unknown_backup_and_damaged_local_never_upload_defaults(self):
+        self.cloud['A'] = dict(LEGACY, data={}, version=99)
+        p = self.device()
+        self.assertIn('Unrecognized', p.inner_text('#cloudSyncStatus'))
+        self.assertEqual(self.writes, [])
+        q = self.device(uid='', guest={'pftl_setlists_v1': 'null'})
+        self.assertFalse(q.evaluate('libraryWarning.hidden'))
+        self.assertFalse(q.evaluate('SongLeaderStore.current()'))
+        self.assertEqual(q.evaluate('localStorage.pftl_setlists_v1'), 'null')
+        self.assertEqual(self.writes, [])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

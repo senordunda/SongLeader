@@ -129,7 +129,7 @@
 
       <h2>2. Information We Collect and How It Is Used</h2>
       <p>
-        <strong>Local Device Storage (Default):</strong> You can use Song Leader without creating an account or signing in. All user-created preferences—including favorite hymns, custom tags, "Don't Sing" flags, personal notes, key transpositions, starting pitch selections, worship setlists, singing history logs, and display preferences—are stored locally in your web browser's <code>localStorage</code> and cache on your device.
+        <strong>Local Device Storage (Default):</strong> You can use Song Leader without creating an account or signing in. All user-created preferences—including favorite hymns, custom tags, "Don't Sing" flags, personal notes, key transpositions, starting pitch selections, worship setlists, singing history logs, and display preferences—are stored locally in your web browser's <code>localStorage</code> and cache on your device. Guest data and signed-in libraries are stored separately. The most recently active library can reopen offline. Signing out returns to the guest library and leaves the account copy in this browser. A separate local copy of the last synced state supports comparison. Resolving a conflict can keep one previous copy here for recovery. These copies share the browser’s storage and are accessible to someone who controls that browser profile. Use separate browser profiles on a shared device.
       </p>
       <p>
         <strong>Google Sign-In &amp; Cloud Backup (Optional):</strong> If you choose to enable Cloud Backup &amp; Sync under <em>Settings &rarr; Cloud Backup &amp; Sync</em>, Song Leader requests basic Google OAuth sign-in scopes (<code>openid</code>, <code>email</code>, and <code>profile</code>) through Google Firebase Authentication to identify your account, and stores your personal Song Leader library JSON backup in Google Cloud Firestore so you can synchronize your own setlists, history, and notes across your personal devices.
@@ -152,7 +152,7 @@
 
       <h2>4. Data Security and Retention</h2>
       <p>
-        All communication between Song Leader and Firebase services is encrypted in transit via HTTPS/TLS. Cloud Firestore access is protected by strict server-side security rules ensuring that only the authenticated user matching the account UID can read, write, or delete their backup document. Your cloud backup is retained only as long as you maintain your account or until you delete it.
+        All communication between Song Leader and Firebase services is encrypted in transit via HTTPS/TLS. Song Leader associates a cloud library with your Firebase user ID. Sync compares revisions and keeps a record of the current backup generation. After a confirmed cloud deletion, a marker associated with that user ID remains in Firestore to prevent an old device from restoring deleted data. The marker contains the application and format identifiers, deletion status, generation, revision and server timestamp. It contains no library entries.
       </p>
 
       <h2>5. Third-Party Services</h2>
@@ -170,8 +170,8 @@
       <h2>6. Your Rights: Exporting and Deleting Your Data</h2>
       <ul>
         <li><strong>Exporting Data:</strong> You may download a complete copy of your data in JSON format at any time via <em>Settings &rarr; Export Backup (.json)</em>.</li>
-        <li><strong>Deleting Local Data:</strong> You may erase all data stored on your device at any time via <em>Settings &rarr; Reset All Personal Data</em>.</li>
-        <li><strong>Deleting Cloud Data &amp; Revoking Access:</strong> While signed in, you may permanently delete your cloud backup at any time via <em>Settings &rarr; Delete Cloud Data</em>. You may also revoke Song Leader's access to your Google account at any time from your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a> page, or email <a href="mailto:help@songleaderapp.com">help@songleaderapp.com</a> to request complete deletion of your authentication record.</li>
+        <li><strong>Deleting Local Data:</strong> In <em>Settings &rarr; Data &amp; Backup</em>, a device reset clears personal entries, saved roles, the custom template and any previous recovery copy for the current library. Display and hymnal preferences remain. Cloud sync pauses for that account on this device. To remove all libraries and caches from this browser, clear site data for Song Leader after exporting any changes you want to keep.</li>
+        <li><strong>Deleting Cloud Data &amp; Revoking Access:</strong> While signed in and online, use <em>Settings &rarr; Data &amp; Backup &rarr; Delete Cloud Data</em> to remove your library from the active cloud document. Wait for confirmation. This leaves the deletion marker described above and keeps device copies. Re-enabling backup uploads the chosen device’s library again. You may also revoke Song Leader's access to your Google account at any time from your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a> page, or email <a href="mailto:help@songleaderapp.com">help@songleaderapp.com</a> to request complete deletion of your authentication record.</li>
       </ul>
 
       <h2>7. Contact Information</h2>

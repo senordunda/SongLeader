@@ -11,6 +11,8 @@
 (() => {
   "use strict";
 
+  const profiles = window.SongLeaderStore;
+  const libraryStorage = profiles.storage;
   const STORAGE_KEYS = {
     TRANSPOSITIONS: "pftl_transpositions_v1",
     SHOW_SUPPLEMENT: "pftl_show_supplement_v1",
@@ -218,13 +220,13 @@
     const modal = document.getElementById("onboardingModal");
     if (modal) modal.classList.add("hidden");
     try {
-      localStorage.setItem(ONBOARDING_KEY, "1");
+      libraryStorage.setItem(ONBOARDING_KEY, "1");
     } catch (_) {}
   }
 
   function maybeShowOnboarding() {
     try {
-      if (localStorage.getItem(ONBOARDING_KEY)) return;
+      if (libraryStorage.getItem(ONBOARDING_KEY)) return;
     } catch (_) {
       return;
     }
@@ -409,12 +411,29 @@
   // =========================================================================
   const pitchPipe = new PitchPipe();
 
+  // Validate before the first render as well as during cloud reconciliation.
+  // Legacy song IDs must have the same representation in editors and backups.
+  const storedFields = {
+    [STORAGE_KEYS.ENABLED_HYMNALS]: "enabledHymnals",
+    [STORAGE_KEYS.TRANSPOSITIONS]: "transpositions",
+    [STORAGE_KEYS.MANUAL_KEYS]: "manualKeys",
+    [STORAGE_KEYS.START_NOTES]: "startNotes",
+    [STORAGE_KEYS.FAVORITES]: "favorites",
+    [STORAGE_KEYS.CUSTOM_TAGS]: "customTags",
+    [STORAGE_KEYS.DONT_SING]: "dontSing",
+    [STORAGE_KEYS.NOTES]: "notes",
+    [STORAGE_KEYS.SETLISTS]: "setlists",
+    [STORAGE_KEYS.HISTORY]: "history",
+    [STORAGE_KEYS.CUSTOM_SONG_ROLES]: "customSongRoles",
+    [STORAGE_KEYS.HIDDEN_DEFAULT_ROLES]: "hiddenDefaultRoles",
+    [STORAGE_KEYS.QUICK_BUILD_TEMPLATE]: "quickBuildTemplate",
+  };
   const state = {
     bookCache: new Map(), // bookId -> prepared hymn array
     hymns: [],            // active books' hymns
     hymnMap: new Map(),   // all loaded hymns by id (including background-loaded for Setlists/History)
-    primaryHymnal: HYMNALS[localStorage.getItem(STORAGE_KEYS.PRIMARY_HYMNAL)] ? localStorage.getItem(STORAGE_KEYS.PRIMARY_HYMNAL) : "pftl",
-    multiBookMode: localStorage.getItem(STORAGE_KEYS.MULTI_BOOK) === "true",
+    primaryHymnal: HYMNALS[libraryStorage.getItem(STORAGE_KEYS.PRIMARY_HYMNAL)] ? libraryStorage.getItem(STORAGE_KEYS.PRIMARY_HYMNAL) : "pftl",
+    multiBookMode: libraryStorage.getItem(STORAGE_KEYS.MULTI_BOOK) === "true",
     enabledHymnals: loadJSON(STORAGE_KEYS.ENABLED_HYMNALS, ["pftl"]),
     activeBookFilter: "all",
     searchQuery: "",
@@ -427,18 +446,18 @@
     activeBibleBook: "",
     activeRotationFilter: "", // "", "due90", "due60", "never"
     browseTab: "topics",
-    showSupplement: localStorage.getItem(STORAGE_KEYS.SHOW_SUPPLEMENT) === "true",
-    darkMode: localStorage.getItem(STORAGE_KEYS.DARK_MODE) === "true",
-    keepAwake: localStorage.getItem(STORAGE_KEYS.WAKE_LOCK) !== "false",
+    showSupplement: libraryStorage.getItem(STORAGE_KEYS.SHOW_SUPPLEMENT) === "true",
+    darkMode: libraryStorage.getItem(STORAGE_KEYS.DARK_MODE) === "true",
+    keepAwake: libraryStorage.getItem(STORAGE_KEYS.WAKE_LOCK) !== "false",
     wakeLockSentinel: null,
-    bibleVersion: normalizeBibleVersion(localStorage.getItem(STORAGE_KEYS.BIBLE_VERSION) || "KJV"),
-    readability: localStorage.getItem(STORAGE_KEYS.READABILITY) === "large" ? "large" : "small",
-    startNoteDisplay: localStorage.getItem(STORAGE_KEYS.START_NOTE_DISPLAY) === "numbers" ? "numbers" : "solfege",
+    bibleVersion: normalizeBibleVersion(libraryStorage.getItem(STORAGE_KEYS.BIBLE_VERSION) || "KJV"),
+    readability: libraryStorage.getItem(STORAGE_KEYS.READABILITY) === "large" ? "large" : "small",
+    startNoteDisplay: libraryStorage.getItem(STORAGE_KEYS.START_NOTE_DISPLAY) === "numbers" ? "numbers" : "solfege",
     activeTab: "hymnal",
     selectedId: null,
-    hideSearchFooter: localStorage.getItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER) === "true",
-    hideDontSing: localStorage.getItem(STORAGE_KEYS.HIDE_DONT_SING) === "true",
-    hideTopicFilters: localStorage.getItem(STORAGE_KEYS.HIDE_TOPIC_FILTERS) === "true",
+    hideSearchFooter: libraryStorage.getItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER) === "true",
+    hideDontSing: libraryStorage.getItem(STORAGE_KEYS.HIDE_DONT_SING) === "true",
+    hideTopicFilters: libraryStorage.getItem(STORAGE_KEYS.HIDE_TOPIC_FILTERS) === "true",
 
     // Persisted user data
     transpositions: loadJSON(STORAGE_KEYS.TRANSPOSITIONS, {}),
@@ -458,7 +477,7 @@
     activeSetlistId: null,
     setlistSettingsOpen: false,
     editingCustomRoleIndex: -1,
-    worshipElementsEnabled: localStorage.getItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED) === "true",
+    worshipElementsEnabled: libraryStorage.getItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED) === "true",
     customSongRoles: loadJSON(STORAGE_KEYS.CUSTOM_SONG_ROLES, []).filter((r) => typeof r === "string" && r.trim()).slice(0, MAX_CUSTOM_ROLES),
     hiddenDefaultRoles: loadJSON(STORAGE_KEYS.HIDDEN_DEFAULT_ROLES, []).filter((r) => typeof r === "string"),
     runner: null, // { setlistId, index }
@@ -855,16 +874,20 @@
 
   function loadJSON(key, fallback) {
     try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      const raw = libraryStorage.getItem(key);
+      if (raw === null) return fallback;
+      const field = storedFields[key];
+      const parsed = JSON.parse(raw);
+      return window.SongLeaderMerge.normalize({ [field]: parsed }, window.SongLeaderPlan.defaults)[field];
     } catch (_) {
+      profiles.damaged();
       return fallback;
     }
   }
 
   function saveJSON(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      libraryStorage.setItem(key, JSON.stringify(value));
     } catch (_) {}
   }
 
@@ -2685,7 +2708,7 @@ Add it to this songlist anyway?`
   }
 
   function saveSetlistSettings() {
-    localStorage.setItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED, String(state.worshipElementsEnabled));
+    libraryStorage.setItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED, String(state.worshipElementsEnabled));
     saveJSON(STORAGE_KEYS.CUSTOM_SONG_ROLES, state.customSongRoles);
     saveJSON(STORAGE_KEYS.HIDDEN_DEFAULT_ROLES, state.hiddenDefaultRoles);
     syncRoleDropdowns();
@@ -3937,6 +3960,7 @@ let qbLastQueryKey = "";
     if (!state.runner) return;
     closeFullscreen();
     state.runner = null;
+    window.SongLeaderCloud?.afterService?.();
     el.detailContent.classList.remove("in-service");
     el.setlistRunnerBar.classList.add("hidden");
     el.runnerHymnal.classList.add("hidden");
@@ -4228,6 +4252,7 @@ let qbLastQueryKey = "";
     el.finishServiceModal.classList.add("hidden");
     serviceReview?.trigger?.focus();
     serviceReview = null;
+    window.SongLeaderCloud?.afterService?.();
   }
 
   function saveFinishService() {
@@ -4367,7 +4392,11 @@ let qbLastQueryKey = "";
       const heading = document.createElement("div");
       heading.className = "history-date-heading";
       const rec = formatRecency(dateISO);
-      heading.innerHTML = `<span>${formatDisplayDate(dateISO)}</span><span>${rec ? rec.text : ""}</span>`;
+      const dayLabel = document.createElement("span");
+      dayLabel.textContent = formatDisplayDate(dateISO);
+      const recencyLabel = document.createElement("span");
+      recencyLabel.textContent = rec ? rec.text : "";
+      heading.append(dayLabel, recencyLabel);
       groupDiv.appendChild(heading);
 
       entries.forEach((entry) => {
@@ -5340,17 +5369,17 @@ let qbLastQueryKey = "";
 
     if (typeof d.hideSearchFooter === "boolean") {
              state.hideSearchFooter = d.hideSearchFooter;
-             localStorage.setItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER, String(state.hideSearchFooter));
+             libraryStorage.setItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER, String(state.hideSearchFooter));
              applySearchFooterVisibility();
            }
     if (typeof d.hideDontSing === "boolean") {
       state.hideDontSing = d.hideDontSing;
-      localStorage.setItem(STORAGE_KEYS.HIDE_DONT_SING, String(state.hideDontSing));
+      libraryStorage.setItem(STORAGE_KEYS.HIDE_DONT_SING, String(state.hideDontSing));
       if (el.hideDontSingToggle) el.hideDontSingToggle.checked = state.hideDontSing;
     }
     if (typeof d.hideTopicFilters === "boolean") {
       state.hideTopicFilters = d.hideTopicFilters;
-      localStorage.setItem(STORAGE_KEYS.HIDE_TOPIC_FILTERS, String(state.hideTopicFilters));
+      libraryStorage.setItem(STORAGE_KEYS.HIDE_TOPIC_FILTERS, String(state.hideTopicFilters));
       applyHideTopicFilters();
     }
 
@@ -5385,7 +5414,7 @@ let qbLastQueryKey = "";
     if (typeof d.keepAwake === "boolean") {
       state.keepAwake = d.keepAwake;
       if (el.wakeLockToggle) el.wakeLockToggle.checked = state.keepAwake;
-      localStorage.setItem(STORAGE_KEYS.WAKE_LOCK, String(state.keepAwake));
+      libraryStorage.setItem(STORAGE_KEYS.WAKE_LOCK, String(state.keepAwake));
     }
     if (Array.isArray(d.setlists)) {
       state.setlists = d.setlists;
@@ -5398,40 +5427,40 @@ let qbLastQueryKey = "";
     if (typeof d.showSupplement === "boolean") {
       state.showSupplement = d.showSupplement;
       if (el.showSupplementToggle) el.showSupplementToggle.checked = state.showSupplement;
-      localStorage.setItem(STORAGE_KEYS.SHOW_SUPPLEMENT, String(state.showSupplement));
+      libraryStorage.setItem(STORAGE_KEYS.SHOW_SUPPLEMENT, String(state.showSupplement));
     }
     if (typeof d.hideDontSing === "boolean") {
              state.hideDontSing = d.hideDontSing;
-             localStorage.setItem(STORAGE_KEYS.HIDE_DONT_SING, String(state.hideDontSing));
+             libraryStorage.setItem(STORAGE_KEYS.HIDE_DONT_SING, String(state.hideDontSing));
              if (el.hideDontSingToggle) el.hideDontSingToggle.checked = state.hideDontSing;
           }
     if (typeof d.darkMode === "boolean") {
       state.darkMode = d.darkMode;
-      localStorage.setItem(STORAGE_KEYS.DARK_MODE, String(state.darkMode));
+      libraryStorage.setItem(STORAGE_KEYS.DARK_MODE, String(state.darkMode));
       applyTheme();
     }
     if (d.readability === "large" || d.readability === "small") {
       state.readability = d.readability;
-      localStorage.setItem(STORAGE_KEYS.READABILITY, state.readability);
+      libraryStorage.setItem(STORAGE_KEYS.READABILITY, state.readability);
       applyReadability();
     }
     if (d.startNoteDisplay === "numbers" || d.startNoteDisplay === "solfege") {
       state.startNoteDisplay = d.startNoteDisplay;
       if (el.startNoteDisplaySelect) el.startNoteDisplaySelect.value = state.startNoteDisplay;
-      localStorage.setItem(STORAGE_KEYS.START_NOTE_DISPLAY, state.startNoteDisplay);
+      libraryStorage.setItem(STORAGE_KEYS.START_NOTE_DISPLAY, state.startNoteDisplay);
     }
     if (typeof d.bibleVersion === "string" && d.bibleVersion.trim()) {
       state.bibleVersion = normalizeBibleVersion(d.bibleVersion);
       if (el.bibleVersionSelect) el.bibleVersionSelect.value = state.bibleVersion;
-      localStorage.setItem(STORAGE_KEYS.BIBLE_VERSION, state.bibleVersion);
+      libraryStorage.setItem(STORAGE_KEYS.BIBLE_VERSION, state.bibleVersion);
     }
     if (typeof d.primaryHymnal === "string" && HYMNALS[d.primaryHymnal]) {
       state.primaryHymnal = d.primaryHymnal;
-      localStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, state.primaryHymnal);
+      libraryStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, state.primaryHymnal);
     }
     if (typeof d.multiBookMode === "boolean") {
       state.multiBookMode = d.multiBookMode;
-      localStorage.setItem(STORAGE_KEYS.MULTI_BOOK, String(state.multiBookMode));
+      libraryStorage.setItem(STORAGE_KEYS.MULTI_BOOK, String(state.multiBookMode));
     }
     if (Array.isArray(d.enabledHymnals) && d.enabledHymnals.length > 0) {
       state.enabledHymnals = d.enabledHymnals.filter((id) => Boolean(HYMNALS[id]));
@@ -5439,7 +5468,7 @@ let qbLastQueryKey = "";
     }
     if (typeof d.worshipElementsEnabled === "boolean") {
       state.worshipElementsEnabled = d.worshipElementsEnabled;
-      localStorage.setItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED, String(state.worshipElementsEnabled));
+      libraryStorage.setItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED, String(state.worshipElementsEnabled));
     }
     if (Array.isArray(d.customSongRoles)) {
       state.customSongRoles = d.customSongRoles.filter((r) => typeof r === "string" && r.trim()).slice(0, MAX_CUSTOM_ROLES);
@@ -5586,8 +5615,16 @@ let qbLastQueryKey = "";
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        const d = parsed && parsed.data ? parsed.data : parsed;
+        const wrapped = parsed && Object.hasOwn(parsed, "data");
+        if (wrapped && ((parsed.app && parsed.app !== "pftl-song-leader") ||
+            (parsed.version != null && ![1, 2].includes(parsed.version)))) {
+          throw new Error("This backup needs a different version of Song Leader.");
+        }
+        const raw = wrapped ? parsed.data : parsed;
+        if (!raw || !Object.keys(raw).length) throw new Error("Empty backup");
+        const d = window.SongLeaderMerge.normalize(raw, buildBackupPayload().data);
         applyBackupData(d, { notifyCloud: true });
+        syncActiveBooks();
         showBackupStatus("Backup restored successfully!");
       } catch (err) {
         showBackupStatus("Import failed: " + err.message);
@@ -5598,10 +5635,17 @@ let qbLastQueryKey = "";
 
   function resetAllPersonalData() {
     const ok = window.confirm(
-      "Clear all Favorites, Custom Tags, Don't Sing flags, Personal Notes, Transpositions, Songlists, and Singing History on this device? This cannot be undone unless you exported a backup."
+      "Clear all Favorites, Custom Tags, Don't Sing flags, Personal Notes, Transpositions, Songlists, and Singing History on this device? Cloud sync will pause for this account. Cloud data stays intact. Export a backup first if you may need these local changes."
     );
     if (!ok) return;
 
+    try {
+      profiles.pauseForReset();
+      window.SongLeaderCloud?.onLocalReset?.();
+    } catch {
+      showBackupStatus("Could not pause sync. No personal data was reset.");
+      return;
+    }
     state.favorites = new Set();
     state.customTags = {};
     state.dontSing = {};
@@ -5615,6 +5659,8 @@ let qbLastQueryKey = "";
     state.worshipElementsEnabled = false;
     state.customSongRoles = [];
     state.hiddenDefaultRoles = [];
+    state.quickBuildTemplate = [...window.SongLeaderPlan.defaults.quickBuildTemplate];
+    saveJSON(STORAGE_KEYS.QUICK_BUILD_TEMPLATE, state.quickBuildTemplate);
     exitRunner();
 
     saveJSON(STORAGE_KEYS.FAVORITES, []);
@@ -5626,7 +5672,7 @@ let qbLastQueryKey = "";
     saveJSON(STORAGE_KEYS.START_NOTES, {});
     saveJSON(STORAGE_KEYS.SETLISTS, []);
     saveJSON(STORAGE_KEYS.HISTORY, []);
-    localStorage.setItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED, "false");
+    libraryStorage.setItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED, "false");
     saveJSON(STORAGE_KEYS.CUSTOM_SONG_ROLES, []);
     saveJSON(STORAGE_KEYS.HIDDEN_DEFAULT_ROLES, []);
     syncRoleDropdowns();
@@ -5641,7 +5687,7 @@ let qbLastQueryKey = "";
       renderPersonalUI(state.hymnMap.get(state.selectedId));
       updatePitchUI();
     }
-    showBackupStatus("All personal data has been reset.");
+    showBackupStatus(profiles.current() ? "Personal data reset on this device." : "Reset incomplete. Check browser storage.");
   }
 
   // =========================================================================
@@ -6130,6 +6176,10 @@ window.addEventListener("appinstalled", () => {
     el.setlistDateInput.addEventListener("change", () => {
       const sl = getSetlistById(state.activeSetlistId);
       if (!sl) return;
+      if (!el.setlistDateInput.reportValidity()) {
+        el.setlistDateInput.value = sl.date;
+        return;
+      }
       sl.date = el.setlistDateInput.value;
       saveSetlists();
     });
@@ -6330,6 +6380,7 @@ window.addEventListener("appinstalled", () => {
        el.qbStatusMsg.classList.remove("hidden");
        return;
      }
+     if (!el.qbServiceDate.reportValidity()) return;
      const sl = createSetlist(el.qbServiceName.value, el.qbServiceDate.value);
      const notesParts = [];
      if (el.qbTopicSelect.value) notesParts.push(el.qbTopicSelect.value);
@@ -6433,7 +6484,7 @@ window.addEventListener("appinstalled", () => {
     el.primaryHymnalSelect.addEventListener("change", () => {
       state.primaryHymnal = el.primaryHymnalSelect.value;
       try {
-        localStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, state.primaryHymnal);
+        libraryStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, state.primaryHymnal);
         notifyCloudDataChanged();
       } catch (_) {}
       syncActiveBooks();
@@ -6446,7 +6497,7 @@ window.addEventListener("appinstalled", () => {
         saveJSON(STORAGE_KEYS.ENABLED_HYMNALS, state.enabledHymnals);
       }
       try {
-        localStorage.setItem(STORAGE_KEYS.MULTI_BOOK, String(state.multiBookMode));
+        libraryStorage.setItem(STORAGE_KEYS.MULTI_BOOK, String(state.multiBookMode));
         notifyCloudDataChanged();
       } catch (_) {}
       syncActiveBooks();
@@ -6477,7 +6528,7 @@ window.addEventListener("appinstalled", () => {
     el.darkModeToggle.addEventListener("change", () => {
       state.darkMode = el.darkModeToggle.checked;
       try {
-        localStorage.setItem(STORAGE_KEYS.DARK_MODE, String(state.darkMode));
+        libraryStorage.setItem(STORAGE_KEYS.DARK_MODE, String(state.darkMode));
         notifyCloudDataChanged();
       } catch (_) {}
       applyTheme();
@@ -6488,7 +6539,7 @@ window.addEventListener("appinstalled", () => {
       el.wakeLockToggle.addEventListener("change", () => {
         state.keepAwake = el.wakeLockToggle.checked;
         try {
-          localStorage.setItem(STORAGE_KEYS.WAKE_LOCK, String(state.keepAwake));
+          libraryStorage.setItem(STORAGE_KEYS.WAKE_LOCK, String(state.keepAwake));
           notifyCloudDataChanged();
         } catch (_) {}
         syncWakeLock();
@@ -6500,7 +6551,7 @@ window.addEventListener("appinstalled", () => {
     el.readabilitySelect.addEventListener("change", () => {
       state.readability = el.readabilitySelect.value === "large" ? "large" : "small";
       try {
-        localStorage.setItem(STORAGE_KEYS.READABILITY, state.readability);
+        libraryStorage.setItem(STORAGE_KEYS.READABILITY, state.readability);
         notifyCloudDataChanged();
       } catch (_) {}
       applyReadability();
@@ -6514,7 +6565,7 @@ window.addEventListener("appinstalled", () => {
       el.startNoteDisplaySelect.addEventListener("change", () => {
         state.startNoteDisplay = el.startNoteDisplaySelect.value === "numbers" ? "numbers" : "solfege";
         try {
-          localStorage.setItem(STORAGE_KEYS.START_NOTE_DISPLAY, state.startNoteDisplay);
+          libraryStorage.setItem(STORAGE_KEYS.START_NOTE_DISPLAY, state.startNoteDisplay);
           notifyCloudDataChanged();
         } catch (_) {}
         updatePitchUI();
@@ -6525,7 +6576,7 @@ window.addEventListener("appinstalled", () => {
     el.bibleVersionSelect.addEventListener("change", () => {
       state.bibleVersion = normalizeBibleVersion(el.bibleVersionSelect.value);
       try {
-        localStorage.setItem(STORAGE_KEYS.BIBLE_VERSION, state.bibleVersion);
+        libraryStorage.setItem(STORAGE_KEYS.BIBLE_VERSION, state.bibleVersion);
         notifyCloudDataChanged();
       } catch (_) {}
       if (state.selectedId && state.hymnMap.has(state.selectedId)) {
@@ -6537,7 +6588,7 @@ window.addEventListener("appinstalled", () => {
     el.showSupplementToggle.addEventListener("change", () => {
       state.showSupplement = el.showSupplementToggle.checked;
       try {
-        localStorage.setItem(STORAGE_KEYS.SHOW_SUPPLEMENT, String(state.showSupplement));
+        libraryStorage.setItem(STORAGE_KEYS.SHOW_SUPPLEMENT, String(state.showSupplement));
         notifyCloudDataChanged();
       } catch (_) {}
       updateHeaderSubtitle();
@@ -6844,7 +6895,7 @@ window.addEventListener("appinstalled", () => {
   el.hideSearchFooterToggle.addEventListener("change", () => {
     state.hideSearchFooter = el.hideSearchFooterToggle.checked;
     try {
-      localStorage.setItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER, String(state.hideSearchFooter));
+      libraryStorage.setItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER, String(state.hideSearchFooter));
     } catch (_) {}
     applySearchFooterVisibility();
     notifyCloudDataChanged();
@@ -6854,7 +6905,7 @@ window.addEventListener("appinstalled", () => {
       el.hideSearchFooterBtn.addEventListener("click", () => {
         state.hideSearchFooter = true;
         try {
-          localStorage.setItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER, "true");
+          libraryStorage.setItem(STORAGE_KEYS.HIDE_SEARCH_FOOTER, "true");
         } catch (_) {}
         applySearchFooterVisibility();
         notifyCloudDataChanged();
@@ -6866,7 +6917,7 @@ window.addEventListener("appinstalled", () => {
       el.hideDontSingToggle.addEventListener("change", () => {
         state.hideDontSing = el.hideDontSingToggle.checked;
         try {
-          localStorage.setItem(STORAGE_KEYS.HIDE_DONT_SING, String(state.hideDontSing));
+          libraryStorage.setItem(STORAGE_KEYS.HIDE_DONT_SING, String(state.hideDontSing));
         } catch (_) {}
         renderHymnList();
         updateHymnNavButtons();
@@ -6879,7 +6930,7 @@ window.addEventListener("appinstalled", () => {
       el.hideTopicFiltersToggle.addEventListener("change", () => {
         state.hideTopicFilters = el.hideTopicFiltersToggle.checked;
         try {
-          localStorage.setItem(STORAGE_KEYS.HIDE_TOPIC_FILTERS, String(state.hideTopicFilters));
+          libraryStorage.setItem(STORAGE_KEYS.HIDE_TOPIC_FILTERS, String(state.hideTopicFilters));
         } catch (_) {}
         applyHideTopicFilters();
         renderHymnList();
@@ -7073,12 +7124,12 @@ window.addEventListener("appinstalled", () => {
 
   function isFirstVisitUser() {
     try {
-      if (localStorage.getItem(STORAGE_KEYS.ONBOARDED) === "true") return false;
+      if (libraryStorage.getItem(STORAGE_KEYS.ONBOARDED) === "true") return false;
       // Treat existing returning users (who already have any saved pftl_ settings/data) as onboarded
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
+      for (let i = 0; i < libraryStorage.length; i++) {
+        const k = libraryStorage.key(i);
         if (k && k.startsWith("pftl_")) {
-          localStorage.setItem(STORAGE_KEYS.ONBOARDED, "true");
+          libraryStorage.setItem(STORAGE_KEYS.ONBOARDED, "true");
           return false;
         }
       }
@@ -7101,29 +7152,41 @@ window.addEventListener("appinstalled", () => {
     state.multiBookMode = false;
     state.enabledHymnals = [bookId];
     try {
-      localStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, bookId);
-      localStorage.setItem(STORAGE_KEYS.MULTI_BOOK, "false");
+      libraryStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, bookId);
+      libraryStorage.setItem(STORAGE_KEYS.MULTI_BOOK, "false");
       saveJSON(STORAGE_KEYS.ENABLED_HYMNALS, [bookId]);
-      localStorage.setItem(STORAGE_KEYS.ONBOARDED, "true");
+      libraryStorage.setItem(STORAGE_KEYS.ONBOARDED, "true");
     } catch (_) {}
     if (el.landingScreen) el.landingScreen.classList.add("hidden");
     await syncActiveBooks();
   }
 
-  window.SongLeaderCloudBridge = {
-      getBackupPayload: () => buildBackupPayload(),
-      hasMeaningfulLocalData: () =>
-        state.favorites.size > 0 ||
-        Object.keys(state.customTags).length > 0 ||
-        Object.keys(state.dontSing).length > 0 ||
-        Object.keys(state.notes).length > 0 ||
-        state.setlists.length > 0 ||
-        state.history.length > 0,
-      applyBackupData: async (d) => {
-        applyBackupData(d, { notifyCloud: false });
-        await syncActiveBooks();
-      },
+  // Firebase may be unavailable at cold start. Disconnect the local view
+  // immediately and finish the matching sign-out when authentication returns.
+  const guestButton = document.getElementById("leaveOfflineBtn");
+  if (profiles.uid) {
+    guestButton.classList.remove("hidden");
+    guestButton.onclick = () => {
+      if (!confirm("Return to the guest library now? Your account copy stays on this device. Reopen online to finish signing out of Google in Song Leader.")) return;
+      try { profiles.leaveOffline(); }
+      catch { alert("Could not switch libraries. Reconnect and sign out before sharing this device."); }
     };
+  } else if (profiles.pendingSignOut()) {
+    document.getElementById("cloudAvailability").textContent = "Using the guest library. Reopen online to finish signing out.";
+  }
+
+  window.SongLeaderCloudBridge = {
+    getBackupPayload: buildBackupPayload,
+    guestKeys: [...Object.values(STORAGE_KEYS), ONBOARDING_KEY],
+    inService: () => Boolean(state.runner || serviceReview),
+    applyCloudData(data, checkpoint) {
+      const before = buildBackupPayload().data;
+      profiles.batch(checkpoint,
+        () => applyBackupData(data, { notifyCloud: false }),
+        () => applyBackupData(before, { notifyCloud: false }));
+      return syncActiveBooks();
+    },
+  };
 
   async function init() {
     applyTheme();
@@ -7157,10 +7220,10 @@ window.addEventListener("appinstalled", () => {
     state.multiBookMode = false;
     state.enabledHymnals = [bookId];
     try {
-      localStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, bookId);
-      localStorage.setItem(STORAGE_KEYS.MULTI_BOOK, "false");
+      libraryStorage.setItem(STORAGE_KEYS.PRIMARY_HYMNAL, bookId);
+      libraryStorage.setItem(STORAGE_KEYS.MULTI_BOOK, "false");
       saveJSON(STORAGE_KEYS.ENABLED_HYMNALS, [bookId]);
-      localStorage.setItem(STORAGE_KEYS.ONBOARDED, "true");
+      libraryStorage.setItem(STORAGE_KEYS.ONBOARDED, "true");
     } catch (_) {}
     if (el.landingScreen) el.landingScreen.classList.add("hidden");
     await syncActiveBooks();

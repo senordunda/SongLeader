@@ -1,12 +1,15 @@
-const CACHE_NAME = 'songleader-core-v64';
+const CACHE_NAME = 'songleader-core-v65';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=63',
-  './app.js?v=64',
+  './styles.css?v=65',
+  './library-store.js?v=65',
+  './library-merge.js?v=65',
+  './cloud-plan.js?v=65',
+  './app.js?v=65',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -16,7 +19,7 @@ const CORE_ASSETS = [
   './sfp_hymns.json',
   './sotc_hymns.json',
   './ss_hymns.json',
-  './cloud-sync.js',
+  './cloud-sync.js?v=65',
   './cgsh_hymns.json',
   './sc21_hymns.json',
   './sfwp_hymns.json',
@@ -40,7 +43,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME && key !== SHEET_MUSIC_CACHE)
+          .filter((key) => key.startsWith('songleader-core-') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     )
