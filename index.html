@@ -209,18 +209,8 @@
           </div>
         </div>
 
-        <!-- Local file load fallback notice (shown only if fetch fails) -->
-        <div id="loadErrorBanner" class="notice-banner notice-error hidden">
-          <p class="notice-title">Could not automatically load <code>pftl_hymns.json</code></p>
-          <p class="notice-body">
-            If you opened <code>index.html</code> directly from your file explorer, run a local server
-            (<code>python -m http.server 8000</code>) or select your <code>pftl_hymns.json</code> file below:
-          </p>
-          <label class="btn-secondary file-picker-label">
-            Choose pftl_hymns.json
-            <input type="file" id="manualJsonInput" accept=".json,application/json" hidden />
-          </label>
-        </div>
+        <div id="loadErrorBanner" class="notice-banner notice-error hidden" aria-live="polite"
+             style="max-height: 35vh; overflow-y: auto;"></div>
 
         <div id="resultsSummary" class="results-summary" aria-live="polite"></div>
 
@@ -1600,7 +1590,7 @@
 </div>
 
   <script src="vendor/soundfont-player.min.js"></script>
-  <script src="app.js?v=63"></script>
+  <script src="app.js?v=64"></script>
   <script type="module" src="cloud-sync.js"></script>
   
 </body>

@@ -522,7 +522,6 @@
     hymnList: document.getElementById("hymnList"),
     emptyState: document.getElementById("emptyState"),
     loadErrorBanner: document.getElementById("loadErrorBanner"),
-    manualJsonInput: document.getElementById("manualJsonInput"),
     listLegalFooter: document.querySelector(".list-legal-footer"),
     hideSearchFooterToggle: document.getElementById("hideSearchFooterToggle"),
     hideSearchFooterBtn: document.getElementById("hideSearchFooterBtn"),
@@ -1928,15 +1927,34 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     el.lyricsGroup.classList.remove("hidden");
   }
 
+  const bookRequests = new Map();
+  const failedBooks = new Set();
+  let bookSelection = 0;
+
   async function loadBook(bookId) {
     if (state.bookCache.has(bookId)) return state.bookCache.get(bookId);
+    if (bookRequests.has(bookId)) return bookRequests.get(bookId);
     const meta = HYMNALS[bookId];
-    if (!meta) return [];
-    const resp = await fetch(meta.file, { cache: "no-cache" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${meta.file}`);
-    const data = await resp.json();
-    if (!Array.isArray(data)) throw new Error(`Expected array in ${meta.file}`);
-    return prepareBookData(bookId, data);
+    if (!meta) throw new Error("Unknown hymnal");
+    const request = fetch(meta.file, { cache: "no-cache" }).then(async (resp) => {
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${meta.file}`);
+      const data = await resp.json();
+      // Verify every ID before writing either map. Only PFTL has unprefixed IDs.
+      const seen = new Set();
+      if (!Array.isArray(data) || !data.length) throw new Error(`Empty or invalid ${meta.file}`);
+      for (const row of data) {
+        const number = row?.number_str;
+        const expected = bookId === "pftl" ? number : `${bookId}:${number}`;
+        if (typeof number !== "string" || !number.trim() || number.includes(":") ||
+            row.id !== expected || seen.has(expected)) {
+          throw new Error(`Invalid or mismatched hymn ID in ${meta.file}`);
+        }
+        seen.add(expected);
+      }
+      return prepareBookData(bookId, data);
+    }).finally(() => bookRequests.delete(bookId));
+    bookRequests.set(bookId, request);
+    return request;
   }
 
   function getReferencedExternalBookIds() {
@@ -1950,50 +1968,75 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     return Array.from(needed).filter((id) => HYMNALS[id] && !state.bookCache.has(id));
   }
 
-  async function syncActiveBooks() {
-    const activeIds = getActiveBookIds();
-    updateHymnalSettingsUI();
-
-    try {
-      await Promise.all(activeIds.map((id) => loadBook(id)));
-      el.loadErrorBanner.classList.add("hidden");
-    } catch (err) {
-      console.error("Failed to load hymnal data:", err);
-      el.loadErrorBanner.classList.remove("hidden");
-    }
-
-    // Merge active books in consistent book order, sorted by number within each book
-    const combined = [];
-    HYMNAL_ORDER.forEach((id) => {
-      if (activeIds.includes(id) && state.bookCache.has(id)) {
-        combined.push(...state.bookCache.get(id));
-      }
-    });
-    state.hymns = combined;
-
-    rebuildLastSungMap();
-    refreshTagSelectorsAndStats();
-    renderHymnList();
-    renderSetlistsHome();
-    if (state.activeSetlistId) renderSetlistEditor();
-    renderHistoryTab();
-    updateHymnNavButtons();
-
-    // Background-load any other books referenced in saved Setlists or History
-    const extraIds = getReferencedExternalBookIds();
-    if (extraIds.length > 0) {
-      Promise.allSettled(extraIds.map((id) => loadBook(id))).then(() => {
-        renderSetlistsHome();
-        if (state.activeSetlistId) renderSetlistEditor();
-        renderHistoryTab();
-      });
+  function renderBookErrors(activeIds) {
+    const banner = el.loadErrorBanner;
+    banner.replaceChildren();
+    banner.classList.toggle("hidden", !failedBooks.size);
+    for (const id of failedBooks) {
+      const p = document.createElement("p");
+      p.className = "notice-title";
+      p.textContent = activeIds.includes(id)
+        ? `Couldn’t load ${HYMNALS[id].name}.`
+        : `Saved songs from ${HYMNALS[id].name} are unavailable.`;
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "btn-secondary";
+      retry.textContent = `Retry ${HYMNALS[id].code}`;
+      retry.setAttribute("aria-label", `Retry ${HYMNALS[id].code}, ${HYMNALS[id].name}`);
+      retry.addEventListener("click", () => syncActiveBooks(id));
+      banner.append(p, retry);
     }
   }
 
-  function prepareHymns(rawList) {
-    // Used by manual local JSON file picker fallback
-    prepareBookData(state.primaryHymnal, rawList);
-    syncActiveBooks();
+  async function syncActiveBooks(retryId = null) {
+    const selection = ++bookSelection;
+    const activeIds = getActiveBookIds();
+    const required = new Set([...activeIds, ...getReferencedExternalBookIds()]);
+    if (retryId) failedBooks.delete(retryId);
+    else failedBooks.clear();
+    for (const id of failedBooks) {
+      if (!required.has(id) || state.bookCache.has(id)) failedBooks.delete(id);
+    }
+    updateHymnalSettingsUI();
+    rebuildLastSungMap();
+    refreshTagSelectorsAndStats();
+
+    function renderAvailableBooks() {
+      if (selection !== bookSelection) return;
+      state.hymns = HYMNAL_ORDER.filter(id => activeIds.includes(id))
+        .flatMap(id => state.bookCache.get(id) || []);
+      const selected = state.hymnMap.get(state.selectedId);
+      if (selected) el.detailBookBadge.classList.toggle("hidden", !shouldShowBookBadgeForHymn(selected));
+      renderBookErrors(activeIds);
+      renderHymnList();
+      renderSetlistsHome();
+      if (state.activeSetlistId) renderSetlistEditor();
+      renderHistoryTab();
+      updateHymnNavButtons();
+    }
+
+    // Drop rows from deselected books immediately. Publish partial results while
+    // waiting for slower editions, without rebuilding the list for every response.
+    renderAvailableBooks();
+    let frame;
+    const missing = [...required].filter(id => !state.bookCache.has(id) && !failedBooks.has(id));
+    if (!missing.length) return;
+    await Promise.all(missing.map(async (id) => {
+      try {
+        await loadBook(id);
+      } catch (err) {
+        if (selection !== bookSelection) return;
+        failedBooks.add(id);
+        console.error(`Failed to load ${HYMNALS[id].name}:`, err);
+      }
+      if (selection !== bookSelection || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        renderAvailableBooks();
+      });
+    }));
+    if (frame) cancelAnimationFrame(frame);
+    renderAvailableBooks();
   }
 
   function attachLongPressFavorite(rowEl, hymn) {
@@ -2169,6 +2212,14 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
   }
 
   function renderHymnList() {
+    const scope = state.activeBookFilter === "all" ? getActiveBookIds() : [state.activeBookFilter];
+    if (!scope.some(id => state.bookCache.has(id))) {
+      el.hymnList.textContent = "";
+      el.emptyState.classList.add("hidden");
+      el.resultsSummary.textContent = scope.every(id => failedBooks.has(id))
+        ? "Hymnal unavailable" : "Loading hymnal…";
+      return;
+    }
     if (state.lyricsSearch && !pdLyricsCache) {
       el.hymnList.textContent = "";
       el.emptyState.classList.add("hidden");
@@ -2205,9 +2256,9 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     } else if (parts.length) {
       el.resultsSummary.textContent = `Showing ${list.length} songs · ${parts.join(" · ")}`;
     } else if (isMultiBookActive()) {
-      const codes = getActiveBookIds().map((id) => HYMNALS[id].code).join(", ");
+      const codes = scope.filter(id => state.bookCache.has(id)).map(id => HYMNALS[id].code).join(", ");
       el.resultsSummary.textContent = `Showing ${list.length} songs (${codes})`;
-    } else if (state.primaryHymnal === "pftl") {
+    } else if (scope[0] === "pftl") {
       const rangeLabel = state.showSupplement ? "1–990" : "1–900";
       el.resultsSummary.textContent = `Showing ${list.length} songs (${rangeLabel})`;
     } else {
@@ -5116,8 +5167,20 @@ let qbLastQueryKey = "";
         btn.title = `Open #${ref.num} in ${meta.name}`;
         btn.textContent = `${meta.code} #${ref.num}`;
         btn.addEventListener("click", async () => {
-          await loadBook(ref.book);
-          openSong(ref.id);
+          const selection = bookSelection;
+          try {
+            await loadBook(ref.book);
+          } catch (_) {
+            if (selection === bookSelection && state.selectedId === hymn.id) {
+              showToast(`Couldn’t load ${meta.name}. Tap the link to retry.`);
+            }
+            return;
+          }
+          if (selection !== bookSelection) return;
+          if (failedBooks.has(ref.book)) syncActiveBooks(ref.book);
+          if (state.selectedId === hymn.id && btn.isConnected && el.songDetailPane.classList.contains("mobile-open")) {
+            openSong(ref.id);
+          }
         });
         el.detailAlsoIn.appendChild(btn);
       });
@@ -6774,24 +6837,6 @@ window.addEventListener("appinstalled", () => {
         else if (el.quickBuildModal && !el.quickBuildModal.classList.contains("hidden")) closeQuickBuildModal();
         else if (lyricsRoute) backFromSong();
       }
-    });
-
-    el.manualJsonInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (Array.isArray(parsed)) {
-            el.loadErrorBanner.classList.add("hidden");
-            prepareHymns(parsed);
-          }
-        } catch (err) {
-          alert("Could not parse JSON file: " + err.message);
-        }
-      };
-      reader.readAsText(file);
     });
 
     if (el.hideSearchFooterToggle) {
