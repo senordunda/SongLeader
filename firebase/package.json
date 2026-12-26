@@ -1,0 +1,11 @@
+{
+  "name": "song-leader-rules-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test rules.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.14.1"
+  }
+}

@@ -1,0 +1,67 @@
+# Song Leader backup policy and emulator tests
+
+**Proposed policy for review.** The tested file is `firestore.rules`. The local test project has no production configuration. Merging these files does not publish a Firestore ruleset. The live rules, indexes, authorized domains, API restrictions and administrative permissions require separate verification.
+
+## Reproduce locally
+
+Run from this directory inside the checkout. The integration test imports the sibling application modules `../cloud-plan.js` and `../library-merge.js`. Use Node.js 22 or 24, npm, and a JDK compatible with the selected Firestore emulator. The recorded run used Node.js 24, JDK 21 and the official Firestore emulator 1.19.8 from the Firebase CLI 14.27.0 distribution manifest. Newer emulators may require a newer JDK. The pinned Web SDK matches the app under review. The test dependencies are separate from the PWA.
+
+```sh
+npm ci --ignore-scripts
+npx --yes firebase-tools@14.27.0 emulators:exec --config firebase.demo.json --only firestore --project demo-song-leader "npm test"
+```
+
+The CLI downloads any missing emulator files. No Firebase login, production project, service account, export or live user data is needed. Use an empty, disposable emulator. Tests load the local rules into its default database, create synthetic users and documents and leave cleanup to emulator shutdown. The runner refuses any `FIRESTORE_EMULATOR_HOST` other than `127.0.0.1:18080`. Authentication is simulated by the test SDK. If that port is occupied, stop the other emulator first.
+
+To reproduce the direct JAR launch used for verification, run the following in one terminal with the official JAR path in `FIRESTORE_JAR`. Stop the process after the test.
+
+```sh
+java -jar "$FIRESTORE_JAR" --host 127.0.0.1 --port 18080 --project_id demo-song-leader --single_project_mode --single_project_mode_error --rules firestore.rules
+```
+
+In another terminal in this directory, run the test against the same disposable emulator.
+
+```sh
+FIRESTORE_EMULATOR_HOST=127.0.0.1:18080 npm test
+```
+
+### Recorded local verification
+
+- All 11 test groups passed with zero skipped after a clean dependency install. The cases include authenticated and anonymous access, cross-account isolation, disallowed paths, all 25 exported fields, settings, migration, damaged payload removal, stale writes, deletion and re-enrollment. When two independent clients submitted the next revision, one succeeded and one received `permission-denied`.
+- The integration test calls the app's planner and merge code through Web SDK transactions. After a v2 migration, two clients read revision 1 together. Both edits survived at revision 3, including independent favorites, a setting and a note. A clean sync and a conflicting edit left the document untouched. Deleting at revision 4 and resuming at revision 5 prevented the old device from republishing its copy. This test uses synthetic authentication and local inputs. It does not exercise Google sign-in or browser storage.
+- In the emulator, a competing write sometimes receives `permission-denied` before the Web SDK can retry the transaction. The app can rerun a denied write once with a fresh read and a new merge decision. The test confirms that a lasting denial surfaces after that attempt and a denied read is never retried.
+- The SHA-256 of the tested rules was `e49cc390c6ebff619af3aecbebf79fac943ba18a3d6e2478b0740ff81a4cf979`.
+- The emulator JAR matched the official CLI manifest SHA-256 of `9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d`.
+
+## Contract
+
+Only the authenticated owner can get, create or update `users/{uid}/backups/main`. Listing, physical deletion, unrelated documents and subcollections have no grants. A successful write uses the app ID `pftl-song-leader`, version 3, a positive safe integer revision, a 32-character lowercase hexadecimal epoch, a status and a server timestamp equal to the request time. Active records also require the complete backup data map. A deletion marker retains metadata only.
+
+| Current document | Accepted write | Revision | Epoch |
+| --- | --- | --- | --- |
+| Absent | Active or deleted | 1 | New |
+| Recognized v2 | Active or deleted | 1 | New |
+| Active v3 | Active | Previous + 1 | Unchanged |
+| Active v3 | Deleted | Previous + 1 | Changed |
+| Deleted v3 | Active | Previous + 1 | Changed |
+| Deleted v3 | Deleted | Denied | No change |
+| Unknown envelope | Any | Denied | No change |
+
+V2 must have exactly `app`, `version`, `updatedAt` as a string, and `data`. An active upgrade requires an existing data map. Older v2 data can lack newer settings, so the client fills and validates them before writing. The owner can remove damaged data under a recognized envelope even when restoring the payload would fail.
+
+Rules check the final document, including field names, container types, settings and the allowed revision transition. Client code still validates nested entries, generates fresh random epochs, detects conflicts and asks for explicit re-enrollment. Rules can compare consecutive epochs but cannot prove randomness, a user gesture or a correct merge. Never remove the deletion marker as routine cleanup. Its presence distinguishes deletion from a first sign-in.
+
+## Verification before any approved release
+
+1. Capture the effective rules and index configuration for the intended project and database. Record the active release ID, date and recovery plan. Compare with this candidate. Inventory other consumers and overlapping grants. Replacing an entire ruleset can block unrelated apps, and an existing broader grant can bypass this document policy.
+2. Review IAM for servers and administrators, Authentication providers, authorized domains, API restrictions and App Check settings. Review any index exemptions for backup data against actual query requirements. These items need the deployed project configuration.
+3. Test in a separate, approved staging project with synthetic accounts on two devices. Confirm a v2 upgrade, settings-only round trip, concurrent edits, stale-session recovery, offline reconnect, account switch, deletion and deliberate re-enrollment. Inspect the stored marker for absence of the data field. Verify old clients cannot overwrite or remove v3 records.
+4. Coordinate the app and policy rollout. Strict v3 rules reject legacy writes and physical deletes, including from cached PWAs. Before enforcement, verify that affected users have a local export or recovery route. While waiting for matching rules, avoid enabling v3 writes against a permissive backend where old clients could still replace them. If validation fails, pause cloud writes and preserve both copies. Keep a recovery build that understands v3 and its markers.
+5. Record the approved rules hash, deployed release ID and post-release checks. Revisit the exact data keys and supported book and translation identifiers before adding Spanish catalogs or a synced interface language. Plan compatibility for older clients that cannot read new fields.
+
+## Firebase references
+
+- [Local emulator projects and configuration](https://firebase.google.com/docs/emulator-suite/connect_firestore)
+- [Security Rules unit testing](https://firebase.google.com/docs/rules/unit-tests)
+- [Field validation and server client limitations](https://firebase.google.com/docs/firestore/security/rules-fields)
+- [Request time and server timestamps](https://firebase.google.com/docs/reference/rules/rules.firestore.Request)

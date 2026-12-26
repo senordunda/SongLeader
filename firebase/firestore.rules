@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A direct lookup of one owner's backup is the only supported read.
+    match /users/{uid}/backups/main {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function exactKeys(record, fields) {
+        return record.keys().hasAll(fields) && record.keys().hasOnly(fields);
+      }
+
+      // Check every field exported by buildBackupPayload(). The client must
+      // also validate individual songs, IDs and entries within lists/maps.
+      function completeBackup(d) {
+        let books = ['pftl', 'sfp', 'hfw', 'ss', 'phss', 'sotc', 'cgsh', 'sc21', 'sfwp'];
+        return d is map && exactKeys(d, [
+          'favorites', 'customTags', 'dontSing', 'notes', 'transpositions',
+          'manualKeys', 'startNotes', 'startNoteDisplay', 'keepAwake',
+          'setlists', 'history', 'showSupplement', 'darkMode', 'readability',
+          'bibleVersion', 'primaryHymnal', 'multiBookMode', 'enabledHymnals',
+          'worshipElementsEnabled', 'customSongRoles', 'hiddenDefaultRoles',
+          'hideSearchFooter', 'hideDontSing', 'hideTopicFilters', 'quickBuildTemplate'
+        ])
+        && d.favorites is list && d.setlists is list && d.history is list
+        && d.customTags is map && d.dontSing is map && d.notes is map
+        && d.transpositions is map && d.manualKeys is map && d.startNotes is map
+        && d.startNoteDisplay in ['numbers', 'solfege']
+        && d.readability in ['small', 'large']
+        && d.keepAwake is bool && d.showSupplement is bool && d.darkMode is bool
+        && d.bibleVersion in ['KJV', 'ASV', 'NKJV', 'ESV', 'NASB']
+        && d.primaryHymnal in books
+        && d.multiBookMode is bool && d.enabledHymnals is list
+        && d.enabledHymnals.size() > 0 && d.enabledHymnals.hasOnly(books)
+        && d.enabledHymnals.size() == d.enabledHymnals.toSet().size()
+        && d.worshipElementsEnabled is bool && d.customSongRoles is list
+        && d.customSongRoles.size() <= 6 && d.hiddenDefaultRoles is list
+        && d.hideSearchFooter is bool && d.hideDontSing is bool
+        && d.hideTopicFilters is bool && d.quickBuildTemplate is list
+        && d.quickBuildTemplate.size() > 0;
+      }
+
+      function validV3(record, removingData) {
+        let meta = ['app', 'version', 'status', 'revision', 'epoch', 'updatedAt'];
+        return record.keys().hasAll(meta) && record.app == 'pftl-song-leader'
+          && record.version is int && record.version == 3
+          && record.updatedAt is timestamp
+          && record.revision is int && record.revision > 0 && record.revision <= 9007199254740991
+          && record.epoch is string && record.epoch.matches('^[0-9a-f]{32}$')
+          && ((record.status == 'deleted' && exactKeys(record, meta))
+            || (record.status == 'active' && exactKeys(record, meta.concat(['data']))
+               && (removingData || completeBackup(record.data))));
+      }
+
+      function validWrite(record) {
+        return validV3(record, false) && record.updatedAt == request.time;
+      }
+
+      // A v2 cloud document has an ISO string timestamp. Older clients can
+      // omit settings. Deletion must remain possible with corrupt v2 data.
+      function migrateV2(previous, next) {
+        return exactKeys(previous, ['app', 'version', 'updatedAt', 'data'])
+          && previous.version is int && previous.version == 2
+          && previous.app == 'pftl-song-leader'
+          && previous.updatedAt is string
+          && (next.status == 'deleted' || previous.data is map)
+          && next.revision == 1;
+      }
+
+      function advanceV3(previous, next) {
+        // Permit removal of damaged data under an intact v3 envelope.
+        return validV3(previous, next.status == 'deleted')
+          && next.revision == previous.revision + 1
+          && ((previous.status == 'active' && next.status == 'active'
+                 && next.epoch == previous.epoch)
+            || (previous.status != next.status && next.epoch != previous.epoch));
+      }
+
+      allow get: if owner();
+      allow create: if owner() && validWrite(request.resource.data)
+                    && request.resource.data.revision == 1;
+      allow update: if owner() && validWrite(request.resource.data)
+                    && (migrateV2(resource.data, request.resource.data)
+                        || advanceV3(resource.data, request.resource.data));
+      // Omitted operations and all other paths are denied by default.
+    }
+  }
+}
