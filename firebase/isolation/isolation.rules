@@ -90,7 +90,9 @@ service cloud.firestore {
 
       // Existing clients request main. After cutover they must get an error,
       // not a misleading empty restore or a v3 payload in unscoped storage.
-      allow get: if owner() && (name == 'v3'
+      // A clean v3 read must not restore one of two competing backups.
+      // The extra existence check applies only when the v3 document exists.
+      allow get: if owner() && ((name == 'v3' && (resource == null || !exists(legacy())))
         || (name == 'main' && !exists(current())
             && (resource == null || validSource(resource.data))));
 

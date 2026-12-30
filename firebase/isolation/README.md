@@ -16,13 +16,13 @@ Read `users/{uid}/backups/v3` first. When it exists, use the v3 planner directly
 | Only main holds a recognized v2 record | Validate and normalize. Review conflicting device data before any replacement. Create revision 1 and retire main in one transaction. | The owner must create a valid v3 record and delete main in the same commit. Failure preserves the old record. |
 | v2 owner explicitly deletes | Create a metadata-only v3 marker at revision 1 and retire main atomically. | A standalone legacy delete is denied. |
 | Only v3 exists | Read only v3. Retain revision, generation, conflict and deletion checks. | Old main reads and every legacy write fail. Physical deletion of v3 is denied. |
-| Unknown source envelope or both documents present | Stop migration and preserve both records for review. | An invalid source cannot be retired by this policy. With duplicate paths, main reads and updates to either document fail. A v3-only read cannot detect a hidden duplicate. |
+| Unknown source envelope or both documents present | Stop migration and preserve both records for review. | An invalid source cannot be retired by this policy. If both paths exist, the policy denies both reads and prevents changes to either document. An existing v3 read checks that main is absent. |
 
 The policy pairs `!existsAfter(legacy())` on v3 writes with a main deletion check requiring an absent v3 before the transaction and a new v3 revision 1 afterward. The v3 create rule independently validates the full record envelope, allowed fields and settings, and server timestamp. Only the authenticated owner can use either path. Collection listing is denied. The rules cannot prove that an owner chose the right copy, confirm a user gesture or validate all nested data. The app remains responsible for approval, normalization and preserving the displaced copy.
 
 ## Reproduce
 
-Use disposable local checkouts of the [tested draft](https://github.com/senordunda/SongLeader/commit/fab85b6d62b909c00fc957eac0091643ae5085d8) and the [v64 baseline](https://github.com/senordunda/SongLeader/commit/4058b62c8aba64dab5aa981fca92ee34e9de6be1). Set `CANDIDATE`, `V64`, `ISOLATION` and `FIRESTORE_JAR` to the absolute paths of those two roots, this directory and the official Firestore emulator 1.19.8 JAR. The rehearsal used Node 24, JDK 21 and Web SDK 10.14.1. It requires no Firebase login.
+Use the PR checkout containing these tests and a separate copy of the [v64 baseline](https://github.com/senordunda/SongLeader/commit/4058b62c8aba64dab5aa981fca92ee34e9de6be1). Set `CANDIDATE`, `V64`, `ISOLATION` and `FIRESTORE_JAR` to the absolute paths of those two roots, this directory and the official Firestore emulator 1.19.8 JAR. The rehearsal used Node 24, JDK 21 and Web SDK 10.14.1. It requires no Firebase login.
 
 Start the emulator in a dedicated terminal.
 
@@ -40,14 +40,45 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:18091 node "$ISOLATION/rehearse.cjs" "$CANDIDA
 
 The script replaces only this disposable emulator's policy during the freeze test. Stop the emulator afterward. The script uses the draft planner, merger and SDK, synthetic test identities and an extracted copy of the old sign-in coordinator. It omits the v64 Firebase initializer. It supplies server reads, an empty browser fixture and a recording restore callback.
 
-## Recorded result
+## Test the browser client locally
 
-All **nine test groups passed** on December 29, 2026. See [results.txt](results.txt) for the policy digest and checks. The old coordinator received a permission error and called no restore callback for an active, deleted or restarted v3 library. The test also held one first sync until a second client completed migration. The delayed transaction read v2, then v3 on retry. Both clients converged on the winner’s single revision. Standalone retirement, invalid successors, a failed companion write, an interrupted transaction and an emergency freeze all preserved the original records.
+[client.patch](client.patch) applies the proposed transaction to the browser coordinator in a temporary copy of the draft. A guard restricts this copy to the demo project and both local emulators. The ordinary phone preview still uses main. The runner verifies pinned Firebase SDK and emulator downloads, blocks external browser requests, ignores live configuration and starts disposable emulators on loopback ports 19099 and 18080. It requires Git, Node 24, Java 21, Python 3.10+ and Playwright. Run from a clean checkout with a virtual environment. Set CHROME to a local Chromium executable to use it instead of the Playwright download.
+
+```sh
+cd "$ISOLATION"
+npm install --prefix "$ISOLATION" --no-save --package-lock=false --ignore-scripts firebase-tools@14.27.0
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+python run.py "$CANDIDATE"
+```
+
+The Web SDK uses the Auth emulator to create two disposable identities. The test migrates a v2 fixture, denies the old read and restores the new library on a second browser. It simulates a duplicate left by a privileged process. Both a new browser and an existing one must refuse that state without applying data or advancing the checkpoint. The test then removes only its injected duplicate with a last-update precondition. It exercises synchronization, note conflicts, stale choices, deletion, re-enrollment, account switching and cleanup. Service workers are disabled in this test. A physical Google sign-in and installed app remain separate checks.
+
+## Preserve v3 records created on the old path
+
+[preserve-fixtures.cjs](preserve-fixtures.cjs) uses generated accounts, synthetic backups and an isolated deny-all policy. It accepts no live project, source path or user ID. Start another disposable emulator with the pinned JAR, for example the file in `.cache` after the browser test.
+
+```sh
+java -jar "$FIRESTORE_JAR" --host 127.0.0.1 --port 18092 --project_id demo-song-leader-preservation --single_project_mode --single_project_mode_error --rules "$ISOLATION/frozen.rules"
+```
+
+Run the following in a second terminal, then stop this emulator.
+
+```sh
+FIRESTORE_EMULATOR_HOST=127.0.0.1:18092 node "$ISOLATION/preserve-fixtures.cjs" "$CANDIDATE"
+```
+
+The test confirms that clients cannot read, write or delete either path before the synthetic move. A test-only privileged transaction compares both paths with a known inventory. It copies the original fields and retires the source together. The test verifies the entire result including the revision, epoch, original timestamp, library and absence of payload on deletion markers. A retry after a lost acknowledgement checks exact equality. Missing, duplicated, changed or invalid inputs stop the move. The test covers preservation of stored fields, not server-assigned document creation or update times. It provides no live migration command.
+
+## Results and cost
+
+The December 30, 2026 run used the [v66 application source](https://github.com/senordunda/SongLeader/commit/657d0277babe3f739f397f396f88f6b94f565a32). [Results](results.txt) include the tested rule and coordinator digests. All ten policy groups and five preservation groups passed, as did the independent browser exercise with the Web SDK. The first trial stopped during cleanup of the injected duplicate. The corrected harness uses the emulator commit endpoint with an update-time precondition and passed from a fresh start.
+
+The observed client read one v3 document and then one legacy document during first migration. It staged one creation and one removal together. A clean sync requested only v3 and left its contents and update time unchanged. These are SDK requests. Existing v3 reads now include a rule check for a surviving legacy document. That lookup, the other rule checks, retries and any applicable billing must be measured separately in staging. The draft size estimator still uses the two-byte longer main path, so it errs slightly high for this experiment.
 
 ## Before adopting the proposal
 
-- Integrate the path selection inside the existing Firestore transaction. Keep the live-session checks before and after each await, the interrupted-write checkpoint, legacy export on refusal, size guard, review and deletion protection. This demonstration omits the browser coordinator.
-- Check for prior same-path v3 records, including markers from earlier staging runs, before changing any environment. This design deliberately refuses to migrate them. Use a separately reviewed migration or a clean disposable fixture. Never drop a marker to make migration pass.
-- On a first sync, allow for a second document read, two writes during migration and additional rule-dependent lookups. Measure cost and latency in staging. If another client migrates between the two initial reads, the old read may be denied. Keep device data and retry with Sync Now starting at v3.
-- Test updated and cached clients together, including offline cold starts and shared-device sign-out. The old app can still read v2 before migration. After migration it reports a sync error and needs an update. Existing offline or cached copies remain on the device. A server rule cannot erase those copies.
-- Preserve unrelated live rules and account for privileged writers. Rehearse the emergency freeze across **both paths**. Resume the isolation policy and a compatible client after fixing any failure. Restoring the v64 writer could create a second conflicting backup. Never reverse a successful migration by copying a stale v2 export over live records.
+- Review how to move any existing same-path v3 library or marker before granting access on the new path. Stop on ambiguity. Verify an independent recovery point, preserve all original fields, compare both paths after any approved move and keep both inaccessible while reconciling an unexpected state. Do not discard markers.
+- Review and integrate the browser change and rules together in a separate staging trial. Preserve the session checks, review, recovery and size protections. If another device migrates between the first two reads, the second read may be denied. Preserve the local copy and restart the check at v3.
+- Exercise cached and updated clients together, including offline cold starts and shared-device sign-out. The old app can still read v2 before migration. Afterward it reports a sync error and needs an update. Existing offline copies remain on the device.
+- Preserve unrelated rules and account for privileged writers. Rehearse a freeze of both paths and recovery with a compatible client. Never restore the old writable adapter. Production remains subject to owner approval.

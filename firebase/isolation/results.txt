@@ -1,18 +1,85 @@
-Isolation policy SHA-256 c9dd7686edd18ec83bd3171232f54801f1bef3f3189d7446c6770ca5a3d19598
-✔ v64 reads only v2 before migration and receives no restore after atomic cutover (5609.665257ms)
-✔ standalone changes, malformed successors and failure in a third write roll back the whole batch (639.438972ms)
-✔ anonymous, wrong owner and cross-account migration cannot write either path (744.327316ms)
-✔ fresh accounts stay empty until edited and then write v3 only (1040.432861ms)
-✔ deleting v2 directly, deleting v3 and opting out before first backup retain isolated markers (2728.989549ms)
-✔ ambiguous first sync and unreadable legacy records stay untouched (644.502783ms)
-✔ overlapping first syncs converge on the single committed revision (279.448538ms)
-✔ unexpected same-path v3 or a duplicate legacy copy requires operator review (483.969557ms)
-✔ maintenance freeze preserves both migrated and pending accounts, then resumes forward (1740.241717ms)
-ℹ tests 9
+December 30, 2026  |  PR 46 local tests  |  v66 client 657d0277babe3f739f397f396f88f6b94f565a32
+
+Policy rehearsal
+Isolation policy SHA-256 2aecfc329b2e2da79280b134ae6a98d72e320996c12e8a73b811c806b57e40cc
+✔ v64 reads only v2 before migration and receives no restore after atomic cutover (6757.121464ms)
+✔ standalone changes, malformed successors and failure in a third write roll back the whole batch (889.721678ms)
+✔ anonymous, wrong owner and cross-account migration cannot write either path (852.739547ms)
+✔ fresh accounts stay empty until edited and then write v3 only (958.772851ms)
+✔ deleting v2 directly, deleting v3 and opting out before first backup retain isolated markers (2248.556391ms)
+✔ ambiguous first sync and unreadable legacy records stay untouched (1043.798706ms)
+✔ overlapping first syncs converge on the single committed revision (370.669227ms)
+✔ unexpected same-path v3 or a duplicate legacy copy requires operator review (596.657485ms)
+✔ a duplicate cannot silently replace the device or mask a deletion marker (743.394614ms)
+✔ maintenance freeze preserves both migrated and pending accounts, then resumes forward (1320.947257ms)
+ℹ tests 10
 ℹ suites 0
-ℹ pass 9
+ℹ pass 10
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 14013.78674
+ℹ duration_ms 15821.518633
+
+Existing v3 records and markers
+✔ active survives abort, commit, lost acknowledgement and repeat under freeze (4803.297052ms)
+✔ deleted survives abort, commit, lost acknowledgement and repeat under freeze (421.204764ms)
+✔ duplicate paths are never overwritten, even if identical (959.935546ms)
+✔ missing records and unexpected source or destination require review (1548.857946ms)
+✔ malformed metadata, nested content, v2 and contaminated markers stay untouched (3329.547094ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11114.981154
+
+Temporary browser client with Firebase SDK 10.14.1
+Rules SHA-256 2aecfc329b2e2da79280b134ae6a98d72e320996c12e8a73b811c806b57e40cc
+Patched coordinator SHA-256 38de89c1736dcbad774447a06bb4e3503f49051c49dd1b582c5ba3b5e3303fb6
+PASS two disposable Auth identities on separate browser profiles
+PASS UI restored legacy v2 seed
+PASS one read of v3 and one of main, old client denied after migration
+PASS first v3 backup at revision 1
+PASS clean sync reads only v3 with no document change
+PASS duplicate blocks both new restore and returning client, no fallback or checkpoint loss
+PASS second profile restore, empty account B and cross-account read denial
+PASS settings-only change on second profile without redundant revision
+PASS offline favorite merged on reconnect with other favorite and Spanish setting
+PASS conflict pause, stale choice rejected, reviewed version restored, prior copy recoverable
+PASS v2 overwrite and physical delete refused by rules, document unchanged
+PASS metadata-only deletion and stale offline profile cannot republish
+PASS deliberate re-enrollment and old-device guard
+PASS sign-out and account switch restore an empty guest and empty B
+PASS final deletion marker holds no library payload, zero page errors
+PASS removed disposable Auth identity
+PASS removed disposable Auth identity
+
+Browser sync tests on unchanged v66 client with simulated Firebase
+test_account_switch_before_debounce_and_older_cloud (__main__.CloudTests.test_account_switch_before_debounce_and_older_cloud) ... ok
+test_clean_reload_disjoint_favorites_and_setting (__main__.CloudTests.test_clean_reload_disjoint_favorites_and_setting) ... ok
+test_conflicting_notes_and_conditional_choice (__main__.CloudTests.test_conflicting_notes_and_conditional_choice) ... ok
+test_deleted_stays_deleted_stale_device_and_manual_restart (__main__.CloudTests.test_deleted_stays_deleted_stale_device_and_manual_restart) ... ok
+test_denied_edit_preserves_ancestor_and_reconciles_again (__main__.CloudTests.test_denied_edit_preserves_ancestor_and_reconciles_again) ... ok
+test_device_reset_theme_change_and_reload_preserve_remote (__main__.CloudTests.test_device_reset_theme_change_and_reload_preserve_remote) ... ok
+test_disconnect_and_failed_delete_remain_paused (__main__.CloudTests.test_disconnect_and_failed_delete_remain_paused) ... ok
+test_edit_during_commit_and_delete_during_read (__main__.CloudTests.test_edit_during_commit_and_delete_during_read) ... ok
+test_guest_claim_requires_fresh_consent (__main__.CloudTests.test_guest_claim_requires_fresh_consent) ... ok
+test_guest_is_separate_until_explicitly_moved (__main__.CloudTests.test_guest_is_separate_until_explicitly_moved) ... ok
+test_language_survives_interleaved_edits_and_export (__main__.CloudTests.test_language_survives_interleaved_edits_and_export) ... ok
+test_large_warning_and_over_limit_edits_preserve_cloud (__main__.CloudTests.test_large_warning_and_over_limit_edits_preserve_cloud) ... ok
+test_offline_guest_switch_finishes_sign_out_before_any_sync (__main__.CloudTests.test_offline_guest_switch_finishes_sign_out_before_any_sync) ... ok
+test_rejected_upgrade_exports_both_copies_and_recovers (__main__.CloudTests.test_rejected_upgrade_exports_both_copies_and_recovers) ... ok
+test_retry_cannot_delete_a_new_generation (__main__.CloudTests.test_retry_cannot_delete_a_new_generation) ... ok
+test_tab_closed_after_commit_preserves_unconfirmed_changes (__main__.CloudTests.test_tab_closed_after_commit_preserves_unconfirmed_changes) ... ok
+test_undo_during_service_survives_reload_after_ack (__main__.CloudTests.test_undo_during_service_survives_reload_after_ack) ... ok
+test_unknown_backup_and_damaged_local_never_upload_defaults (__main__.CloudTests.test_unknown_backup_and_damaged_local_never_upload_defaults) ... ok
+test_warm_reconnect_defers_until_lead_service_exits (__main__.CloudTests.test_warm_reconnect_defers_until_lead_service_exits) ... ok
+test_warm_reconnect_merges_both_favorites_without_manual_sync (__main__.CloudTests.test_warm_reconnect_merges_both_favorites_without_manual_sync) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 85.740s
+
+OK

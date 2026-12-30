@@ -152,6 +152,81 @@ class CloudTests(unittest.TestCase):
         p.wait_for_function('() => window.guestLibraryDialog?.open' if prompt else READY)
         return p
 
+    def _warm_reconnect(self, during_service):
+        # A fresh synthetic baseline. The revision number is specific to this
+        # fixture, independent of the one shown on a physical device.
+        favorites = {'12', '15', '18', '21'}
+        service = {'id': 'practice', 'date': '2026-12-30', 'name': 'Practice',
+                   'notes': '', 'loggedAt': None, 'items': [
+                       {'hymnId': '778', 'slot': 'Opening', 'cue': ''},
+                       {'hymnId': '501', 'slot': 'Closing', 'cue': ''}]}
+        self.seed(favorites=sorted(favorites), setlists=[service])
+        phone, other = self.device(), self.device()
+        baseline = copy.deepcopy(self.cloud['A'])
+        revision = baseline['revision']
+        self.assertEqual(baseline['data']['setlists'], [service])
+        self.assertEqual(phone.evaluate(PAYLOAD), other.evaluate(PAYLOAD))
+        self.writes.clear()
+
+        # Chromium generates the connectivity events. Tie the in-memory
+        # transaction fixture's disconnect switch to the browser's state.
+        phone.evaluate("""() => {
+            Object.defineProperty(window, 'disconnected', {get: () => !navigator.onLine});
+            window.networkEvents = [];
+            for (const event of ['offline', 'online']) {
+                addEventListener(event, () => networkEvents.push(event));
+            }
+        }""")
+        phone.context.set_offline(True)
+        phone.wait_for_function("!navigator.onLine && networkEvents[0] === 'offline'")
+        favorite(phone, '24')
+        phone.wait_for_function("cloudSyncStatus.textContent.includes('Sync incomplete')",
+                                timeout=12000)
+        self.assertEqual(self.cloud['A'], baseline)
+        self.assertEqual(set(phone.evaluate(PAYLOAD)['favorites']), favorites | {'24'})
+        self.assertEqual(phone.evaluate('SongLeaderStore.checkpoint().revision'), revision)
+        favorite(other, '27')
+        self.assertEqual(set(sync(other)['favorites']), favorites | {'27'})
+        self.assertEqual(self.cloud['A']['revision'], revision + 1)
+        self.assertEqual(self.writes, ['A'])
+
+        if during_service:
+            click(phone, 'backToListBtn')
+            phone.locator('[data-tab="setlists"]').click()
+            phone.locator('.setlist-card[data-setlist-id="practice"]').click()
+            phone.locator('#startPodiumBtn').click()
+            phone.locator('#runnerNextBtn').click()
+            self.assertTrue(phone.evaluate('SongLeaderCloudBridge.inService()'))
+            self.assertIn('501', phone.inner_text('#detailNumber'))
+
+        # No phone reload, button click or foreground change to trigger sync.
+        phone.context.set_offline(False)
+        if during_service:
+            phone.wait_for_function("cloudSyncStatus.textContent.includes('after the service')")
+            self.assertEqual(self.writes, ['A'])
+            self.assertIn('501', phone.inner_text('#detailNumber'))
+            self.assertIn('2 of 2', phone.inner_text('#runnerPosLabel'))
+            phone.locator('#runnerCloseBtn').click()
+        final = revision + 2
+        phone.wait_for_function("n => cloudSyncStatus.textContent === 'Up to date. Cloud revision ' + n + '.'",
+                                arg=final)
+        self.assertEqual(phone.evaluate('networkEvents'), ['offline', 'online'])
+        self.assertEqual(self.cloud['A']['revision'], final)
+        data = self.cloud['A']['data']
+        self.assertEqual(set(data['favorites']), favorites | {'24', '27'})
+        self.assertEqual(data['setlists'], [service])
+        self.assertEqual(phone.evaluate(PAYLOAD), data)
+        self.assertEqual(sync(other), data)
+        self.assertEqual(other.evaluate('SongLeaderStore.checkpoint().revision'), final)
+        self.assertEqual(sync(phone), data)
+        self.assertEqual(self.writes, ['A', 'A'])
+
+    def test_warm_reconnect_merges_both_favorites_without_manual_sync(self):
+        self._warm_reconnect(during_service=False)
+
+    def test_warm_reconnect_defers_until_lead_service_exits(self):
+        self._warm_reconnect(during_service=True)
+
     def test_guest_is_separate_until_explicitly_moved(self):
         p = self.device(guest={'pftl_favorites_v1': '[12]'}, prompt=True)
         self.assertEqual(self.cloud, {})

@@ -291,10 +291,29 @@ test('unexpected same-path v3 or a duplicate legacy copy requires operator revie
   await seed(r.uid);
   const original = await inspect(r.uid);
   await deny(read(r.main));
+  await deny(read(r.v3));
+  await deny(sync(r));
   await deny(setDoc(r.v3, active(2)));
   await deny(pair(r, active(2)));
   await deny(deleteDoc(r.main));
   assert.deepEqual(await inspect(r.uid), original);
+});
+
+test('a duplicate cannot silently replace the device or mask a deletion marker', async () => {
+  for (const kind of ['active', 'deleted']) {
+    const r = owner();
+    await sync(r, { local: base });
+    if (kind === 'deleted') await sync(r, { action: 'delete', local: null, freshEpoch: epochTwo });
+    await seed(r.uid, { ...legacy, data: { favorites: ['18'] } });
+    const original = await inspect(r.uid);
+    assert.equal(original.v3.status, kind);
+    await deny(read(r.v3));
+    await deny(read(r.main));
+    await deny(sync(r));
+    await deny(sync(r, { action: 'delete', local: null, freshEpoch: epochThree }));
+    await deny(pair(r, active(2)));
+    assert.deepEqual(await inspect(r.uid), original);
+  }
 });
 
 test('maintenance freeze preserves both migrated and pending accounts, then resumes forward', async () => {
