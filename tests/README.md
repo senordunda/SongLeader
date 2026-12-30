@@ -13,13 +13,15 @@ python -m playwright install chromium
 python tests/catalog-recovery.py
 python tests/catalog-worker.py
 python tests/cloud-sync.py
+python tests/confirmation.py
+python tests/service-logging.py
 python tests/storage-quota.py
 ```
 
-For the upgrade test, supply a separate checkout for each starting version. Use the v64 catalog release and the last v66 draft. The test only reads these snapshots.
+For the upgrade test, supply a separate checkout for each starting version. Use the v64 catalog release and the last v66 and v67 drafts. The test only reads these snapshots.
 
 ```sh
-for ref in 4058b62c8aba64dab5aa981fca92ee34e9de6be1 9e5db1a136681d3658fb4905b8e1e37f968c5736
+for ref in 4058b62c8aba64dab5aa981fca92ee34e9de6be1 9e5db1a136681d3658fb4905b8e1e37f968c5736 b28c5e968b135586623534e323ca1f1b65421ef3
 do
   previous=$(mktemp -d)
   git archive "$ref" | tar -x -C "$previous"
@@ -33,11 +35,11 @@ The optional cloud backend test runs separately. Follow [the emulator instructio
 
 | Area | Evidence | Limit |
 | --- | --- | --- |
-| Catalog | Seven browser cases and three worker cases cover failed, delayed and mixed editions, retries, previously saved references and restart. | Identifiers and shape are checked. Unexpected changes to the content of a correctly numbered catalog require editorial review. |
-| Storage | Seven Node tests cover guest transfer, quota rollback, stale tabs, account changes, immutable checkpoints and damaged profile storage. | Browser storage remains local to the browser profile. It provides no device-level access control. Concurrent tabs pause on detected changes. |
+| Catalog | Seven browser cases and five worker cases cover failed, delayed and mixed editions, retries, previously saved references and restart. | Identifiers and shape are checked. Unexpected changes to the content of a correctly numbered catalog require editorial review. |
+| Storage | Ten Node tests cover guest transfer, quota rollback, stale tabs, account changes, immutable checkpoints and damaged profile storage. | Browser storage remains local to the browser profile. It provides no device-level access control. Concurrent tabs pause on detected changes. |
 | Reconciliation | Merge and planner tests cover old exports, schema validation, conflicting edits, revisions, clock independence, deletion and re-enrollment. | A whole songlist is one conflict unit. Comparing slots by position could attach a cue to the wrong song. |
 | Coordination | Twenty-five Chromium tests use the app and a simulated auth/transaction boundary. They cover A → B → empty → A, changed guest data, disjoint edits, conflicting notes, interrupted requests, reset, deletion, re-enrollment, offline guest switch undo during a service, failure between the two reads, a competing upgrade, and path or version mismatches. | The simulated boundary does not establish live Google login, redirect or token behavior. |
-| Offline | A real service worker upgrades v64 or v66 to v67. The v66 case includes a phone-width service in progress, an export, a local note, Spanish preference and recovery data. Two subsequent Chromium launches run with the local server shut down. Both the saved service and its independent sync checkpoint survive. The test preserves an unrelated cache and a sheet cache. | This does not certify every sheet image for offline use or cover iOS storage eviction. |
+| Offline | A real service worker upgrades v64, v66 or v67 to v68. Both preview cases include a phone-width service in progress, an export, a local note, Spanish preference and recovery data. Two subsequent Chromium launches run with the local server shut down. Both the saved service and its independent sync checkpoint survive. The test preserves an unrelated cache and a sheet cache. | This does not certify every sheet image for offline use or cover iOS storage eviction. |
 | Policy | Fifteen emulator test groups use the actual rules file and Firebase Web SDK. A forced collision verifies that the client recalculates the merge after reading the newer revision. | The emulator does not establish which rules are deployed. |
 
 A pre-prompt v64 build at `8a3d7eac` also exercises manual reload. The worker tests use synthetic catalogs and the upgrade test substitutes empty optional lyrics and MIDI indexes.
@@ -62,3 +64,10 @@ The storage test fills a disposable Chromium profile to a real quota error. Befo
 ## Release hold
 
 Before approving the sync client, complete [the backend verification checklist](../firebase/README.md). Compare effective rules and indexes, domains and API restrictions. Verify the privacy wording and set the policy date at release. Exercise real Google authentication and two synthetic accounts in approved staging, including a cached v64 client. The updated worker can take control while an old tab still runs old JavaScript. Strict rules must protect v3 records during that overlap. Keep a v3-aware recovery client available. A v2-only rollback can misinterpret deletion markers and unsynced copies.
+
+
+## Replacement and service checks
+
+Run the confirmation and service suites with the same local dependencies as the cloud fixture. Check that a stale deletion confirmation cannot apply to another revision, a blocked transfer keeps its guest copy, and a failed choice leaves the last export intact. A pending replacement has an extra local export until the exact submitted version is confirmed or the user discards it. The fixtures exercise a lost acknowledgement, a competing edit, a service starting mid-choice and changed account identity. The service suite exhausts storage in disposable guest and account profiles and retries from the same open dialog.
+
+When updating the worker version, update the HTML references, the target import in cloud-sync.js and the matching build comments in app.js, cloud-plan.js and library-store.js. Keep both manifest entry points and their MIME types valid. Verify successful installation, rejection of mixed assets and a clean retry before publishing any release.

@@ -6,13 +6,19 @@
 
 The [v64 baseline](https://github.com/senordunda/SongLeader/commit/4058b62c8aba64dab5aa981fca92ee34e9de6be1) and [tested v65 draft](https://github.com/senordunda/SongLeader/commit/fab85b6d62b909c00fc957eac0091643ae5085d8) share the Firestore path `users/{uid}/backups/main`.
 
-- **Publishing the draft unchanged would disable public sync.** The v67 draft permits the pinned staging registration only on loopback and the exact PR 46 phone preview. Production needs a separate reviewed configuration. Every preview must stay isolated from production.
+- **Publishing the draft unchanged would disable public sync.** The v68 draft permits the pinned staging registration only on loopback and the exact PR 46 phone preview. Production needs a separate reviewed configuration. Every preview must stay isolated from production.
 - **Old clients can outlive a deployment.** The v64 `cloud-sync.js` sends whole v2 documents with `setDoc`, uses a shared local sync timestamp and physically deletes backups. Permissive rules could let those requests replace a v3 library or remove its deletion marker. The new service worker can take control while the old page is still running.
 - **Write protection alone leaves a legacy read hazard.** In a local Firestore emulator the v64 sign-in coordinator sent active v3 data to the old restore bridge. Under an owner-read freeze it also reported a restore for a deletion marker and passed an empty object. The old app stores personal data in unscoped browser keys. That creates shared-device risk even when the server correctly checks ownership. This test used a simulated empty browser and observed the bridge call. It did not establish cross-owner server access.
 
 The [integrated v67 transaction](isolation/README.md) reads v3 first and checks main only after a confirmed miss. The strict policy rejects a legacy read after migration and preserves any unexpected pair of records. Earlier devices can still hold local data and read v2 before conversion. This design does not undo prior exposure or assign ownership of an unscoped local library.
 
-## Upgrading an installed staging preview to v67
+## Verifying a v68 candidate
+
+Treat the earlier v66 and v67 instructions and test records below as historical. Check the active staging policy and exact authorized origins before a new phone trial. An already migrated account uses the strict policy. Do not reopen the one-time transition for a normal update. The draft’s test-only registration must never be used for the public release.
+
+Use a dedicated test account. Confirm the version, saved library and revision before changing anything. Repeat cold offline startup and Lead Service on the installed app. After reconnecting, compare both copies before editing. Use isolated disposable accounts for tests of deletion and re-enrollment. Run the [local tests](../tests/README.md) on the exact candidate before requesting a release decision.
+
+## Earlier instructions for the v67 staging upgrade
 
 1. Use only the protected PR 46 staging preview and synthetic account. Export the on-device copy before reloading. Keep app storage intact. Close other app windows and launch online. Confirm the gold **Staging · PR 46 · v67 · Test data only** label on both devices.
 2. In Settings → Data & Backup, verify the same account and the expected five favorites and original practice service. If the test backup is still on main, record its revision and export the original cloud backup. Stop on a discrepancy. Choose **Upgrade test backup** once on one device only. The server moves the entire stored record unchanged. The app then runs normal sync, which may reconcile pending edits.
@@ -36,7 +42,7 @@ Two disposable identities used the original v66 client to create one active libr
 
 Both atomic moves preserved the original timestamp, revision, epoch, status and payload where present. A clean profile restored five favorites, a practice songlist and the Spanish preference. A clean sync did not add a revision. Legacy reads failed and both v2 write attempts received HTTP 403. Deleting the disposable library through the app paused the second browser. Only the two payload-free markers at revisions 3 and 2 remain from this test. Both temporary identities were removed, the credential journal was cleared and the console showed Google enabled and Email/Password disabled again.
 
-The active staging policy still permits the one-time owner move. The preview origin is authorized for the phone trial. No phone account was used in these tests. The [test record](isolation/results.txt) separates live results from local worker, emulator and simulated tests.
+During that trial the temporary staging policy allowed the one-time owner move and the preview origin was authorized. No phone account was used in these tests. The [test record](isolation/results.txt) separates live results from local worker, emulator and simulated tests.
 
 ## Required evidence
 

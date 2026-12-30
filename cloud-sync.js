@@ -14,7 +14,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-import { stagingConfig } from "./cloud-target.js?v=67";
+import { stagingConfig } from "./cloud-target.js?v=68";
 
 // A failed or unapproved registration must leave the client local-only.
 const firebaseConfig = await stagingConfig(location, fetch).catch(() => null);
@@ -61,7 +61,7 @@ function displayMove(s, raw) {
     s.legacy = raw?.data || null;
   }
   show("upgradeStagingBtn", Boolean(raw));
-  show("cloudDeleteBtn", !raw);
+  refreshActions(s);
   show("exportLegacyBtn", Boolean(raw?.data));
   if (raw) {
     const kind = raw.status === "deleted" ? "deletion marker" : "backup";
@@ -71,6 +71,17 @@ function displayMove(s, raw) {
   }
 }
 
+function refreshActions(s) {
+  const active = Boolean(s && s === session && s.uid === profiles.uid);
+  const pending = active && profiles.pendingRecovery();
+  show("previousCopyBtn", Boolean(active && profiles.recovery()));
+  show("pendingCopyBtn", Boolean(pending));
+  show("clearPendingBtn", Boolean(pending));
+  byId("clearPendingBtn").disabled = Boolean(s?.busy);
+  show("cloudDeleteBtn", Boolean(active && !s.pendingMove &&
+    window.SongLeaderPlan.deletionTarget(profiles.checkpoint(), s.review?.remote)));
+}
+
 function startSession(uid) {
   clearTimeout(session?.timer);
   session = uid ? { uid, busy: false, pending: false, review: null } : null;
@@ -78,7 +89,6 @@ function startSession(uid) {
   displayMove(session, null);
   showSize(null);
   bridge.showSyncNotice("");
-  show("previousCopyBtn", Boolean(uid && profiles.recovery()));
   byId("cloudSyncNowBtn").disabled = false;
   byId("upgradeStagingBtn").disabled = false;
   return session;
@@ -125,6 +135,7 @@ function reviewCopies(s, review) {
   }
   const descriptions = {
     conflict: "Both copies changed the same record.",
+    service: "Service started. Review both copies again after the service.",
     first: "These libraries have no shared sync history.",
     changed: "The cloud changed again. Review the new copy before choosing.",
     deleted: "Cloud data was deleted. Your device copy remains here.",
@@ -135,6 +146,7 @@ function reviewCopies(s, review) {
     interrupted: "Sync was interrupted. Check both copies before choosing.",
   };
   s.review = review;
+  refreshActions(s);
   status((descriptions[reason] || "Review both libraries.") + " Automatic sync is paused.",
     reason === "deleted" ? "Cloud backup is off." : "Sync paused. Review your copies.");
   byId("cloudComparison").textContent = hasCloud ?
@@ -165,6 +177,10 @@ async function synchronize(s, action = "sync") {
     return;
   }
   if (bridge.inService() && action !== "delete") {
+    if (s.review) {
+      status("Finish the service, then review both copies again.", "Sync paused for review.");
+      return;
+    }
     s.deferred = true;
     status("Sync will check again after the service.", "Sync pending until the service ends.");
     return;
@@ -177,21 +193,20 @@ async function synchronize(s, action = "sync") {
   byId("upgradeStagingBtn").disabled = true;
   show("cloudReview", false);
   status(action === "delete" ? "Deleting the cloud library…" : "Checking the cloud library…");
-  let checkpoint, marked = false;
+  let checkpoint, marked = false, staged = false;
   try {
     checkpoint = profiles.checkpoint();
     const local = action === "delete" ? null : snapshot();
     const expected = action === "sync" ? null : s.review?.remote;
-    if (action === "cloud" || action === "local") {
-      if (!expected?.data) throw new Error("Refresh required");
-      // Keep the displaced library before replacing either copy.
-      profiles.saveRecovery(action === "cloud" ? local : expected.data);
-      show("previousCopyBtn", true);
+    if ((action === "cloud" || action === "local") && !expected?.data) {
+      throw new Error("Refresh required");
     }
+    const pending = profiles.pendingRecovery();
+    let confirmed = false;
     const freshEpoch = newEpoch();
     const ref = doc(db, "users", s.uid, "backups", "v3");
     const previous = doc(db, "users", s.uid, "backups", "main");
-    let deletionTarget = checkpoint?.target;
+    const deletionTarget = checkpoint?.target;
 
     const result = await runWithRetry(markWriting => runTransaction(db, async tx => {
       if (!live(s)) throw new Error("Account changed");
@@ -226,19 +241,22 @@ async function synchronize(s, action = "sync") {
       }
       if (action === "move") return { changed: true };
       if (action === "delete") {
-        // A replay must never delete a library re-enabled on another device.
-        const target = raw?.epoch || (raw ? "legacy" : "absent");
-        if (!deletionTarget) {
-          deletionTarget = target;
-          profiles.saveCheckpoint({ paused: "deleting", target });
-        }
-        if (deletionTarget !== target && raw?.status !== "deleted") {
+        // Bind every replay to the copy identified before confirmation.
+        // Never infer permission from the transaction's newer read.
+        if (raw?.status !== "deleted" && (!deletionTarget || raw?.status !== "active" ||
+            deletionTarget.epoch !== raw.epoch || deletionTarget.revision !== raw.revision)) {
           throw new Error("Library changed during deletion");
         }
       }
       s.legacy = null;
       show("exportLegacyBtn", false);
       const plan = decide({ raw, checkpoint, local, action, expected, freshEpoch });
+      // Lost acknowledgement: only the same generation, exact revision and
+      // submitted contents establish success. Otherwise keep both exports.
+      confirmed = pending && checkpoint?.paused === "interrupted" && checkpoint.replacing &&
+        action === "sync" && raw?.status === "active" &&
+        raw.epoch === pending.epoch && raw.revision === pending.revision &&
+        equal(raw.data, pending.after);
       // Only offer a validated, same-account snapshot on a failed upgrade.
       if (raw?.version === 2 && plan.write?.status === "active") {
         s.legacy = normalize(raw.data, defaults);
@@ -249,7 +267,16 @@ async function synchronize(s, action = "sync") {
         // Persist an idempotent fence before a possible server write. If the
         // tab closes before acknowledgement, never assume which copy won.
         if (action !== "delete" && !marked) {
-          profiles.saveCheckpoint({ paused: "interrupted", epoch: plan.write.epoch });
+          const fence = { paused: "interrupted", epoch: plan.write.epoch };
+          if (action === "local") {
+            profiles.prepareReplacement({ ...fence, replacing: true }, {
+              before: expected.data, after: plan.write.data,
+              epoch: plan.write.epoch, revision: plan.write.revision,
+            });
+            staged = true;
+          } else {
+            profiles.saveCheckpoint(fence);
+          }
           marked = true;
         }
         markWriting();
@@ -273,7 +300,14 @@ async function synchronize(s, action = "sync") {
       queueMicrotask(() => synchronize(s));
       return;
     }
-    if (marked && !result.write) profiles.saveCheckpoint(checkpoint);
+    if (confirmed || (staged && result.write)) {
+      profiles.completeReplacement();
+      staged = false;
+    }
+    if (marked && !result.write) {
+      if (staged) profiles.cancelReplacement(checkpoint);
+      else profiles.saveCheckpoint(checkpoint);
+    }
     if (result.deleted) {
       profiles.saveCheckpoint({ paused: "deleted" });
       status("Cloud library deleted. Automatic backup is off. Sync Now lets you review re-enrollment.", "Cloud backup is off.");
@@ -290,6 +324,13 @@ async function synchronize(s, action = "sync") {
     const current = snapshot();
     const edited = !equal(local, current);
     const rebased = edited ? merge(local, current, result.data) : { data: result.data };
+    // A choice is not permission to silently apply the cloud copy later.
+    // Retain the old ancestor and recovery file until a new explicit choice.
+    if (action === "cloud" && (bridge.inService() || !rebased.data)) {
+      s.deferred = false;
+      return reviewCopies(s, { reason: bridge.inService() ? "service" : "conflict",
+        remote: { status: "active", epoch, revision, data: result.data } });
+    }
     if (!rebased.data) {
       profiles.saveCheckpoint({ ...next, deferred: local });
       return reviewCopies(s, { reason: "conflict",
@@ -304,7 +345,10 @@ async function synchronize(s, action = "sync") {
         status("Cloud checked. Finish the service to refresh this device.", "Cloud changes waiting.");
         return;
       }
-      await bridge.applyCloudData(rebased.data, next);
+      // Save the displaced local copy in the SAME storage commit as the
+      // chosen cloud copy. Read failures, aborted choices and quota errors
+      // must leave the previous recovery export untouched.
+      await bridge.applyCloudData(rebased.data, next, action === "cloud" ? current : undefined);
     } else if (!equal(next, checkpoint)) {
       profiles.saveCheckpoint(next);
     }
@@ -323,14 +367,21 @@ async function synchronize(s, action = "sync") {
     // A definitive refusal differs from a lost acknowledgment. Preserve the
     // original ancestor on refusal, keep the interrupted fence on uncertainty.
     if (marked && (err.code === "permission-denied" || err.size?.blocked)) {
-      try { profiles.saveCheckpoint(checkpoint); }
+      try {
+        if (staged) profiles.cancelReplacement(checkpoint);
+        else profiles.saveCheckpoint(checkpoint);
+      }
       catch { /* Leave the durable interrupted marker in place. */ }
     }
     if (action === "delete") {
       status(err.message === "Library changed during deletion" ?
-        "Deletion canceled. The cloud library was replaced. Use Sync Now to review it." :
+        "Deletion canceled. The cloud library changed. Use Sync Now to review it." :
         "Deletion not confirmed. Automatic backup is paused. Reconnect and retry Delete Cloud Data.",
         "Cloud deletion unconfirmed.");
+    } else if (err.message === "Unresolved replacement") {
+      status("Export the interrupted copy before discarding it. Then review your copies again.", "Interrupted copy needs review.");
+    } else if (err.name === "QuotaExceededError") {
+      status("Device storage is full. Export your library, free storage and use Sync Now before retrying.", "Device storage is full.");
     } else if (err.size?.blocked) {
       showSize(err.size);
       status("Backup is too large to sync. Export your library before shortening notes or history. The cloud copy is unchanged.",
@@ -347,6 +398,7 @@ async function synchronize(s, action = "sync") {
   } finally {
     if (s === session) {
       s.busy = false;
+      refreshActions(s);
       byId("cloudSyncNowBtn").disabled = false;
       byId("upgradeStagingBtn").disabled = false;
       if (s.pending) schedule(s);
@@ -358,8 +410,8 @@ function choose(action, prompt) {
   const s = session;
   if (live(s) && !s.busy && s.review && confirm(prompt)) synchronize(s, action);
 }
-byId("useRemoteBtn").onclick = () => choose("cloud", "Replace this device’s library with the reviewed cloud copy? The previous copy will be available for export until your next choice or local reset.");
-byId("useDeviceBtn").onclick = () => choose("local", "Replace the reviewed cloud library with this device’s entire copy? The previous cloud copy will be saved on this device until your next choice or local reset.");
+byId("useRemoteBtn").onclick = () => choose("cloud", "Replace this device’s library with the reviewed cloud copy? The previous copy will be available for export until your next successful replacement or local reset.");
+byId("useDeviceBtn").onclick = () => choose("local", "Replace the reviewed cloud library with this device’s entire copy? The previous cloud copy will be saved on this device until your next successful replacement or local reset.");
 byId("resumeCloudBtn").onclick = () => choose("resume", "Turn on cloud backup again and upload this device’s library?");
 byId("exportRemoteBtn").onclick = () => {
   if (live(session) && session.review?.remote.data) download(session.review.remote.data, "cloud");
@@ -369,6 +421,20 @@ byId("exportLegacyBtn").onclick = () => {
 };
 byId("previousCopyBtn").onclick = () => {
   if (live(session) && profiles.recovery()) download(profiles.recovery(), "previous");
+};
+byId("pendingCopyBtn").onclick = () => {
+  if (live(session) && profiles.pendingRecovery()) download(profiles.pendingRecovery().before, "interrupted");
+};
+byId("clearPendingBtn").onclick = () => {
+  const s = session;
+  if (!live(s) || s.busy || !profiles.pendingRecovery()) return;
+  if (!confirm("Discard the interrupted recovery copy from this device? Export it first. Your current library and previous copy will stay intact.")) return;
+  try {
+    profiles.cancelReplacement(profiles.checkpoint());
+    refreshActions(s);
+  } catch {
+    status("Could not discard the interrupted copy. Check browser storage.");
+  }
 };
 byId("cloudSyncNowBtn").onclick = () => synchronize(session);
 byId("upgradeStagingBtn").onclick = () => {
@@ -384,12 +450,12 @@ byId("cloudDeleteBtn").onclick = () => {
   if (!live(session) || session.pendingMove) return;
   const previous = profiles.checkpoint();
   const reviewed = session.review?.remote;
-  let target = previous?.target || previous?.epoch;
-  const replacement = target && reviewed?.epoch && target !== reviewed.epoch;
-  if (!confirm(replacement ?
-      "This is a replacement cloud library. Delete this new library too? Device copies stay intact." :
-      "Delete your cloud library and stop automatic backup? Copies on devices stay intact. A deletion marker prevents stale uploads.")) return;
-  if (reviewed) target = reviewed.epoch || reviewed.status;
+  const target = window.SongLeaderPlan.deletionTarget(previous, reviewed);
+  if (!target) return;
+  const replacement = reviewed && (previous?.paused || previous?.epoch !== target.epoch);
+  const prompt = (replacement ? "This is a replacement cloud library. " : "") +
+    "Delete cloud revision " + target.revision + " and stop automatic backup? Device copies stay intact. A deletion marker prevents stale uploads.";
+  if (!confirm(prompt) || !live(session)) return;
   const s = startSession(profiles.uid);
   try {
     profiles.saveCheckpoint({ paused: "deleting", target });
@@ -408,7 +474,7 @@ window.SongLeaderCloud = {
   },
   afterService() {
     const s = session;
-    if (live(s) && s.deferred && !bridge.inService()) {
+    if (live(s) && s.deferred && !s.review && !bridge.inService()) {
       s.deferred = false;
       synchronize(s);
     }
@@ -425,15 +491,21 @@ document.addEventListener("visibilitychange", () => {
 });
 
 const dialog = byId("guestLibraryDialog");
-byId("guestExportBtn").onclick = () => byId("exportBackupBtn").click();
+let guestReview = null;
 function askAboutGuest(user, guest) {
+  byId("guestExportBtn").onclick = () => download(guest, "guest");
   byId("guestLibrarySummary").textContent = "Signing in as " + (user.email || "a Google user") +
     ". Guest library on this device · " + summarize(guest) + ".";
   dialog.returnValue = "cancel";
-  return new Promise(resolve => {
-    dialog.addEventListener("close", () => resolve(dialog.returnValue), { once: true });
-    dialog.showModal();
+  dialog.showModal();
+  guestReview = new Promise(resolve => {
+    dialog.addEventListener("close", () => {
+      byId("guestExportBtn").onclick = null;
+      guestReview = null;
+      resolve(dialog.returnValue);
+    }, { once: true });
   });
+  return guestReview;
 }
 
 async function leaveAccount() {
@@ -473,7 +545,13 @@ if (!auth) {
 } else onAuthStateChanged(auth, async user => {
   const event = ++authEvent;
   startSession(null);
-  if (dialog.open) dialog.close("cancel");
+  // A dialog's close event is queued. Do not attach a new account's
+  // consent handler until the previous account's close has been consumed.
+  if (guestReview) {
+    if (dialog.open) dialog.close("cancel");
+    await guestReview;
+    if (event !== authEvent) return;
+  }
   const uid = user?.uid || null;
   try {
     const pending = profiles.pendingSignOut();
@@ -485,7 +563,7 @@ if (!auth) {
     if (uid !== profiles.uid) {
       let move = false, reviewed;
       if (uid && !profiles.uid && !profiles.hasProfile(uid)) {
-        const guest = bridge.getBackupPayload().data;
+        const guest = snapshot();
         if (!equal(guest, defaults)) {
           reviewed = profiles.guestSnapshot(bridge.guestKeys);
           const choice = await askAboutGuest(user, guest);
@@ -520,6 +598,8 @@ if (!auth) {
     notice("Account change could not finish. Sync stopped. Check browser storage and reload.");
   }
 }, () => {
+  ++authEvent;
+  if (dialog.open) dialog.close("cancel");
   startSession(null);
   show("leaveOfflineBtn", Boolean(profiles.uid));
   notice("Cannot verify your account. Reopen online to retry.");

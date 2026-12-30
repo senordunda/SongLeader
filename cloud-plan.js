@@ -1,3 +1,4 @@
+// Song Leader build 68
 // Pure transaction decisions. Firestore can replay a transaction after a
 // concurrent edit. This calculation never mutates storage or UI.
 (() => {
@@ -60,6 +61,7 @@
       return { data: local, write: write("active", local) };
     }
     if (status === "deleted") return review("deleted");
+    if (status === "active" && checkpoint?.paused === "deleted") return review("generation");
     if (status === "absent") {
       if (checkpoint) return review("missing");
       if (equal(local, defaults)) return { empty: true };
@@ -99,6 +101,17 @@
     return { data, revision, epoch };
   }
 
+  // The UI can authorize only an identified, active generation. A marker,
+  // missing copy or an old unversioned pending delete requires a fresh read.
+  function deletionTarget(checkpoint, reviewed) {
+    if (reviewed && reviewed.status !== "active") return null;
+    const source = reviewed || (checkpoint?.paused === "deleting" ? checkpoint.target :
+      checkpoint?.paused ? null : checkpoint);
+    if (!/^[a-f0-9]{32}$/.test(source?.epoch) ||
+        !Number.isSafeInteger(source.revision) || source.revision < 1) return null;
+    return { epoch: source.epoch, revision: source.revision };
+  }
+
   // Rules may reject a stale revision before Firestore reports a transaction
   // precondition failure. Retry a denied write once from a new server read.
   // A rejected read or a second denial must surface to the user.
@@ -112,5 +125,5 @@
     }
   }
 
-  window.SongLeaderPlan = Object.freeze({ read, decide, defaults, runWithRetry });
+  window.SongLeaderPlan = Object.freeze({ read, decide, defaults, runWithRetry, deletionTarget });
 })();

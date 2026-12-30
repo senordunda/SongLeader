@@ -1,3 +1,4 @@
+// Song Leader build 68
 /* ==========================================================================
    Song Leader — Stage 4 Complete Application Logic
    - Hymnal Search, Quick Topics (Inv / LS), Favorites, Custom Tags, With Scans
@@ -211,6 +212,10 @@
   const scriptureCache = new Map();
   
   const ONBOARDING_KEY = "songleader_onboarding_seen_v1";
+  const guestKeys = [...Object.values(STORAGE_KEYS), ONBOARDING_KEY];
+  // Pin the same set of keys used by the sign-in review, even where the
+  // current guest has no saved value yet.
+  if (!profiles.uid) guestKeys.forEach(key => libraryStorage.getItem(key));
 
   function openOnboardingModal() {
     const modal = document.getElementById("onboardingModal");
@@ -4200,13 +4205,20 @@ let qbLastQueryKey = "";
   // =========================================================================
   // Singing History (Stage 4)
   // =========================================================================
-  function saveHistory() {
-    state.history.sort((a, b) => {
+  function sortHistory(rows) {
+    return rows.sort((a, b) => {
       const cmp = (b.date || "").localeCompare(a.date || "");
       if (cmp !== 0) return cmp;
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
-    saveJSON(STORAGE_KEYS.HISTORY, state.history);
+  }
+
+  function saveHistory() {
+    saveJSON(STORAGE_KEYS.HISTORY, sortHistory(state.history));
+    refreshHistory();
+  }
+
+  function refreshHistory() {
     notifyCloudDataChanged();
     rebuildLastSungMap();
     refreshTagSelectorsAndStats();
@@ -4219,6 +4231,7 @@ let qbLastQueryKey = "";
 
   // The checked rows are a draft for History only. Keep the plan intact.
   let serviceReview = null;
+  const alreadyLoggedWarning = el.finishServiceWarning.textContent;
 
   function openFinishService(sl) {
     if (!sl) return;
@@ -4226,6 +4239,7 @@ let qbLastQueryKey = "";
     serviceReview = { sl, leading, date: sl.date || getTodayISO(), trigger: document.activeElement };
     el.finishServiceTitle.textContent = leading ? "Finish Service" : "Log Service as Sung";
     el.finishServiceSummary.textContent = `${sl.name || "Worship Service"} · ${formatDisplayDate(serviceReview.date)}`;
+    el.finishServiceWarning.textContent = alreadyLoggedWarning;
     el.finishServiceWarning.classList.toggle("hidden", !sl.loggedAt);
     el.finishSongList.innerHTML = "";
     sl.items.forEach((item) => {
@@ -4285,22 +4299,41 @@ let qbLastQueryKey = "";
     if (!selected.length && !leading) return;
     if (selected.length && sl.loggedAt &&
         !window.confirm("Already logged. Add the checked songs to History again?")) return;
+    if (selected.length) {
+      const loggedAt = new Date().toISOString();
+      const entries = selected.map(box => ({
+        id: makeId("hist"),
+        hymnId: box.value,
+        date,
+        service: sl.name || "Worship Service",
+        createdAt: Date.now(),
+      }));
+      const history = sortHistory([...entries.reverse(), ...state.history]);
+      const plans = state.setlists.map(plan => plan === sl ? { ...plan, loggedAt } : plan);
+      // Keep the review, live state and running service intact until both
+      // writes succeed. The batch handles rollback of legacy guest keys.
+      try {
+        profiles.batch(profiles.checkpoint(), () => {
+          libraryStorage.setItem(STORAGE_KEYS.SETLISTS, JSON.stringify(plans));
+          libraryStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+        });
+      } catch (err) {
+        const message = err.name === "QuotaExceededError"
+          ? "History was not saved. Free up device storage and try again."
+          : "History was not saved. Check the library warning and browser storage before trying again.";
+        el.setlistStatusMsg.textContent = message;
+        el.finishServiceWarning.setAttribute("role", "alert");
+        el.finishServiceWarning.textContent = message;
+        el.finishServiceWarning.classList.remove("hidden");
+        el.finishSongList.parentElement.scrollTop = 0;
+        return;
+      }
+      state.history = history;
+      sl.loggedAt = loggedAt;
+      refreshHistory();
+    }
     closeFinishService();
     if (leading) closeSongMobile();
-    if (selected.length) {
-      selected.forEach((box) => {
-        state.history.unshift({
-          id: makeId("hist"),
-          hymnId: box.value,
-          date,
-          service: sl.name || "Worship Service",
-          createdAt: Date.now(),
-        });
-      });
-      sl.loggedAt = new Date().toISOString();
-      saveSetlists();
-      saveHistory();
-    }
     if (leading) {
       switchTab("setlists");
       openSetlistEditor(sl.id);
@@ -7231,13 +7264,13 @@ window.addEventListener("appinstalled", () => {
   window.SongLeaderCloudBridge = {
     showSyncNotice,
     getBackupPayload: buildBackupPayload,
-    guestKeys: [...Object.values(STORAGE_KEYS), ONBOARDING_KEY],
+    guestKeys,
     inService: () => Boolean(state.runner || serviceReview),
-    applyCloudData(data, checkpoint) {
+    applyCloudData(data, checkpoint, recovery) {
       const before = buildBackupPayload().data;
       profiles.batch(checkpoint,
         () => applyBackupData(data, { notifyCloud: false }),
-        () => applyBackupData(before, { notifyCloud: false }));
+        () => applyBackupData(before, { notifyCloud: false }), recovery);
       return syncActiveBooks();
     },
   };

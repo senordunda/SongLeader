@@ -1,18 +1,23 @@
-const CACHE_NAME = 'songleader-core-v67';
+const CACHE_NAME = 'songleader-core-v68';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
-// 1. Add the exact relative paths to all your JSON data files here
+const BUILD = CACHE_NAME.split('-v').pop();
+const PREVIEW = self.location.origin === 'https://deploy-preview-46--songleader-z8gz.netlify.app';
+const MANIFEST = PREVIEW ? './manifest-review.json' : './manifest.json';
+const ENTRIES = ['./', './index.html'];
+const STYLE = `styles.css?v=${BUILD}`;
+const TARGET = `./cloud-target.js?v=${BUILD}`;
+const SCRIPTS = [
+  'vendor/soundfont-player.min.js',
+  ...['library-store', 'library-merge', 'backup-size', 'cloud-plan', 'app', 'cloud-sync']
+    .map(name => `${name}.js?v=${BUILD}`),
+];
 const CORE_ASSETS = [
-  './',
-  './index.html',
-  './styles.css?v=67',
-  './library-store.js?v=67',
-  './library-merge.js?v=67',
-  './backup-size.js?v=67',
-  './cloud-plan.js?v=67',
-  './cloud-target.js?v=67',
-  './app.js?v=67',
-  self.location.origin === 'https://deploy-preview-46--songleader-z8gz.netlify.app' ? './manifest-review.json' : './manifest.json',
+  ...ENTRIES,
+  STYLE,
+  ...SCRIPTS,
+  TARGET,
+  MANIFEST,
   './icon-192.png',
   './icon-512.png',
   './hfw_hymns.json',
@@ -21,7 +26,6 @@ const CORE_ASSETS = [
   './sfp_hymns.json',
   './sotc_hymns.json',
   './ss_hymns.json',
-  './cloud-sync.js?v=67',
   './cgsh_hymns.json',
   './sc21_hymns.json',
   './sfwp_hymns.json',
@@ -67,23 +71,75 @@ async function fetchBook(url, cache, installing = false) {
   return response;
 }
 
+// A successful HTTP status can still be a stale page or a login interstitial.
+// Workers have no DOMParser. Match this app's static entry tags in load order.
+function validEntry(html) {
+  const scripts = [...html.matchAll(/<script\b[^>]*?\ssrc="([^"]*)"/gi)].map(m => m[1]);
+  return scripts.length === SCRIPTS.length && scripts.every((src, i) => src === SCRIPTS[i])
+    && html.includes(`<link rel="stylesheet" href="${STYLE}"`)
+    && html.includes('<link rel="manifest" href="./manifest.json"')
+    && (!PREVIEW || html.includes(`manifest.href = "${MANIFEST}"`))
+    && !/<base\b/i.test(html) && /<\/html>\s*$/i.test(html);
+}
+
+async function downloadShellAsset(path) {
+  const url = new URL(path, self.registration.scope);
+  const response = await fetch(url, { cache: 'reload', mode: 'same-origin' });
+  const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  const entry = ENTRIES.includes(path);
+  const invalid = () => { throw new Error(`Invalid build ${BUILD} asset: ${path}`); };
+  if (response.status !== 200) invalid();
+  if (response.url !== url.href &&
+      !(entry && ENTRIES.some(p => new URL(p, self.registration.scope).href === response.url))) invalid();
+  if (entry) {
+    if (mime !== 'text/html' || !validEntry(await response.clone().text())) invalid();
+  } else if (path === MANIFEST) {
+    if (!['application/json', 'application/manifest+json'].includes(mime)) invalid();
+    const manifest = await response.clone().json();
+    if (manifest.start_url !== (PREVIEW ? '/' : './index.html') || manifest.scope !== './') invalid();
+  } else if (path === STYLE) {
+    if (mime !== 'text/css') invalid();
+  } else if (path.endsWith('.png')) {
+    if (mime !== 'image/png') invalid();
+  } else {
+    if (!['application/javascript', 'text/javascript'].includes(mime)) invalid();
+    const js = await response.clone().text();
+    if (!js.trim() || /^\s*</.test(js)) invalid();
+    // Check the bodies of the version-sensitive modules too. A CDN can return
+    // yesterday's script even when the request has the correct version query.
+    if (/^(app|library-store|cloud-plan)\.js\?/.test(path)
+        && js.split(/\r?\n/, 1)[0] !== `// Song Leader build ${BUILD}`) invalid();
+    if (path.startsWith('cloud-sync.js?') && !js.includes(`from "${TARGET}"`)) invalid();
+  }
+  // Some hosts canonicalize /index.html to /. Don't replay a redirect for
+  // an offline navigation that requires a non-redirected response.
+  const copy = response.redirected ? new Response(response.body, { headers: response.headers }) : response;
+  return [url.href, copy];
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
+    // Validate both launch URLs and their dependencies before touching caches.
+    const assets = await Promise.all(SHELL.map(downloadShellAsset));
+    const existed = await caches.has(CACHE_NAME);
     const cache = await caches.open(CACHE_NAME);
-    await Promise.all([
-      cache.addAll(SHELL),
-      ...Array.from(BOOKS.keys(), async url => {
-        try {
-          await fetchBook(url, cache, true);
-        } catch (error) {
-          // Don't displace an older working offline release with a partial
-          // update. On first install, keep the other books and allow Retry.
-          if (self.registration.active) throw error;
-        }
-      }),
-      // Keep lyric search available offline without making it a requirement for installation.
-      cache.add('./pd_lyrics.json').catch(() => {}),
-    ]);
+    try {
+      await Promise.all([
+        ...assets.map(([url, response]) => cache.put(url, response)),
+        ...Array.from(BOOKS.keys(), async url => {
+          try {
+            await fetchBook(url, cache, true);
+          } catch (error) {
+            // Keep a working older release. On first install allow book retry.
+            if (self.registration.active) throw error;
+          }
+        }),
+        cache.add('./pd_lyrics.json').catch(() => {}),
+      ]);
+    } catch (error) {
+      if (!existed) await caches.delete(CACHE_NAME);
+      throw error;
+    }
     await self.skipWaiting();
   })());
 });
@@ -162,6 +218,20 @@ self.addEventListener('fetch', (event) => {
       return fetchBook(url.href, cache);
     })());
     return;
+  }
+
+  // Treat only known campaign-only navigations as the matching entry.
+  // Keep the visible URL. Never drop authentication, asset or unknown queries.
+  if (event.request.mode === 'navigate' && url.origin === self.location.origin && url.search &&
+      [...url.searchParams.keys()].every(k =>
+        /^(utm_(source|medium|campaign|content|term|id)|fbclid|gclid)$/.test(k))) {
+    const entry = ENTRIES.find(p => new URL(p, self.registration.scope).pathname === url.pathname);
+    if (entry) {
+      const key = new URL(entry, self.registration.scope).href;
+      event.respondWith(caches.match(key, { cacheName: CACHE_NAME })
+        .then(cached => cached || fetch(event.request)));
+      return;
+    }
   }
 
   // Strategy B1: Network-first for public content pages so updates surface promptly

@@ -13,6 +13,7 @@ const OWNER = "songleader.active-account.v1";
 const USER = "demo@example";
 const PROFILE = "songleader.library.v1." + encodeURIComponent(USER);
 const FAV = "pftl_favorites_v1";
+const NOTES = "pftl_notes_v1";
 const HISTORY = "pftl_history_v1";
 const LISTS = "pftl_setlists_v1";
 const LAST_SYNC = "pftl_last_cloud_sync_v1";
@@ -164,6 +165,67 @@ test("a stale tab cannot overwrite the same account before or after its storage 
     assert.equal(storage.getItem(PROFILE), newer);
     assert.equal(writer.store.current(), true);
   }
+});
+
+test("guest changes veto a stale save or review before the event, after it and on return", () => {
+  for (const trigger of ["write", "storage", "pageshow", "review"]) {
+    const storage = disk({ [FAV]: '["12"]' });
+    const stale = openTab(storage);
+    const writer = openTab(storage);
+    stale.store.storage.getItem(FAV);
+    assert.equal(stale.store.storage.getItem(NOTES), null);
+    storage.setItem("not-a-library-key", "session");
+    assert.ok(stale.store.current());
+    writer.store.storage.setItem(NOTES, '{"12":"other tab"}');
+    if (trigger === "review") {
+      assert.throws(() => stale.store.guestSnapshot([FAV, NOTES]));
+    } else if (trigger !== "write") {
+      stale.fire(trigger, { key: NOTES });
+      assert.equal(stale.warning.hidden, false);
+    }
+    stale.store.storage.setItem(FAV, '["12","15"]');
+    assert.equal(stale.store.current(), false);
+    assert.match(stale.warning.textContent, /another tab/i);
+    assert.equal(storage.getItem(FAV), '["12"]');
+    assert.equal(storage.getItem(NOTES), '{"12":"other tab"}');
+    assert.throws(() => stale.store.activate(USER, [FAV, NOTES]));
+    assert.equal(storage.getItem(PROFILE), null);
+    assert.equal(storage.getItem(OWNER), null);
+    assert.ok(writer.store.current());
+  }
+});
+
+test("a guest prompt cannot move changes made after review, even after the storage event", () => {
+  const storage = disk({ [FAV]: '["12"]' });
+  const a = openTab(storage);
+  const keys = [FAV, NOTES];
+  const reviewed = a.store.guestSnapshot(keys);
+  openTab(storage).store.storage.setItem(FAV, '["12","18"]');
+  a.fire("storage", { key: FAV });
+  assert.throws(() => a.store.activate(USER, keys, reviewed), /Guest library changed/);
+  assert.equal(storage.getItem(OWNER), null);
+  assert.equal(storage.getItem(PROFILE), null);
+  assert.equal(storage.getItem(FAV), '["12","18"]');
+  const fresh = openTab(storage);
+  fresh.store.activate(USER, keys, fresh.store.guestSnapshot(keys));
+  assert.equal(JSON.parse(storage.getItem(PROFILE)).values[FAV], '["12","18"]');
+  assert.equal(storage.getItem(FAV), null);
+});
+
+test("a failed guest batch rolls back both its saved values and the tab snapshot for retry", () => {
+  const storage = disk({ [FAV]: '["12"]' });
+  const { store } = openTab(storage);
+  const keys = [FAV, LISTS, HISTORY];
+  const before = store.guestSnapshot(keys);
+  const apply = () => keys.forEach(key => store.storage.setItem(key, "[]"));
+  storage.failOn = HISTORY;
+  assert.throws(() => store.batch(null, apply, () => {}), /Quota/);
+  assert.deepEqual(store.guestSnapshot(keys), before);
+  assert.deepEqual(keys.map(key => storage.getItem(key)), ['["12"]', null, null]);
+  storage.failOn = null;
+  store.batch(null, apply, () => assert.fail("Unexpected rollback"));
+  assert.ok(store.current());
+  assert.deepEqual(keys.map(key => storage.getItem(key)), ["[]", "[]", "[]"]);
 });
 
 test("switching accounts in another tab hides the old document and stops further writes", () => {

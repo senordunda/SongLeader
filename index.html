@@ -120,7 +120,7 @@ html[data-review] .review-label {
   </script>
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="styles.css?v=67" />
+  <link rel="stylesheet" href="styles.css?v=68" />
   <!-- Meta Pixel Code -->
   <script>
   // Keep test sessions and preview page views out of live campaign data.
@@ -198,7 +198,7 @@ html[data-review] .review-label {
   </div>
 
   <div id="app" class="app-shell">
-    <div class="review-label">Staging · PR 46 · v67 · Test data only</div>
+    <div class="review-label">Staging · PR 46 · v68 · Test data only</div>
     <aside id="syncNotice" class="sync-notice hidden" aria-label="Cloud status">
       <span id="syncSummary" role="status"></span>
       <button type="button" id="syncDetails">Details</button>
@@ -733,9 +733,11 @@ html[data-review] .review-label {
               </div>
               <div class="backup-actions">
                 <button type="button" class="btn-secondary hidden" id="previousCopyBtn">Export previous copy</button>
+                <button type="button" class="btn-secondary hidden" id="pendingCopyBtn">Export interrupted copy</button>
+                <button type="button" class="btn-secondary hidden" id="clearPendingBtn">Discard interrupted copy</button>
                 <button type="button" id="cloudSyncNowBtn" class="btn-primary btn-sm">Sync Now</button>
                 <button type="button" id="cloudSignOutBtn" class="btn-secondary btn-sm">Sign Out</button>
-                <button type="button" id="cloudDeleteBtn" class="btn-danger-outline">Delete Cloud Data</button>
+                <button type="button" id="cloudDeleteBtn" class="btn-danger-outline hidden">Delete Cloud Data</button>
               </div>
             </div>
           </div>
@@ -1697,12 +1699,12 @@ html[data-review] .review-label {
 </div>
 
   <script src="vendor/soundfont-player.min.js"></script>
-  <script src="library-store.js?v=67"></script>
-  <script src="library-merge.js?v=67"></script>
-  <script src="backup-size.js?v=67"></script>
-  <script src="cloud-plan.js?v=67"></script>
-  <script src="app.js?v=67"></script>
-  <script type="module" src="cloud-sync.js?v=67"></script>
+  <script src="library-store.js?v=68"></script>
+  <script src="library-merge.js?v=68"></script>
+  <script src="backup-size.js?v=68"></script>
+  <script src="cloud-plan.js?v=68"></script>
+  <script src="app.js?v=68"></script>
+  <script type="module" src="cloud-sync.js?v=68"></script>
   
   <script>
     // A new worker may control a running service. Never force a reload.

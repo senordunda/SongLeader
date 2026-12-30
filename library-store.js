@@ -1,3 +1,4 @@
+// Song Leader build 68
 // Pin all personal writes in this page to one identity, including before Firebase
 // is available. The old unscoped keys are a guest library of unknown ownership.
 (() => {
@@ -8,6 +9,9 @@
   let disk, uid = null, serialized = null;
   let record = { values: {}, checkpoint: null };
   let blocked = false, switching = false, staging = null;
+  // Keep the exact guest values this tab loaded, including missing keys.
+  // An unrelated localStorage entry (e.g. Firebase auth) is not a library edit.
+  const guest = new Map();
 
   function block(message) {
     blocked = true;
@@ -35,12 +39,31 @@
     if (switching || blocked) return false;
     try {
       if (disk.getItem(OWNER) !== uid) return false;
-      if (!uid || disk.getItem(accountKey(uid)) === serialized) return true;
+      if (uid ? disk.getItem(accountKey(uid)) === serialized :
+          !guestChanged()) return true;
       block("This library changed in another tab. Saving and sync are paused here. Export any unsaved edits, then reload.");
     } catch {
       block("Cannot access browser storage. Export your changes before leaving.");
     }
     return false;
+  }
+
+  function guestChanged() {
+    for (const [key, value] of guest) {
+      if (disk.getItem(key) !== value) return true;
+    }
+    return false;
+  }
+
+  function readGuest(key) {
+    if (!guest.has(key)) guest.set(key, disk.getItem(key));
+    return guest.get(key);
+  }
+
+  function writeGuest(key, value) {
+    if (value === null) disk.removeItem(key);
+    else disk.setItem(key, value);
+    guest.set(key, value);
   }
 
   function commit(next) {
@@ -57,8 +80,11 @@
     getItem(key) {
       if (staging && Object.hasOwn(staging.values, key)) return staging.values[key];
       if (uid) return record.values[key] ?? null;
-      try { return disk?.getItem(key) ?? null; }
-      catch { return null; }
+      try { return readGuest(key); }
+      catch {
+        block("Cannot read browser storage. Saving and account changes are paused.");
+        return null;
+      }
     },
     setItem(key, value) {
       if (staging) {
@@ -68,7 +94,7 @@
       if (!current()) return;
       try {
         if (uid) commit({ ...record, values: { ...record.values, [key]: String(value) } });
-        else disk.setItem(key, value);
+        else writeGuest(key, String(value));
       } catch {
         block("Saving failed. Cloud sync is paused. Export a backup now and check available storage.");
       }
@@ -90,15 +116,14 @@
         if (!current()) throw new Error("Guest library changed");
         const prior = disk.getItem(key);
         if (prior === value) continue;
-        disk.setItem(key, value);
+        writeGuest(key, value);
         applied.push([key, prior]);
       }
     } catch (error) {
       for (const [key, prior] of applied.reverse()) {
         try {
           if (disk.getItem(key) !== values[key]) throw new Error("Guest library changed");
-          if (prior === null) disk.removeItem(key);
-          else disk.setItem(key, prior);
+          writeGuest(key, prior);
         } catch {
           block("Guest restore interrupted. Export your original library now before reloading.");
         }
@@ -109,15 +134,16 @@
 
   // Commit restored fields and their common ancestor in the same storage write.
   // Roll back the in-memory view as well if the replacement cannot be saved.
-  function batch(checkpoint, apply, rollback) {
+  function batch(checkpoint, apply, rollback, recovery) {
     if (!current() || staging) throw new Error("Saving is paused. Export your library before reloading.");
     staging = { ...record, values: { ...record.values }, checkpoint };
+    if (recovery !== undefined) staging.recovery = recovery;
     try {
       apply();
       if (uid) commit(staging);
       else commitGuest(staging.values);
     } catch (err) {
-      rollback();
+      rollback?.();
       throw err;
     } finally {
       staging = null;
@@ -132,30 +158,38 @@
 
   // Never replace a live in-memory library with another account's records.
   // A fresh document clears editors, cached selections and outstanding handlers.
-  const guestSnapshot = keys => keys.map(key => disk.getItem(key));
+  function guestSnapshot(keys) {
+    if (uid || !current()) throw new Error("Guest storage unavailable");
+    return keys.map(readGuest);
+  }
 
   function activate(next, moveKeys = [], reviewed) {
     if (switching || !disk || disk.getItem(OWNER) !== uid) return;
     if (next) {
+      // Compare before current(): even a storage event that already paused this
+      // tab must invalidate the open dialog and require a fresh review.
+      if (reviewed && (reviewed.length !== moveKeys.length ||
+          moveKeys.some((key, i) => disk.getItem(key) !== reviewed[i]))) {
+        throw new Error("Guest library changed");
+      }
       if (!current()) throw new Error("Storage unavailable");
       const key = accountKey(next);
       const exists = disk.getItem(key) !== null;
       if (moveKeys.length && (uid || exists)) throw new Error("Account library already exists");
-      if (reviewed && guestSnapshot(moveKeys).some((value, i) => value !== reviewed[i])) {
-        throw new Error("Guest library changed");
-      }
+      const snapshot = reviewed || moveKeys.map(readGuest);
       if (!exists) {
         const values = {};
-        for (const k of moveKeys) {
-          const value = disk.getItem(k);
-          if (value !== null) values[k] = value;
-        }
+        moveKeys.forEach((k, i) => {
+          if (snapshot[i] !== null) values[k] = snapshot[i];
+        });
         values.pftl_onboarded_v1 = "true";
         disk.setItem(key, JSON.stringify({ values, checkpoint: null }));
       }
       disk.setItem(OWNER, next);
       // A failed write above always leaves the guest's original keys intact.
-      for (const k of moveKeys) disk.removeItem(k);
+      moveKeys.forEach((k, i) => {
+        if (disk.getItem(k) === snapshot[i]) disk.removeItem(k);
+      });
       disk.removeItem("pftl_last_cloud_sync_v1");
     } else {
       disk.removeItem(OWNER);
@@ -166,13 +200,14 @@
   function checkOwner() {
     try {
       if (!switching && disk && disk.getItem(OWNER) !== uid) reload();
+      else current();
     } catch {
       block("Storage is unavailable. Sign out before sharing this device.");
     }
   }
   window.addEventListener("storage", event => {
     if (event.key === OWNER || event.key === null) checkOwner();
-    if (uid && event.key === accountKey(uid)) current();
+    else if (uid ? event.key === accountKey(uid) : guest.has(event.key)) current();
   });
   window.addEventListener("pageshow", checkOwner);
   window.SongLeaderStore = Object.freeze({
@@ -195,6 +230,20 @@
     saveCheckpoint: checkpoint => commit({ ...record, checkpoint }),
     saveRecovery: data => commit({ ...record, recovery: data }),
     recovery: () => record.recovery,
+    // Reserve storage for the displaced cloud copy before submitting a
+    // replacement. A crash must not destroy the last successful export.
+    pendingRecovery: () => record.pendingRecovery,
+    prepareReplacement(checkpoint, pendingRecovery) {
+      if (record.pendingRecovery) throw new Error("Unresolved replacement");
+      commit({ ...record, checkpoint, pendingRecovery });
+    },
+    completeReplacement() {
+      if (!record.pendingRecovery) throw new Error("No pending replacement");
+      commit({ ...record, recovery: record.pendingRecovery.before, pendingRecovery: undefined });
+    },
+    cancelReplacement(checkpoint) {
+      commit({ ...record, checkpoint, pendingRecovery: undefined });
+    },
     pauseForReset() {
       if (uid) commit({ values: record.values, checkpoint: { paused: "reset" } });
     },

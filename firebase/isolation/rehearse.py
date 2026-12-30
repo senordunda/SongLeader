@@ -154,7 +154,7 @@ class Client(Device):
             + """'), sdk=await import('"""
             + ASDK
             + """');
-    const config=await (await import('./cloud-target.js?v=67')).stagingConfig(location,fetch);
+    const config=await (await import('./cloud-target.js?v=68')).stagingConfig(location,fetch);
     if(config?.projectId!=='demo-song-leader')throw Error('Unexpected target');
     const a=sdk.getAuth(app.initializeApp(config));await a.authStateReady();
     try{
