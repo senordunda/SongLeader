@@ -1928,6 +1928,9 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
   }
 
   const bookRequests = new Map();
+  // An explicit retry (including an "Also in" link) must bypass the copy
+  // that just failed. Keep this separate from the currently visible errors.
+  const booksToRefresh = new Set();
   const failedBooks = new Set();
   let bookSelection = 0;
 
@@ -1936,7 +1939,10 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     if (bookRequests.has(bookId)) return bookRequests.get(bookId);
     const meta = HYMNALS[bookId];
     if (!meta) throw new Error("Unknown hymnal");
-    const request = fetch(meta.file, { cache: "no-cache" }).then(async (resp) => {
+    const options = booksToRefresh.has(bookId)
+      ? { cache: "reload", headers: { "X-SongLeader-Refresh": "1" } }
+      : { cache: "no-cache" };
+    const request = fetch(meta.file, options).then(async (resp) => {
       if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${meta.file}`);
       const data = await resp.json();
       // Verify every ID before writing either map. Only PFTL has unprefixed IDs.
@@ -1951,7 +1957,15 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
         }
         seen.add(expected);
       }
-      return prepareBookData(bookId, data);
+      const book = prepareBookData(bookId, data);
+      booksToRefresh.delete(bookId);
+      if (resp.headers.get("X-SongLeader-Offline") === "unavailable") {
+        showToast(`${meta.name} opened, but couldn't be saved offline. Free up storage and reopen the app.`, 6000);
+      }
+      return book;
+    }).catch((err) => {
+      booksToRefresh.add(bookId);
+      throw err;
     }).finally(() => bookRequests.delete(bookId));
     bookRequests.set(bookId, request);
     return request;

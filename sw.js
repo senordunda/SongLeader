@@ -22,16 +22,65 @@ const CORE_ASSETS = [
   './sfwp_hymns.json',
 ];
 
-// Install: Cache core app shell and JSON data
+// Match only known editions in this scope. A retry replaces the canonical
+// entry in this worker's own cache, never a lookalike in another app/cache.
+const BOOKS = new Map();
+const SHELL = CORE_ASSETS.filter(path => {
+  const match = /^\.\/([a-z0-9]+)_hymns\.json$/.exec(path);
+  if (!match) return true;
+  BOOKS.set(new URL(path, self.registration.scope).href, match[1]);
+  return false;
+});
+
+// The worker can install without a page. Check edition identity here before
+// persisting, and independently in loadBook before publishing to the UI.
+async function fetchBook(url, cache, installing = false) {
+  const response = await fetch(url, { cache: 'reload', mode: 'same-origin' });
+  if (response.status !== 200) throw new Error(`Hymnal request failed: ${response.status}`);
+  const rows = await response.clone().json();
+  const book = BOOKS.get(url);
+  if (!Array.isArray(rows) || !rows.length) throw new Error(`Empty hymnal: ${book}`);
+  const seen = new Set();
+  for (const row of rows) {
+    const number = row?.number_str;
+    const expected = book === 'pftl' ? number : `${book}:${number}`;
+    if (typeof number !== 'string' || !number.trim() || number.includes(':') ||
+        row.id !== expected || seen.has(expected)) {
+      throw new Error(`Invalid hymn ID in ${book}`);
+    }
+    seen.add(expected);
+  }
+  try {
+    await cache.put(url, installing ? response : response.clone());
+  } catch (error) {
+    if (installing) throw error;
+    // A full or blocked cache should not stop a service while online.
+    const headers = new Headers(response.headers);
+    headers.set('X-SongLeader-Offline', 'unavailable');
+    return new Response(response.body, { headers });
+  }
+  return response;
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => Promise.all([
-      cache.addAll(CORE_ASSETS),
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all([
+      cache.addAll(SHELL),
+      ...Array.from(BOOKS.keys(), async url => {
+        try {
+          await fetchBook(url, cache, true);
+        } catch (error) {
+          // Don't displace an older working offline release with a partial
+          // update. On first install, keep the other books and allow Retry.
+          if (self.registration.active) throw error;
+        }
+      }),
       // Keep lyric search available offline without making it a requirement for installation.
       cache.add('./pd_lyrics.json').catch(() => {}),
-    ]))
-  );
-  self.skipWaiting();
+    ]);
+    await self.skipWaiting();
+  })());
 });
 
 // Activate: Clean up outdated core caches when you bump CACHE_NAME
@@ -40,12 +89,11 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME && key !== SHEET_MUSIC_CACHE)
+          .filter((key) => /^songleader-core-v\d+$/.test(key) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 // Fetch: Handle offline core files + on-demand sheet music caching
@@ -97,6 +145,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (BOOKS.has(url.href)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME).catch(() => null);
+      // Browsers can set 'reload' even on a normal offline launch. Only
+      // bypass the edition when the app explicitly requests a repair.
+      if (cache && event.request.headers.get('X-SongLeader-Refresh') !== '1') {
+        const copy = await cache.match(url.href).catch(() => null);
+        if (copy) return copy;
+      }
+      return fetchBook(url.href, cache);
+    })());
+    return;
+  }
+
   // Strategy B1: Network-first for public content pages so updates surface promptly
   const NETWORK_FIRST_PAGES = ['/changelog.html', '/guide.html',
     '/praise-for-the-lord-song-index.html',
@@ -115,7 +177,7 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { cacheName: CACHE_NAME }))
     );
     return;
   }
@@ -123,7 +185,7 @@ self.addEventListener('fetch', (event) => {
   // Strategy B2: Cache-first for local app files & JSON data
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
-      const cached = await caches.match(event.request);
+      const cached = await caches.match(event.request, { cacheName: CACHE_NAME });
       if (cached) return cached;
       const response = await fetch(event.request);
       // A retry can recover the optional lyrics file after a failed install download.
@@ -135,5 +197,12 @@ self.addEventListener('fetch', (event) => {
       }
       return response;
     })());
+  }
+});
+
+// The page decides when to refresh so an update never interrupts a service.
+self.addEventListener('message', event => {
+  if (event.data?.type === 'songleader-build') {
+    event.source?.postMessage({ type: 'songleader-build', version: CACHE_NAME.split('-v').pop() });
   }
 });
