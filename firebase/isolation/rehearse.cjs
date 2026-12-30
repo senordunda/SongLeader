@@ -25,14 +25,9 @@ global.window = global;
 require(path.join(root, 'library-merge.js'));
 require(path.join(root, 'cloud-plan.js'));
 const { decide, runWithRetry, defaults } = global.SongLeaderPlan;
-const rules = readFileSync(path.join(__dirname, 'isolation.rules'), 'utf8');
+const rules = readFileSync(path.join(root, 'firebase', 'firestore.rules'), 'utf8');
 console.log('Isolation policy SHA-256', createHash('sha256').update(rules).digest('hex'));
-const frozen = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{everything=**} { allow read, write: if false; }
-  }
-}`;
+const frozen = readFileSync(path.join(__dirname, 'frozen.rules'), 'utf8');
 let env;
 async function policy(value) {
   if (env) await env.cleanup();
@@ -280,12 +275,17 @@ test('overlapping first syncs converge on the single committed revision', async 
 });
 
 test('unexpected same-path v3 or a duplicate legacy copy requires operator review', async () => {
-  const x = owner();
-  await seed(x.uid, active(1));
-  await deny(sync(x));
-  await deny(pair(x, active(1)));
-  await deny(read(x.main));
-  assert.equal((await inspect(x.uid)).main.version, 3);
+  const marker = { ...active(3), status: 'deleted', epoch: epochTwo };
+  delete marker.data;
+  for (const record of [active(1), marker]) {
+    const x = owner();
+    await seed(x.uid, record);
+    const saved = await inspect(x.uid);
+    await deny(sync(x));
+    await deny(pair(x, active(1)));
+    await isolated(x);
+    assert.deepEqual(await inspect(x.uid), saved);
+  }
   const r = owner();
   await sync(r, { local: base });
   await seed(r.uid);
@@ -308,7 +308,7 @@ test('a duplicate cannot silently replace the device or mask a deletion marker',
     const original = await inspect(r.uid);
     assert.equal(original.v3.status, kind);
     await deny(read(r.v3));
-    await deny(read(r.main));
+    await isolated(r);
     await deny(sync(r));
     await deny(sync(r, { action: 'delete', local: null, freshEpoch: epochThree }));
     await deny(pair(r, active(2)));

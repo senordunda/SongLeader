@@ -30,7 +30,7 @@
     if (typeof uid !== "string" || !uid || !planWrite || typeof planWrite !== "object" ||
         Array.isArray(planWrite)) throw new TypeError("Missing backup or account");
     const nameBytes = 16 + stringBytes("users") + stringBytes(uid) +
-      stringBytes("backups") + stringBytes("main");
+      stringBytes("backups") + stringBytes("v3");
     // The adapter replaces updatedAt with a server timestamp. Both a timestamp
     // and a number cost eight bytes, regardless of the SDK sentinel's shape.
     const bytes = nameBytes + valueBytes({ ...planWrite, updatedAt: 0 });

@@ -5,7 +5,7 @@ import { after, before, test } from 'node:test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   collection, deleteDoc, doc, getDocFromServer, getDocsFromServer,
-  runTransaction, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc
+  runTransaction, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc, writeBatch
 } from 'firebase/firestore';
 
 const projectId = 'demo-song-leader';
@@ -40,7 +40,10 @@ const without = (obj, key) => {
   return result;
 };
 const denied = promise => assert.rejects(promise, { code: 'permission-denied' });
-const path = uid => 'users/' + uid + '/backups/main';
+const path = (uid, name = 'v3') => 'users/' + uid + '/backups/' + name;
+const previous = ref => doc(ref.parent, 'main');
+const migrate = (ref, value) => writeBatch(ref.firestore)
+  .set(ref, value).delete(previous(ref)).commit();
 const run = 'rules-' + Date.now() + '-';
 let env, guest, outsider;
 let sequence = 0;
@@ -60,14 +63,23 @@ function owner() {
   const db = env.authenticatedContext(uid).firestore();
   return { uid, db, ref: doc(db, path(uid)) };
 }
-async function seed(record) {
+// Seed or inspect arbitrary predecessor states only in the disposable emulator.
+async function seed(record, name = 'v3') {
   const { uid, ref } = owner();
-  // Only the emulator fixture writer can seed legacy or invalid predecessors.
-  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), path(uid)), record));
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), path(uid, name)), record));
   return ref;
 }
+async function inventory(ref) {
+  let pair;
+  await env.withSecurityRulesDisabled(async ctx => {
+    const current = doc(ctx.firestore(), ref.path);
+    pair = await Promise.all([previous(current), current].map(async entry =>
+      (await getDocFromServer(entry)).data()));
+  });
+  return pair;
+}
 
-test('only the owner can get, create and update main', async () => {
+test('only the owner can get, create and update v3', async () => {
   const { uid, ref } = owner();
   const others = [guest, outsider].map(db => doc(db, path(uid)));
   assert.equal((await getDocFromServer(ref)).exists(), false);
@@ -76,7 +88,12 @@ test('only the owner can get, create and update main', async () => {
     await denied(setDoc(foreign, active()));
     await denied(setDoc(foreign, deleted()));
   }
+  assert.equal((await getDocFromServer(previous(ref))).exists(), false);
+  await denied(setDoc(previous(ref), legacy));
+  await denied(setDoc(previous(ref), active()));
   await setDoc(ref, active());
+  await denied(getDocFromServer(previous(ref)));
+  await denied(setDoc(previous(ref), legacy));
   const current = (await getDocFromServer(ref)).data();
   assert.deepEqual(current.data, data);
   assert.ok(current.updatedAt instanceof Timestamp);
@@ -97,7 +114,7 @@ test('listing, sibling documents, parent records and subcollections stay closed'
     await denied(getDocsFromServer(collection(actor, 'users/' + uid + '/backups')));
   }
   for (const name of ['users/' + uid, 'users/' + uid + '/backups/other',
-    path(uid) + '/sub/doc', 'other/doc']) {
+    path(uid) + '/sub/doc', path(uid, 'main') + '/sub/doc', 'other/doc']) {
     await denied(getDocFromServer(doc(db, name)));
     await denied(setDoc(doc(db, name), active()));
   }
@@ -159,19 +176,87 @@ test('old v3 records can gain a language and a previous client cannot drop it', 
   }
 });
 
-test('v2 to active or deleted starts at 1, including older settings and corrupt-data deletion', async () => {
-  const ref = await seed(legacy);
-  await denied(setDoc(ref, active(2)));
-  await denied(setDoc(ref, deleted(2)));
+test('only an owner can retire a valid v2 document with a paired revision 1', async () => {
+  const ref = await seed(legacy, 'main');
+  const old = previous(ref);
+  assert.deepEqual((await getDocFromServer(old)).data(), legacy);
+  assert.equal((await getDocFromServer(ref)).exists(), false);
+  for (const db of [guest, outsider]) {
+    const foreign = doc(db, ref.path);
+    await denied(getDocFromServer(previous(foreign)));
+    await denied(getDocFromServer(foreign));
+    await denied(deleteDoc(previous(foreign)));
+    await denied(migrate(foreign, active()));
+  }
+  await denied(setDoc(old, legacy));
+  await denied(deleteDoc(old));
+  await denied(setDoc(ref, active()));
+  await denied(setDoc(ref, deleted()));
+  for (const bad of [legacy, active(2), deleted(2), { ...active(), data: {} }]) {
+    await denied(migrate(ref, bad));
+  }
+  assert.deepEqual(await inventory(ref), [legacy, undefined]);
+  await migrate(ref, active());
+  await denied(getDocFromServer(old));
+  await denied(setDoc(old, legacy));
   await denied(setDoc(ref, legacy));
-  await setDoc(ref, active());
-  await denied(setDoc(ref, legacy));
-  await setDoc(await seed({ ...legacy, data: { favorites: ['7'] } }), active());
-  await setDoc(await seed(legacy), deleted());
-  const corrupt = await seed({ ...legacy, data: null });
-  await denied(setDoc(corrupt, active()));
-  await setDoc(corrupt, deleted());
-  assert.equal('data' in (await getDocFromServer(corrupt)).data(), false);
+  const current = (await getDocFromServer(ref)).data();
+  assert.equal(current.revision, 1);
+  assert.deepEqual(current.data, data);
+  assert.deepEqual(await inventory(ref), [undefined, current]);
+});
+
+test('v2 with older settings can migrate and deletion retains only a v3 marker', async () => {
+  const partial = await seed({ ...legacy, data: { favorites: ['7'] } }, 'main');
+  const expanded = { ...active(), data: { ...data, favorites: ['7'] } };
+  await migrate(partial, expanded);
+  assert.deepEqual((await getDocFromServer(partial)).data().data, expanded.data);
+  await denied(getDocFromServer(previous(partial)));
+  const ref = await seed(legacy, 'main');
+  await migrate(ref, deleted());
+  const marker = (await getDocFromServer(ref)).data();
+  assert.equal(marker.status, 'deleted');
+  assert.equal(marker.revision, 1);
+  assert.equal('data' in marker, false);
+  await denied(getDocFromServer(previous(ref)));
+  await denied(deleteDoc(ref));
+  assert.deepEqual(await inventory(ref), [undefined, marker]);
+});
+
+test('unsupported main records and same-path v3 libraries or markers stay locked', async () => {
+  for (const old of [
+    { ...legacy, app: 'other' }, { ...legacy, data: null }, { ...legacy, data: [] },
+    { ...legacy, updatedAt: 1 }, { ...legacy, extra: true }, without(legacy, 'version'),
+    { ...legacy, version: '2' }, { ...legacy, version: 4 }, active(12), deleted(13, second)
+  ]) {
+    const ref = await seed(old, 'main');
+    const original = await inventory(ref);
+    assert.equal((await getDocFromServer(ref)).exists(), false);
+    await denied(getDocFromServer(previous(ref)));
+    await denied(deleteDoc(previous(ref)));
+    await denied(setDoc(ref, active()));
+    await denied(setDoc(previous(ref), active(13)));
+    await denied(migrate(ref, active()));
+    await denied(migrate(ref, deleted()));
+    assert.deepEqual(await inventory(ref), original);
+  }
+});
+
+test('duplicate paths block restoration, retirement and changes to either record', async () => {
+  for (const current of [active(), deleted()]) {
+    const ref = await seed(current);
+    await env.withSecurityRulesDisabled(ctx =>
+      setDoc(doc(ctx.firestore(), previous(ref).path), legacy));
+    const original = await inventory(ref);
+    await denied(getDocFromServer(previous(ref)));
+    await denied(getDocFromServer(ref));
+    await denied(setDoc(previous(ref), legacy));
+    await denied(deleteDoc(previous(ref)));
+    await denied(setDoc(ref, current.status === 'active' ? active(2) : active(2, second)));
+    await denied(deleteDoc(ref));
+    await denied(migrate(ref, active(2)));
+    assert.deepEqual(await inventory(ref), original);
+  }
 });
 
 test('unknown or ambiguous predecessor versions stay untouched', async () => {
@@ -257,19 +342,22 @@ test('app planner and real SDK transactions migrate, merge, pause and re-enroll'
     delete globalThis.window;
   }
   const { decide, defaults, runWithRetry } = globalThis.SongLeaderPlan;
-  const phone = await seed({ ...legacy, data: { favorites: [7] } });
+  const phone = await seed({ ...legacy, data: { favorites: [7] } }, 'main');
   const tablet = doc(env.authenticatedContext(phone.path.split('/')[1]).firestore(), phone.path);
   const read = async () => (await getDocFromServer(phone)).data();
   const checkpoint = raw => ({ base: raw.data, revision: raw.revision, epoch: raw.epoch });
   function sync(ref, input, afterRead) {
     return runWithRetry(markWriting => runTransaction(ref.firestore, async tx => {
       const snap = await tx.get(ref);
-      const raw = snap.exists() ? snap.data() : null;
+      const source = snap.exists() ? null : await tx.get(previous(ref));
+      const raw = snap.exists() ? snap.data() : source.exists() ? source.data() : null;
+      if (raw) assert.equal(raw.version, snap.exists() ? 3 : 2);
       if (afterRead) await afterRead(raw);
       const plan = decide({ action: 'sync', local: defaults, freshEpoch: first, ...input, raw });
       if (plan.write) {
         markWriting();
         tx.set(ref, { ...plan.write, updatedAt: serverTimestamp() });
+        if (source?.exists()) tx.delete(previous(ref));
       }
       return plan;
     }));
@@ -277,6 +365,8 @@ test('app planner and real SDK transactions migrate, merge, pause and re-enroll'
 
   await sync(phone, {});
   const initial = await read();
+  assert.deepEqual(await inventory(phone), [undefined, initial]);
+  await denied(getDocFromServer(previous(tablet)));
   assert.equal(initial.version, 3);
   assert.equal(initial.revision, 1);
   assert.equal(initial.epoch, first);

@@ -14,10 +14,9 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-import { stagingConfig } from "./cloud-target.js?v=66";
+import { stagingConfig } from "./cloud-target.js?v=67";
 
-// Preview builds stay offline-only. Use an isolated localhost staging origin
-// and disposable identities until the policy and rollout are approved.
+// A failed or unapproved registration must leave the client local-only.
 const firebaseConfig = await stagingConfig(location, fetch).catch(() => null);
 const app = firebaseConfig && initializeApp(firebaseConfig);
 const auth = app && getAuth(app);
@@ -54,15 +53,34 @@ function notice(message) {
   show("cloudAvailability", Boolean(message));
 }
 
+// Temporary bridge for the earlier staging preview, which stored v3 on main.
+// No production policy grants access to that shape on the legacy path.
+function displayMove(s, raw) {
+  if (s) {
+    s.pendingMove = raw;
+    s.legacy = raw?.data || null;
+  }
+  show("upgradeStagingBtn", Boolean(raw));
+  show("cloudDeleteBtn", !raw);
+  show("exportLegacyBtn", Boolean(raw?.data));
+  if (raw) {
+    const kind = raw.status === "deleted" ? "deletion marker" : "backup";
+    status("Found a test " + kind + " at revision " + raw.revision +
+      ". Automatic sync is paused. Choose Upgrade test backup to move it without changing its contents.",
+      "Test backup upgrade available in Settings.");
+  }
+}
+
 function startSession(uid) {
   clearTimeout(session?.timer);
   session = uid ? { uid, busy: false, pending: false, review: null } : null;
   show("cloudReview", false);
-  show("exportLegacyBtn", false);
+  displayMove(session, null);
   showSize(null);
   bridge.showSyncNotice("");
   show("previousCopyBtn", Boolean(uid && profiles.recovery()));
   byId("cloudSyncNowBtn").disabled = false;
+  byId("upgradeStagingBtn").disabled = false;
   return session;
 }
 
@@ -131,7 +149,7 @@ function reviewCopies(s, review) {
 }
 
 function schedule(s, delay = 4000) {
-  if (!live(s) || profiles.checkpoint()?.paused || s.review) return;
+  if (!live(s) || profiles.checkpoint()?.paused || s.review || s.pendingMove) return;
   clearTimeout(s.timer);
   if (s.busy) {
     s.pending = true;
@@ -156,6 +174,7 @@ async function synchronize(s, action = "sync") {
   s.busy = true;
   s.pending = false;
   byId("cloudSyncNowBtn").disabled = true;
+  byId("upgradeStagingBtn").disabled = true;
   show("cloudReview", false);
   status(action === "delete" ? "Deleting the cloud library…" : "Checking the cloud library…");
   let checkpoint, marked = false;
@@ -170,14 +189,42 @@ async function synchronize(s, action = "sync") {
       show("previousCopyBtn", true);
     }
     const freshEpoch = newEpoch();
-    const ref = doc(db, "users", s.uid, "backups", "main");
+    const ref = doc(db, "users", s.uid, "backups", "v3");
+    const previous = doc(db, "users", s.uid, "backups", "main");
     let deletionTarget = checkpoint?.target;
 
     const result = await runWithRetry(markWriting => runTransaction(db, async tx => {
       if (!live(s)) throw new Error("Account changed");
       const snap = await tx.get(ref);
       if (!live(s)) throw new Error("Account changed");
-      const raw = snap.exists() ? snap.data() : null;
+      // Re-evaluate both the read source and retirement on each SDK replay.
+      // Never fall back after an error or when v3 holds a deletion marker.
+      let raw = snap.exists() ? snap.data() : null;
+      let retireLegacy = false;
+      if (raw && raw.version !== 3) throw new Error("Unsupported backup on the new path");
+      if (!snap.exists()) {
+        const legacy = await tx.get(previous);
+        if (!live(s)) throw new Error("Account changed");
+        if (legacy.exists()) {
+          raw = legacy.data();
+          if (raw.version === 3 && typeof firebaseConfig !== "undefined" &&
+              ["song-leader-staging", "demo-song-leader"].includes(firebaseConfig?.projectId)) {
+            window.SongLeaderPlan.read(raw, false);
+            if (typeof raw.updatedAt?.isEqual !== "function") throw new Error("Unsupported backup time");
+            if (action !== "move" || !s.pendingMove || !raw.updatedAt.isEqual(s.pendingMove.updatedAt)
+                || !equal(raw, s.pendingMove)) return { pendingMove: raw };
+            // Preserve the exact reviewed envelope, including the server time.
+            // Re-read both documents on every retry. Never merge in this write.
+            markWriting();
+            tx.set(ref, raw);
+            tx.delete(previous);
+            return { moved: true };
+          }
+          if (raw.version !== 2) throw new Error("Unsupported backup on the old path");
+          retireLegacy = true;
+        }
+      }
+      if (action === "move") return { changed: true };
       if (action === "delete") {
         // A replay must never delete a library re-enabled on another device.
         const target = raw?.epoch || (raw ? "legacy" : "absent");
@@ -207,13 +254,25 @@ async function synchronize(s, action = "sync") {
         }
         markWriting();
         tx.set(ref, { ...plan.write, updatedAt: serverTimestamp() });
+        if (retireLegacy) tx.delete(previous);
       }
       return plan;
     }));
     if (!live(s)) return;
     s.review = null;
-    s.legacy = null;
     showSize(null);
+    displayMove(s, result.pendingMove || null);
+    if (result.pendingMove) return;
+    if (result.changed) {
+      status("The test backup changed on another device. Use Sync Now to check the latest copy.",
+        "Check the latest test backup.");
+      return;
+    }
+    if (result.moved) {
+      status("Test backup upgraded. Checking the new location…");
+      queueMicrotask(() => synchronize(s));
+      return;
+    }
     if (marked && !result.write) profiles.saveCheckpoint(checkpoint);
     if (result.deleted) {
       profiles.saveCheckpoint({ paused: "deleted" });
@@ -289,6 +348,7 @@ async function synchronize(s, action = "sync") {
     if (s === session) {
       s.busy = false;
       byId("cloudSyncNowBtn").disabled = false;
+      byId("upgradeStagingBtn").disabled = false;
       if (s.pending) schedule(s);
     }
   }
@@ -311,8 +371,17 @@ byId("previousCopyBtn").onclick = () => {
   if (live(session) && profiles.recovery()) download(profiles.recovery(), "previous");
 };
 byId("cloudSyncNowBtn").onclick = () => synchronize(session);
+byId("upgradeStagingBtn").onclick = () => {
+  const s = session;
+  if (!live(s) || s.busy || !s.pendingMove) return;
+  const kind = s.pendingMove.status === "deleted" ? "deletion marker" : "backup";
+  if (confirm("Move the test " + kind + " at revision " + s.pendingMove.revision +
+      " to the new location? Older app versions will lose cloud access. Updated devices can sync again.")) {
+    synchronize(s, "move");
+  }
+};
 byId("cloudDeleteBtn").onclick = () => {
-  if (!live(session)) return;
+  if (!live(session) || session.pendingMove) return;
   const previous = profiles.checkpoint();
   const reviewed = session.review?.remote;
   let target = previous?.target || previous?.epoch;
@@ -332,7 +401,7 @@ byId("cloudDeleteBtn").onclick = () => {
 
 window.SongLeaderCloud = {
   notifyDataChanged() {
-    if (live(session) && !session.review && !profiles.checkpoint()?.paused) {
+    if (live(session) && !session.review && !session.pendingMove && !profiles.checkpoint()?.paused) {
       bridge.showSyncNotice(navigator.onLine ? "Changes waiting to sync." : "Offline. Changes on this device only.");
     }
     schedule(session);

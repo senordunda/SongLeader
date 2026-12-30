@@ -1,8 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // A direct lookup of one owner's backup is the only supported read.
-    match /users/{uid}/backups/main {
+    // Strict candidate. Only these two literal child paths have grants.
+    match /users/{uid}/backups/{name} {
       function owner() {
         return request.auth != null && request.auth.uid == uid;
       }
@@ -64,17 +64,6 @@ service cloud.firestore {
         return validV3(record, null) && record.updatedAt == request.time;
       }
 
-      // A v2 cloud document has an ISO string timestamp. Older clients can
-      // omit settings. Deletion must remain possible with corrupt v2 data.
-      function migrateV2(previous, next) {
-        return exactKeys(previous, ['app', 'version', 'updatedAt', 'data'])
-          && previous.version is int && previous.version == 2
-          && previous.app == 'pftl-song-leader'
-          && previous.updatedAt is string
-          && (next.status == 'deleted' || previous.data is map)
-          && next.revision == 1;
-      }
-
       function advanceV3(previous, next) {
         // Permit removal of damaged data under an intact v3 envelope.
         return validV3(previous, next)
@@ -84,13 +73,49 @@ service cloud.firestore {
             || (previous.status != next.status && next.epoch != previous.epoch));
       }
 
-      allow get: if owner();
-      allow create: if owner() && validWrite(request.resource.data)
-                    && request.resource.data.revision == 1;
-      allow update: if owner() && validWrite(request.resource.data)
-                    && (migrateV2(resource.data, request.resource.data)
-                        || advanceV3(resource.data, request.resource.data));
-      // Omitted operations and all other paths are denied by default.
+      function legacy() {
+        return /databases/$(database)/documents/users/$(uid)/backups/main;
+      }
+
+      function current() {
+        return /databases/$(database)/documents/users/$(uid)/backups/v3;
+      }
+
+      function validSource(record) {
+        return exactKeys(record, ['app', 'version', 'updatedAt', 'data'])
+          && record.version is int && record.version == 2
+          && record.app == 'pftl-song-leader'
+          && record.updatedAt is string && record.data is map;
+      }
+
+      // Existing clients request main. After cutover they must get an error,
+      // not a misleading empty restore or a v3 payload in unscoped storage.
+      // A clean v3 read must not restore one of two competing backups.
+      // The extra existence check applies only when the v3 document exists.
+      allow get: if owner() && ((name == 'v3' && (resource == null || !exists(legacy())))
+        || (name == 'main' && !exists(current())
+            && (resource == null || validSource(resource.data))));
+
+      // v3 cannot coexist with a surviving main. The main delete rule below
+      // validates the source when both operations occur together.
+      allow create: if owner() && name == 'v3'
+        && validWrite(request.resource.data)
+        && request.resource.data.revision == 1
+        && !existsAfter(legacy());
+
+      allow update: if owner() && name == 'v3'
+        && validWrite(request.resource.data)
+        && advanceV3(resource.data, request.resource.data)
+        && !existsAfter(legacy());
+
+      // The companion create must independently pass validWrite and revision 1.
+      // A physical v3 deletion, standalone main delete, or cross-user pairing
+      // has no grant. A valid v3 deletion marker may retire v2 intentionally.
+      allow delete: if owner() && name == 'main'
+        && resource != null && validSource(resource.data)
+        && !exists(current()) && existsAfter(current())
+        && getAfter(current()).data.version == 3
+        && getAfter(current()).data.revision == 1;
     }
   }
 }

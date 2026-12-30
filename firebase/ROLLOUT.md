@@ -6,15 +6,21 @@
 
 The [v64 baseline](https://github.com/senordunda/SongLeader/commit/4058b62c8aba64dab5aa981fca92ee34e9de6be1) and [tested v65 draft](https://github.com/senordunda/SongLeader/commit/fab85b6d62b909c00fc957eac0091643ae5085d8) share the Firestore path `users/{uid}/backups/main`.
 
-- **Publishing the draft unchanged would disable public sync.** The v66 draft permits the pinned staging registration only on loopback and the exact PR 46 phone preview. Production needs a separate reviewed configuration. Every preview must stay isolated from production.
+- **Publishing the draft unchanged would disable public sync.** The v67 draft permits the pinned staging registration only on loopback and the exact PR 46 phone preview. Production needs a separate reviewed configuration. Every preview must stay isolated from production.
 - **Old clients can outlive a deployment.** The v64 `cloud-sync.js` sends whole v2 documents with `setDoc`, uses a shared local sync timestamp and physically deletes backups. Permissive rules could let those requests replace a v3 library or remove its deletion marker. The new service worker can take control while the old page is still running.
 - **Write protection alone leaves a legacy read hazard.** In a local Firestore emulator the v64 sign-in coordinator sent active v3 data to the old restore bridge. Under an owner-read freeze it also reported a restore for a deletion marker and passed an empty object. The old app stores personal data in unscoped browser keys. That creates shared-device risk even when the server correctly checks ownership. This test used a simulated empty browser and observed the bridge call. It did not establish cross-owner server access.
 
-Before release, demonstrate how cached v64 installations will handle these reads safely. One option is a distinct v3 document path with a one-time migration, guarded reads of the legacy path, and a tested deletion policy for both copies. An ordinary owner check cannot distinguish old and new clients signed into the same account. Rehearse the chosen design before opening production access.
+The [integrated v67 transaction](isolation/README.md) reads v3 first and checks main only after a confirmed miss. The strict policy rejects a legacy read after migration and preserves any unexpected pair of records. Earlier devices can still hold local data and read v2 before conversion. This design does not undo prior exposure or assign ownership of an unscoped local library.
 
-The [separate-path rehearsal](isolation/README.md) passed ten emulator groups, five preservation groups and a browser trial against local Firebase emulators. It now refuses duplicate paths on reads as well as writes. It is a proposed migration design. The phone app still exercises the staging policy on the existing path. Keep the release on hold until the chosen isolation approach is integrated into a staging build, tested with installed devices and approved separately. Do not enable the experimental rules against the current draft.
+## Upgrading an installed staging preview to v67
 
-## Phone rehearsal on the v66 preview
+1. Use only the protected PR 46 staging preview and synthetic account. Export the on-device copy before reloading. Keep app storage intact. Close other app windows and launch online. Confirm the gold **Staging · PR 46 · v67 · Test data only** label on both devices.
+2. In Settings → Data & Backup, verify the same account and the expected five favorites and original practice service. If the test backup is still on main, record its revision and export the original cloud backup. Stop on a discrepancy. Choose **Upgrade test backup** once on one device only. The server moves the entire stored record unchanged. The app then runs normal sync, which may reconcile pending edits.
+3. Check **Sync Now** on the second updated device. Without pending edits expect the same revision and library on both. A stale upgrade prompt must never authorize a second move. If a conflict appears, keep both copies for review.
+4. After confirming the upgrade, verify an offline restart and Lead Service navigation from #778 to #501 and back. Reconnect and check the revision again. Do not delete, clear storage or test against production.
+5. Close the staging trial by removing preview authorization, verifying Google-only sign-in, and reviewing any remaining old-path fixtures before retiring the temporary staging rule. Do not roll back to the old main-only policy after a successful migration.
+
+## Original v66 phone rehearsal
 
 Use the owner’s private setup link on each test browser, outside an embedded mail or chat browser. Only the exact HTTPS Deploy Preview for this PR can activate the hosted registration. Look for the gold staging label, choose Praise for the Lord and dismiss the welcome guide. Open Settings → Data & Backup → Sign in with Google. Choose a dedicated test account. Do not import any real library. Installation on Android should show **SL Test** or **Song Leader Test**. If the installed app opens in a different browser profile, verify the staging label and account before editing.
 
@@ -23,6 +29,14 @@ Use the owner’s private setup link on each test browser, outside an embedded m
 3. Disable airplane mode. If the app was opened offline and cannot load Firebase, close and reopen online after the service. Check **Sync Now** on each screen. Both devices should show #12, #15, #18 and #21, retain the original songlist and agree on the revision.
 4. Start online outside Lead Service. Leave the installed phone app open, turn off all connectivity and favorite #24. Reconnect without closing, reloading or manually syncing the phone. Wait 30 seconds, then sync only the other device. Check for all five favorites, the intact service and matching revisions. If the edit is delayed, record the exact status before retrying. If a conflict appears, leave both copies unchanged.
 5. Report the device and browser, installation result, revisions, and any unexpected message. Never share credentials or a full backup. Sign out on both devices. Remove the isolated preview origin from the staging authorization list after testing. Retire only designated test records with approval.
+
+## Verified on v67 in staging
+
+Two disposable identities used the original v66 client to create one active library and one deletion marker on main, each at revision 2. The v67 trial used unmodified app files served locally in isolated Chromium profiles with the Firebase Web SDK, live staging authentication and Firestore. The transition policy was checked against the generated file before and after publishing in staging.
+
+Both atomic moves preserved the original timestamp, revision, epoch, status and payload where present. A clean profile restored five favorites, a practice songlist and the Spanish preference. A clean sync did not add a revision. Legacy reads failed and both v2 write attempts received HTTP 403. Deleting the disposable library through the app paused the second browser. Only the two payload-free markers at revisions 3 and 2 remain from this test. Both temporary identities were removed, the credential journal was cleared and the console showed Google enabled and Email/Password disabled again.
+
+The active staging policy still permits the one-time owner move. The preview origin is authorized for the phone trial. No phone account was used in these tests. The [test record](isolation/results.txt) separates live results from local worker, emulator and simulated tests.
 
 ## Required evidence
 
@@ -73,4 +87,4 @@ When the emulator reports ready, run this command in the second terminal with th
 FIRESTORE_EMULATOR_HOST=127.0.0.1:18089 node "$DRILL/rehearse-freeze.cjs" "$CANDIDATE" "$V64"
 ```
 
-The December 29 drill passed against rules SHA-256 `d72d4216ce8283a063a85af58208857239fbfb036a312b2c5659bf6b7206da61`. It checked an owner-read pause, v2 migration at revision 1, one bounded retry after write refusal, full denial without read retries, resumption at revision 2 and preservation of the revision 3 deletion marker across another pause. It also reproduced the legacy warning above. The drill does not test live rules propagation, Google authentication, browser persistence or privileged server writes.
+The December 30 v67 drill passed against the strict candidate. The read-only pause allowed v64 to restore v2 before migration. The strict policy migrated at revision 1 and denied the legacy read. A write refusal received one bounded retry. A full pause denied reads immediately. Resumption committed the pending edit once at revision 2. A revision 3 marker survived both pauses without a legacy restore or stale upload. This drill does not test live rules propagation, Google authentication, browser persistence or privileged server writes.

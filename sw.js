@@ -1,17 +1,17 @@
-const CACHE_NAME = 'songleader-core-v66';
+const CACHE_NAME = 'songleader-core-v67';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 // 1. Add the exact relative paths to all your JSON data files here
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=66',
-  './library-store.js?v=66',
-  './library-merge.js?v=66',
-  './backup-size.js?v=66',
-  './cloud-plan.js?v=66',
-  './cloud-target.js?v=66',
-  './app.js?v=66',
+  './styles.css?v=67',
+  './library-store.js?v=67',
+  './library-merge.js?v=67',
+  './backup-size.js?v=67',
+  './cloud-plan.js?v=67',
+  './cloud-target.js?v=67',
+  './app.js?v=67',
   self.location.origin === 'https://deploy-preview-46--songleader-z8gz.netlify.app' ? './manifest-review.json' : './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -21,7 +21,7 @@ const CORE_ASSETS = [
   './sfp_hymns.json',
   './sotc_hymns.json',
   './ss_hymns.json',
-  './cloud-sync.js?v=66',
+  './cloud-sync.js?v=67',
   './cgsh_hymns.json',
   './sc21_hymns.json',
   './sfwp_hymns.json',

@@ -16,12 +16,15 @@ python tests/cloud-sync.py
 python tests/storage-quota.py
 ```
 
-For the upgrade test, supply a separate v64 checkout. This command assumes the history of the catalog review branch is available. The temporary checkout is only read by the test.
+For the upgrade test, supply a separate checkout for each starting version. Use the v64 catalog release and the last v66 draft. The test only reads these snapshots.
 
 ```sh
-previous=$(mktemp -d)
-git archive 8a3d7eac3d50a32644bedb2bc6ac401a74640145 | tar -x -C "$previous"
-SL_PREVIOUS="$previous" python tests/offline-upgrade.py
+for ref in 4058b62c8aba64dab5aa981fca92ee34e9de6be1 9e5db1a136681d3658fb4905b8e1e37f968c5736
+do
+  previous=$(mktemp -d)
+  git archive "$ref" | tar -x -C "$previous"
+  SL_PREVIOUS="$previous" python tests/offline-upgrade.py
+done
 ```
 
 The optional cloud backend test runs separately. Follow [the emulator instructions](../firebase/README.md) to install its isolated dependencies, load the proposed rules into a demo database and run both ownership and real SDK transaction tests.
@@ -33,11 +36,13 @@ The optional cloud backend test runs separately. Follow [the emulator instructio
 | Catalog | Seven browser cases and three worker cases cover failed, delayed and mixed editions, retries, previously saved references and restart. | Identifiers and shape are checked. Unexpected changes to the content of a correctly numbered catalog require editorial review. |
 | Storage | Seven Node tests cover guest transfer, quota rollback, stale tabs, account changes, immutable checkpoints and damaged profile storage. | Browser storage remains local to the browser profile. It provides no device-level access control. Concurrent tabs pause on detected changes. |
 | Reconciliation | Merge and planner tests cover old exports, schema validation, conflicting edits, revisions, clock independence, deletion and re-enrollment. | A whole songlist is one conflict unit. Comparing slots by position could attach a cue to the wrong song. |
-| Coordination | Eighteen Chromium tests use the app and a simulated auth/transaction boundary. They cover A → B → empty → A, changed guest data, disjoint edits, conflicting notes, interrupted requests, reset, deletion, re-enrollment, offline guest switch and undo during a service. | The simulated boundary does not establish live Google login, redirect or token behavior. |
-| Offline | A real service worker upgrades v64 to v66. Two subsequent Chromium launches run with the local server shut down. Both the saved service and its independent sync checkpoint survive. The test preserves an unrelated cache and a sheet cache. | This does not certify every sheet image for offline use or cover iOS storage eviction. |
-| Policy | Twelve emulator test groups use the actual rules file and Firebase Web SDK. A forced collision verifies that the client recalculates the merge after reading the newer revision. | The emulator does not establish which rules are deployed. |
+| Coordination | Twenty-five Chromium tests use the app and a simulated auth/transaction boundary. They cover A → B → empty → A, changed guest data, disjoint edits, conflicting notes, interrupted requests, reset, deletion, re-enrollment, offline guest switch undo during a service, failure between the two reads, a competing upgrade, and path or version mismatches. | The simulated boundary does not establish live Google login, redirect or token behavior. |
+| Offline | A real service worker upgrades v64 or v66 to v67. The v66 case includes a phone-width service in progress, an export, a local note, Spanish preference and recovery data. Two subsequent Chromium launches run with the local server shut down. Both the saved service and its independent sync checkpoint survive. The test preserves an unrelated cache and a sheet cache. | This does not certify every sheet image for offline use or cover iOS storage eviction. |
+| Policy | Fifteen emulator test groups use the actual rules file and Firebase Web SDK. A forced collision verifies that the client recalculates the merge after reading the newer revision. | The emulator does not establish which rules are deployed. |
 
-Use the current PR #45 checkout as `SL_PREVIOUS` to exercise the export prompt before reloading. The older baseline above exercises the upgrade without that prompt. Both variants use disposable profiles. The worker tests use synthetic catalogs and the upgrade test substitutes empty optional lyrics and MIDI indexes.
+A pre-prompt v64 build at `8a3d7eac` also exercises manual reload. The worker tests use synthetic catalogs and the upgrade test substitutes empty optional lyrics and MIDI indexes.
+
+See [the Web SDK browser trial](../firebase/isolation/README.md) for a second test with the integrated coordinator and isolated Auth and Firestore services. Run both strict and transition cases.
 
 The cloud coordinator tests include refusal of migration, recovery after another failed read, a denied edit on a second device, a large multibyte note, and a synced language preference. The local fixture bypasses Firebase bootstrapping. The separate target-selection tests verify that unrelated preview hosts and mismatched registrations cannot start Firebase.
 

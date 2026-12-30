@@ -1,8 +1,9 @@
-"""Run the isolated path prototype with a temporary copy of the app."""
+"""Run the integrated coordinator in a temporary copy of the app."""
 
 import sys, urllib.request, os, json, hashlib, subprocess, time, tempfile, socket, shutil
 from pathlib import Path
 from contextlib import ExitStack
+from staging import transition
 
 BASE = Path(__file__).resolve().parent
 CACHE = BASE / ".cache"
@@ -46,8 +47,8 @@ def stop(proc):
 def main():
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python run.py PATH_TO_PR46_CHECKOUT")
+    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--transition"]):
+        sys.exit("Usage: python run.py PATH_TO_PR46_CHECKOUT [--transition]")
     root = Path(sys.argv[1]).resolve()
     if not all(
         (root / name).is_file()
@@ -60,8 +61,10 @@ def main():
         ]
     ):
         sys.exit("Expected a PR 46 checkout")
-    rules = BASE / "isolation.rules"
-    print("Rules SHA-256", hashlib.sha256(rules.read_bytes()).hexdigest(), flush=True)
+    rules = (root / "firebase/firestore.rules").read_bytes()
+    if "--transition" in sys.argv[2:]:
+        rules = transition(rules.decode()).encode()
+    print("Rules SHA-256", hashlib.sha256(rules).hexdigest(), flush=True)
     tool = BASE / "node_modules/firebase-tools/package.json"
     if not tool.is_file() or json.loads(tool.read_text())["version"] != "14.27.0":
         sys.exit("Install firebase-tools 14.27.0 in this test directory first")
@@ -69,11 +72,14 @@ def main():
     ports = [19099, 18080]
     for port in ports:
         with socket.socket() as s:
+            # Allow consecutive runs while retired loopback sockets are in TIME_WAIT.
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             s.bind(("127.0.0.1", port))
+            s.listen(1)
     with tempfile.TemporaryDirectory() as path, ExitStack() as cleanup:
         tmp = Path(path)
         # No live project registration, credentials, cached files or deployment
-        # settings travel into this build. Apply the diff only to a fresh copy.
+        # settings travel into this build.
         trial = tmp / "client"
         trial.mkdir()
         for pattern in ("*.js", "index.html", "*.css", "*.png", "*.ico",
@@ -84,9 +90,7 @@ def main():
                 target = trial / source.relative_to(root)
                 target.parent.mkdir(exist_ok=True, parents=True)
                 shutil.copyfile(source, target)
-        subprocess.run(["git", "apply", "--no-index", "--whitespace=error",
-                        str(BASE / "client.patch")], cwd=trial, check=True)
-        print("Patched coordinator SHA-256",
+        print("Integrated coordinator SHA-256",
               hashlib.sha256((trial / "cloud-sync.js").read_bytes()).hexdigest(), flush=True)
         conf = {
             "firestore": {"rules": "firestore.rules"},
@@ -98,7 +102,7 @@ def main():
             },
         }
         (tmp / "firebase.json").write_text(json.dumps(conf))
-        shutil.copy(rules, tmp / "firestore.rules")
+        (tmp / "firestore.rules").write_bytes(rules)
         env = dict(
             os.environ,
             CI="1",
@@ -161,7 +165,7 @@ def main():
             else:
                 raise RuntimeError("Emulator startup timed out")
         subprocess.run(
-            [sys.executable, str(BASE / "rehearse.py"), str(trial)],
+            [sys.executable, str(BASE / "rehearse.py"), str(trial), *sys.argv[2:]],
             env=env,
             cwd=tmp,
             check=True,

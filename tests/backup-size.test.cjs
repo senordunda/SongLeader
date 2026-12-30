@@ -11,12 +11,12 @@ const marker = Object.freeze({
 const active = data => ({ ...marker, status: "active", data });
 
 test("document path, metadata and pending timestamp are counted once", () => {
-  // Path 41, document 32, app 21, version 16, status 15, revision 17, epoch 39, timestamp 18.
-  const expected = { bytes: 199, warning: false, blocked: false };
+  // Path 39, document 32, app 21, version 16, status 15, revision 17, epoch 39, timestamp 18.
+  const expected = { bytes: 197, warning: false, blocked: false };
   assert.deepEqual(measure("alice", marker), expected);
   assert.deepEqual(measure("alice", { ...marker, revision: 1, updatedAt: { seconds: 0 } }), expected);
-  assert.equal(measure("alicé", marker).bytes, 200);
-  assert.equal(measure("alice", active({})).bytes, 235);
+  assert.equal(measure("alicé", marker).bytes, 198);
+  assert.equal(measure("alice", active({})).bytes, 233);
 });
 
 test("UTF-8 field names, lists, maps and scalars follow Firestore sizes", () => {
@@ -25,7 +25,7 @@ test("UTF-8 field names, lists, maps and scalars follow Firestore sizes", () => 
     nested: [{ "día": "á" }, null, true, false, 0, -1.5],
   };
   // notes: 6 + 32 + 2 + 12. nested: 7 + (32 + 5 + 3) + 1 + 1 + 1 + 8 + 8.
-  assert.equal(measure("alice", active(data)).bytes, 235 + 52 + 66);
+  assert.equal(measure("alice", active(data)).bytes, 233 + 52 + 66);
 });
 
 test("warn at 512 KiB and stop at 1 MiB using the entire document", () => {

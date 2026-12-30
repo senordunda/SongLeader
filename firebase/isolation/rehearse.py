@@ -1,4 +1,4 @@
-"""Song Leader #46 · local integrated regression test with two demo accounts.
+"""Song Leader #46 · local integrated regression test with disposable demo accounts.
 
 Invoke via run.py. No live Firebase registration or Google login is used.
 The app's staging loader is deliberately replaced with a demo-only target.
@@ -154,7 +154,7 @@ class Client(Device):
             + """'), sdk=await import('"""
             + ASDK
             + """');
-    const config=await (await import('./cloud-target.js?v=65')).stagingConfig(location,fetch);
+    const config=await (await import('./cloud-target.js?v=67')).stagingConfig(location,fetch);
     if(config?.projectId!=='demo-song-leader')throw Error('Unexpected target');
     const a=sdk.getAuth(app.initializeApp(config));await a.authStateReady();
     try{
@@ -288,11 +288,11 @@ def fixture_v2(uid):
             }
         },
     }
-    url = (
-        "http://127.0.0.1:18080/v1/projects/demo-song-leader/databases/(default)/documents/users/"
-        + uid
-        + "/backups/main?currentDocument.exists=false"
-    )
+    seed_main(uid, fields)
+
+
+def seed_main(uid, fields, replacing=False):
+    url = path_url(uid, "main") + "?currentDocument.exists=" + ("true" if replacing else "false")
     r = LOCAL.open(
         urllib.request.Request(
             url,
@@ -306,6 +306,91 @@ def fixture_v2(uid):
         timeout=8,
     )
     assert r.status == 200
+
+
+def preview_test(b, pair, made, fields, outsider, deleted):
+    client, peer = Client(b), Client(b)
+    try:
+        uid = client.account(pair, True)
+        made.append((pair, uid))
+        seed_main(uid, fields)
+        original = inspect(uid, "main")
+        empty = client.open(uid)
+        assert empty["favorites"] == [] and inspect(uid, "v3") is None
+        assert inspect(uid, "main") == original
+        assert client.p.evaluate("SongLeaderStore.checkpoint()") is None
+        if "--transition" not in sys.argv[2:]:
+            assert "refused" in client.status()
+            assert client.p.evaluate("upgradeStagingBtn.classList.contains('hidden')")
+            say("PASS strict policy isolated old-path v3", "marker" if deleted else "library")
+            return
+        assert "Upgrade test backup" in client.status(), client.status()
+        assert client.p.evaluate("cloudDeleteBtn.classList.contains('hidden')")
+        assert client.p.evaluate("exportLegacyBtn.classList.contains('hidden')") == deleted
+        outsider.allowed.add(uid)
+        assert outsider.read(uid, "main") == {"error": "permission-denied"}
+        # Exercise the real policy with owner requests, independent of the UI.
+        blocked = client.p.evaluate("""async uid=>{
+          const sdk=await import('""" + FSDK + """'), db=sdk.getFirestore();
+          const main=sdk.doc(db,'users',uid,'backups','main');
+          const next=sdk.doc(db,'users',uid,'backups','v3');
+          const denied=[];
+          for(const kind of ['copy','retire','revision','time','epoch','contents']) {
+            try {
+              await sdk.runTransaction(db,async tx=>{
+                const d=(await tx.get(main)).data();
+                if(kind==='revision')d.revision++;
+                if(kind==='time')d.updatedAt=sdk.serverTimestamp();
+                if(kind==='epoch')d.epoch='e'.repeat(32);
+                if(kind==='contents') {
+                  if(d.data)d.data.darkMode=!d.data.darkMode;
+                  else d.status='active';
+                }
+                if(kind!=='retire')tx.set(next,d);
+                if(kind!=='copy')tx.delete(main);
+              },{maxAttempts:1});
+              denied.push('allowed');
+            } catch(e){denied.push(e.code);}
+          }
+          return denied;
+        }""", uid)
+        assert blocked == ["permission-denied"] * 6, blocked
+        assert inspect(uid, "main") == original and inspect(uid, "v3") is None
+        if not deleted:
+            with client.p.expect_download() as download:
+                client.click("exportLegacyBtn")
+            assert json.loads(download.value.path().read_text())["data"] == client.read(uid, "main")["data"]
+            newer = json.loads(json.dumps(fields))
+            newer["revision"]["integerValue"] = str(int(fields["revision"]["integerValue"]) + 1)
+            seed_main(uid, newer, True)
+            original = inspect(uid, "main")
+            assert client.sync("upgradeStagingBtn") == empty
+            assert inspect(uid, "main") == original and inspect(uid, "v3") is None
+            assert "revision " + newer["revision"]["integerValue"] in client.status()
+            say("PASS pre-move export, stale approval rejected and new review required")
+        assert peer.account(pair) == uid and peer.open(uid) == empty
+        assert "Upgrade test backup" in peer.status()
+        moved = client.sync("upgradeStagingBtn")
+        assert inspect(uid, "main") is None
+        current = inspect(uid, "v3")
+        assert current["fields"] == original["fields"]
+        assert client.read(uid, "main") == {"error": "permission-denied"}
+        assert client.p.evaluate("upgradeStagingBtn.classList.contains('hidden')")
+        assert peer.sync("upgradeStagingBtn") == empty and "another device" in peer.status()
+        assert peer.sync() == moved and inspect(uid, "v3") == current
+        if deleted:
+            assert moved == empty and "deleted" in client.status()
+            assert client.p.evaluate("SongLeaderStore.checkpoint().paused") == "deleted"
+        else:
+            assert moved["uiLanguage"] == "es" and moved == client.read(uid)["data"]
+            assert client.p.evaluate("SongLeaderStore.checkpoint().revision") == int(
+                original["fields"]["revision"]["integerValue"])
+        assert not client.err and not peer.err
+        say("PASS owner-only verified move, no overwrite by second approval, unchanged",
+            "marker" if deleted else "library", "including revision, epoch and timestamp")
+    finally:
+        client.close()
+        peer.close()
 
 
 def suite(b):
@@ -423,6 +508,7 @@ def suite(b):
             "PASS conflict pause, stale choice rejected, reviewed version restored, prior copy recoverable"
         )
         before = first.read(u)
+        active_fields = inspect(u, "v3")["fields"]
         assert first.verify_legacy_client_denial(u) == [
             "permission-denied",
             "permission-denied",
@@ -470,6 +556,8 @@ def suite(b):
         assert last["status"] == "deleted" and "data" not in last
         assert all(not client.err for client in [first, second, other])
         say("PASS final deletion marker holds no library payload, zero page errors")
+        preview_test(b, disposable(), made, active_fields, other, False)
+        preview_test(b, disposable(), made, inspect(u, "v3")["fields"], other, True)
     except Exception:
         for client in [first, second, other]:
             try:

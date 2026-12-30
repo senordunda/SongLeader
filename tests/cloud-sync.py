@@ -21,6 +21,7 @@ SDK = """
 const identity = uid => uid ? {uid, email: uid + "@example.invalid"} : null;
 const auth = { currentUser: identity(localStorage.fixtureUID) };
 const db = {}, provider = {};
+window.expireFixtureSession = () => { auth.currentUser = null; };
 function onAuthStateChanged(_, cb) {
   window.switchAccount = uid => {
     localStorage.fixtureUID = uid || "";
@@ -34,21 +35,27 @@ const signInWithPopup = () => window.switchAccount("A");
 const doc = (_, ...parts) => parts.join("/");
 const serverTimestamp = () => ({ seconds: 1800000000, nanoseconds: 0 });
 async function runTransaction(_, run) {
-  let path, raw, write;
+  const owner = auth.currentUser.uid;
+  const reads = {}, changes = [];
   const result = await run({
     async get(ref) {
-      path = ref;
-      raw = await fixtureGet(path);
-      if (window.pauseRead) await new Promise(resolve => window.resumeRead = resolve);
+      if (changes.length) throw Error("Read after write");
+      const {raw, denied} = await fixtureGet(owner, ref);
+      if (denied) throw Object.assign(Error("Read refused"), {code: "permission-denied"});
+      reads[ref] = raw;
+      if (window.pauseRead === true || window.pauseRead === ref) {
+        await new Promise(resolve => window.resumeRead = resolve);
+      }
       if (window.disconnected) throw Error("Synthetic outage");
       return {exists: () => raw !== null, data: () => raw};
     },
-    set(ref, value) {
-      if (path !== ref) throw Error("Cross-account reference");
-      write = value;
-    }
+    set(ref, value) { changes.push(["set", ref, value]); },
+    delete(ref) { changes.push(["delete", ref]); }
   });
-  if (write && !(await fixtureCommit(path, raw, write))) {
+  if (changes.length && window.pauseCommit) {
+    await new Promise(resolve => window.resumeCommit = resolve);
+  }
+  if (changes.length && !(await fixtureCommit(owner, reads, changes))) {
     throw Object.assign(Error("Stale write"), {code: "permission-denied"});
   }
   if (window.pauseAck) await new Promise(resolve => window.resumeAck = resolve);
@@ -102,6 +109,7 @@ class CloudTests(unittest.TestCase):
 
     def setUp(self):
         self.cloud, self.writes, self.errors = {}, [], []
+        self.legacy, self.reads, self.denied = {}, [], set()
         self.refusals = 0
 
     def tearDown(self):
@@ -110,23 +118,44 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def seed(self, uid='A', **data):
-        self.cloud[uid] = dict(LEGACY, data=data)
+        self.legacy[uid] = dict(LEGACY, data=data)
 
-    def commit(self, path, before, after):
-        uid = path.split('/')[1]
-        self.assertEqual(path, f'users/{uid}/backups/main')
+    def read(self, uid, path):
+        self.reads.append(path)
+        current = f'users/{uid}/backups/v3'
+        legacy = f'users/{uid}/backups/main'
+        if path not in (current, legacy):
+            self.errors.append(f'Unexpected read for {uid}: {path}')
+            return {'denied': True}
+        if path in self.denied or (uid in self.cloud and (path == legacy or uid in self.legacy)):
+            return {'denied': True}
+        return {'raw': (self.cloud if path == current else self.legacy).get(uid)}
+
+    def commit(self, uid, reads, changes):
+        # Verify both preconditions before changing either document. A competing
+        # migration can win after this browser has read both old snapshots.
+        current = f'users/{uid}/backups/v3'
+        legacy = f'users/{uid}/backups/main'
+        expected = {current: self.cloud.get(uid)}
+        if uid not in self.cloud:
+            expected[legacy] = self.legacy.get(uid)
+        if reads != expected:
+            return False
+        retirement = [['delete', legacy]] if uid in self.legacy else []
+        if changes[0][:2] != ['set', current] or changes[1:] != retirement:
+            self.errors.append(f'Invalid transaction for {uid}: {[op[:2] for op in changes]}')
+            return False
         if self.refusals:
             self.refusals -= 1
             return False
-        if self.cloud.get(uid) != before:
-            return False
-        self.cloud[uid] = after
+        self.cloud[uid] = changes[0][2]
+        self.legacy.pop(uid, None)
         self.writes.append(uid)
         return True
 
     def device(self, uid='A', guest=None, prompt=False):
         ctx = self.browser.new_context(service_workers='block', viewport={'width': 390, 'height': 844})
-        ctx.expose_function('fixtureGet', lambda path: self.cloud.get(path.split('/')[1]))
+        ctx.expose_function('fixtureGet', self.read)
         ctx.expose_function('fixtureCommit', self.commit)
         initial = {'fixtureUID': uid, 'pftl_onboarded_v1': 'true',
                    'songleader_onboarding_seen_v1': '1', **(guest or {})}
@@ -226,6 +255,92 @@ class CloudTests(unittest.TestCase):
 
     def test_warm_reconnect_defers_until_lead_service_exits(self):
         self._warm_reconnect(during_service=True)
+
+    def test_migration_race_rechecks_current_path_before_retrying(self):
+        first, second = self.device(), self.device()
+        self.seed(favorites=['12'])
+        self.reads.clear()
+        first.evaluate('window.pauseCommit = true')
+        click(first, 'cloudSyncNowBtn')
+        first.wait_for_function('!!window.resumeCommit')
+        self.assertEqual(self.reads, ['users/A/backups/v3', 'users/A/backups/main'])
+        self.assertEqual(sync(second)['favorites'], ['12'])
+        winner = copy.deepcopy(self.cloud['A'])
+        self.assertEqual(winner['revision'], 1)
+        self.assertEqual(self.legacy, {})
+        self.reads.clear()
+        first.evaluate('window.pauseCommit = false; resumeCommit()')
+        first.wait_for_function(READY)
+        self.assertEqual(self.reads, ['users/A/backups/v3'])
+        self.assertEqual(self.writes, ['A'])
+        self.assertEqual(self.cloud['A'], winner)
+        self.assertEqual(first.evaluate(PAYLOAD), winner['data'])
+        self.assertEqual(first.evaluate('SongLeaderStore.checkpoint().epoch'), winner['epoch'])
+
+    def test_denied_primary_read_does_not_fall_back_to_legacy(self):
+        self.seed(favorites=['12'])
+        self.denied.add('users/A/backups/v3')
+        p = self.device()
+        self.assertIn('refused', p.inner_text('#cloudSyncStatus'))
+        self.assertEqual(self.reads, ['users/A/backups/v3'])
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], [])
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.legacy['A']['data'], {'favorites': ['12']})
+        self.denied.clear()
+        self.assertEqual(sync(p)['favorites'], ['12'])
+        self.assertEqual(self.legacy, {})
+        self.assertEqual(self.writes, ['A'])
+
+    def test_v3_in_main_and_v2_in_v3_block_restore(self):
+        self.seed(favorites=['12'])
+        self.device().context.close()
+        v3 = self.cloud.pop('A')
+        self.legacy['A'] = copy.deepcopy(v3)
+        self.cloud['B'] = dict(LEGACY, data={'favorites': ['15']})
+        self.writes.clear()
+        self.reads.clear()
+        for uid in ('A', 'B'):
+            q = self.device(uid)
+            self.assertIn('Unrecognized', q.inner_text('#cloudSyncStatus'))
+            self.assertEqual(q.evaluate(PAYLOAD)['favorites'], [])
+            self.assertIsNone(q.evaluate('SongLeaderStore.checkpoint()'))
+        self.assertEqual(self.reads, ['users/A/backups/v3', 'users/A/backups/main',
+                                      'users/B/backups/v3'])
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.legacy, {'A': v3})
+        self.assertEqual(self.cloud['B']['version'], 2)
+
+    def test_expired_session_during_legacy_read_cannot_retire_source(self):
+        p = self.device()
+        self.seed(favorites=['12'])
+        p.evaluate("window.pauseRead = 'users/A/backups/main'")
+        click(p, 'cloudSyncNowBtn')
+        p.wait_for_function('!!window.resumeRead')
+        p.evaluate('expireFixtureSession(); resumeRead()')
+        p.wait_for_function(READY)
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.cloud, {})
+        self.assertEqual(self.legacy['A']['data'], {'favorites': ['12']})
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], [])
+        self.assertIsNone(p.evaluate('SongLeaderStore.checkpoint()'))
+
+    def test_interrupted_first_migration_keeps_old_copy_until_review(self):
+        p = self.device()
+        self.seed(favorites=['12'])
+        p.evaluate('window.pauseCommit = true')
+        click(p, 'cloudSyncNowBtn')
+        p.wait_for_function('!!window.resumeCommit')
+        self.assertEqual(p.evaluate('SongLeaderStore.checkpoint().paused'), 'interrupted')
+        p.reload()
+        p.wait_for_function(READY)
+        self.assertEqual(self.cloud, {})
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.legacy['A']['data'], {'favorites': ['12']})
+        self.assertEqual(p.evaluate(PAYLOAD)['favorites'], [])
+        self.assertFalse(p.evaluate('cloudReview.classList.contains("hidden")'))
+        self.assertEqual(sync(p, 'useRemoteBtn')['favorites'], ['12'])
+        self.assertEqual(self.writes, ['A'])
+        self.assertEqual(self.legacy, {})
 
     def test_guest_is_separate_until_explicitly_moved(self):
         p = self.device(guest={'pftl_favorites_v1': '[12]'}, prompt=True)
@@ -459,11 +574,12 @@ class CloudTests(unittest.TestCase):
 
     def test_rejected_upgrade_exports_both_copies_and_recovers(self):
         self.seed(favorites=['12'], notes={'12': 'Only on server'})
-        before = copy.deepcopy(self.cloud)
+        before = copy.deepcopy(self.legacy)
         self.refusals = 2
         p = self.device()
         self.assertEqual(self.refusals, 0)
-        self.assertEqual(self.cloud, before)
+        self.assertEqual(self.cloud, {})
+        self.assertEqual(self.legacy, before)
         self.assertEqual(self.writes, [])
         self.assertIsNone(p.evaluate('SongLeaderStore.checkpoint()'))
         self.assertTrue(p.is_visible('#syncNotice'))
@@ -486,6 +602,7 @@ class CloudTests(unittest.TestCase):
         self.assertTrue(p.is_hidden('#syncNotice'))
         self.assertTrue(p.is_hidden('#exportLegacyBtn'))
         self.assertEqual(self.writes, ['A'])
+        self.assertEqual(self.legacy, {})
 
     def test_denied_edit_preserves_ancestor_and_reconciles_again(self):
         self.seed(favorites=['12'])

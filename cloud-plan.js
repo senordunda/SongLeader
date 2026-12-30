@@ -112,5 +112,5 @@
     }
   }
 
-  window.SongLeaderPlan = Object.freeze({ decide, defaults, runWithRetry });
+  window.SongLeaderPlan = Object.freeze({ read, decide, defaults, runWithRetry });
 })();

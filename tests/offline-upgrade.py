@@ -1,4 +1,4 @@
-"""Local service-worker integration check. No direct or proxied internet traffic."""
+"""Run once per SL_PREVIOUS checkout (v64 and v66). Local worker, no external network."""
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlsplit
@@ -8,14 +8,21 @@ from collections import Counter
 import json, os, mimetypes, hashlib
 from playwright.sync_api import sync_playwright
 
-v66 = Path(__file__).resolve().parents[1]
-v64 = Path(os.environ['SL_PREVIOUS']).resolve()
-if not (v64 / "sw.js").is_file() or "songleader-core-v64" not in (v64 / "sw.js").read_text():
-    raise RuntimeError("Set SL_PREVIOUS to a checkout of the v64 client.")
+v67 = Path(__file__).resolve().parents[1]
+if not __debug__:
+    raise RuntimeError("Assertions must be enabled.")
+previous = Path(os.environ['SL_PREVIOUS']).resolve()
+old = (previous / "sw.js").read_text()
+versions = [v for v in ('64', '66') if f"songleader-core-v{v}'" in old]
+if len(versions) != 1:
+    raise RuntimeError("Set SL_PREVIOUS to a checkout of the v64 or v66 client.")
+version = versions[0]
+review = version == '66'
+previous_cache = 'songleader-core-v' + version
 chrome = os.getenv("CHROME") or None
-current = v64
+current = previous
 requests, blocked, errors = [], Counter(), []
-out = {'source_sha256':{f:hashlib.sha256((v66/f).read_bytes()).hexdigest() for f in ['sw.js','index.html','cloud-plan.js','backup-size.js','cloud-target.js','app.js','library-store.js','library-merge.js','cloud-sync.js']}}
+out = {'previous_version':version, 'source_sha256':{f:hashlib.sha256((v67/f).read_bytes()).hexdigest() for f in ['sw.js','index.html','cloud-plan.js','backup-size.js','cloud-target.js','app.js','library-store.js','library-merge.js','cloud-sync.js']}}
 class LocalServer(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path.lstrip('/') or 'index.html'
@@ -54,7 +61,7 @@ def launch(pw, profile, offline=False):
         args=['--disable-background-networking','--disable-sync','--disable-quic',
               '--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1',
               '--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1'],
-        viewport={'width':1280,'height':900}, offline=offline, service_workers='allow')
+        viewport=({'width':390,'height':844} if review else {'width':1280,'height':900}), offline=offline, service_workers='allow')
     ctx.set_default_timeout(12000)
     ctx.route('**/*',block_external)
     page=ctx.pages[0]
@@ -79,6 +86,9 @@ def check(p):
           count:document.querySelectorAll('#hymnList .hymn-row').length,
           activeUid:window.SongLeaderStore?.uid||null,
           favorites:d.favorites, notes:d.setlists.map(sl=>sl.notes),
+          language:d.uiLanguage,
+          recovery:window.SongLeaderStore?.recovery()?.favorites,
+          checkpointEpoch:record?.epoch,
           historyCount:d.history.length,
           checkpointRevision:record?.revision,
           checkpointFavorites:record?.base?.favorites,
@@ -99,6 +109,64 @@ def check_assets(p):
       return {name,entries};
     }""")
 
+def seed_account(p):
+    # Simulate a known local account record, without performing any Auth action.
+    p.evaluate("""()=>{
+       localStorage['songleader.library.v1.fixture']=JSON.stringify({values:{
+          pftl_onboarded_v1:'true',songleader_onboarding_seen_v1:'1'
+       },checkpoint:null});
+       localStorage['songleader.active-account.v1']='fixture';
+    }""")
+    p.reload()
+    ready(p)
+    p.evaluate("""async ()=>{
+      const data=structuredClone(SongLeaderPlan.defaults);
+      data.favorites=['45'];
+      data.uiLanguage='es';
+      data.setlists=[{id:'synthetic',name:'Sunday AM',date:'2026-12-27',loggedAt:null,notes:'Original',items:[
+        {hymnId:'778',slot:'Opening',cue:'First'},{hymnId:'501',slot:'Closing',cue:'Last'}
+      ]}];
+      data.history=[{id:'hist_1',date:'2026-12-27',hymnId:'45',service:'AM',createdAt:123}];
+      SongLeaderStore.saveRecovery({...data, favorites:['15']});
+      await SongLeaderCloudBridge.applyCloudData(data,{base:data,revision:11,epoch:'1'.repeat(32)});
+    }""")
+
+def show_service(p):
+    p.locator('[data-tab="setlists"]').click()
+    p.locator('.setlist-card[data-setlist-id="synthetic"]').click()
+
+def lead_service(p):
+    p.locator('#startPodiumBtn').click()
+    assert '778' in p.inner_text('#detailNumber')
+    p.locator('#runnerNextBtn').click()
+    assert_in_service(p)
+
+def assert_in_service(p):
+    assert p.evaluate('SongLeaderCloudBridge.inService()')
+    assert '2 of 2' in p.inner_text('#runnerPosLabel')
+    assert '501' in p.inner_text('#detailNumber')
+
+def verify_cached_sources(p):
+    # Cache key names alone do not rule out a response body from an older deployment.
+    actual = p.evaluate("""async () => {
+        const cache = await caches.open("songleader-core-v67");
+        const hashes = {};
+        for (const req of await cache.keys()) {
+          const path = new URL(req.url).pathname.slice(1) || 'index.html';
+          if (!path.endsWith('.js') && !path.endsWith('.html') && !path.endsWith('.css')) continue;
+          const payload = await (await cache.match(req)).arrayBuffer();
+          const h = await crypto.subtle.digest('SHA-256', payload);
+          hashes[req.url.slice(location.origin.length)] =
+            Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return hashes;
+    }""")
+    assert '/' in actual and '/index.html' in actual and '/styles.css?v=67' in actual
+    for key, digest in actual.items():
+        name = urlsplit(key).path.lstrip('/') or 'index.html'
+        assert digest == hashlib.sha256((v67 / name).read_bytes()).hexdigest(), key
+    out['verified_cached_sources'] = len(actual)
+
 def main(pw,profile):
     global current
     c,p=launch(pw,profile)
@@ -112,66 +180,80 @@ def main(pw,profile):
     }""")
     p.goto(url+'index.html')
     ready(p)
-    out['v64']=check(p)
-    assert 'songleader-core-v64' in out['v64']['caches']
+    out['previous_guest']=check(p)
+    assert previous_cache in out['previous_guest']['caches']
+    assert out['previous_guest']['favorites'] == ['12']
+    if review:
+        seed_account(p)
+        show_service(p)
+        p.locator('#setlistNotesInput').fill('Unsynced before update')
+        before_checkpoint = p.evaluate("SongLeaderStore.checkpoint()")
+        before_recovery = p.evaluate("SongLeaderStore.recovery()")
+        before_data = p.evaluate("SongLeaderCloudBridge.getBackupPayload().data")
+        assert before_data['setlists'][0]['notes'] == 'Unsynced before update'
+        assert before_checkpoint['base']['setlists'][0]['notes'] == 'Original'
+        lead_service(p)
+        out['previous_account'] = check(p)
     p.evaluate("""async ()=>{
       await (await caches.open('songleader-sheets-v1')).put('/future-sheet',new Response('sheet'));
       await (await caches.open('unrelated-smoke')).put('/test',new Response('other'));
       window.controlChanges=0;
       navigator.serviceWorker.addEventListener('controllerchange',()=>controlChanges++);
     }""")
-    current=v66
+    current=v67
     p.evaluate("navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)")
     p.wait_for_function("window.controlChanges>0")
     for _ in range(60):
         names=p.evaluate('caches.keys()')
-        if 'songleader-core-v64' not in names and 'songleader-core-v66' in names: break
+        if previous_cache not in names and 'songleader-core-v67' in names: break
         p.wait_for_timeout(100)
     else: raise AssertionError('stale core caches '+str(names))
-    out['v64_while_v66_activated']=check(p)
-    assert out['v64_while_v66_activated']['version']=='app.js?v=64'
+    out['while_v67_activated']=check(p)
+    assert out['while_v67_activated']['version']=='app.js?v=' + version
+    if review:
+        assert_in_service(p)
+        p.locator('#runnerPrevBtn').click()
+        assert '778' in p.inner_text('#detailNumber')
+        p.locator('#runnerCloseBtn').click()
+        out['service_uninterrupted'] = True
     # Already installed v64 copies pre-dating this notice also remain safe
     # under the backend rules. Only updated v64 pages can display this UI.
     if p.locator('#updateAvailable').count():
         p.locator('#updateAvailable').wait_for(state='visible')
         with p.expect_download() as export:
             p.locator('#updateExport').click()
-        assert json.loads(export.value.path().read_text())['data']['favorites']==['12']
+        exported = json.loads(export.value.path().read_text())['data']
+        if review:
+            assert exported == before_data
+        else:
+            assert exported['favorites'] == ['12']
         out['legacy_export']=True
-    out['v66_assets']=check_assets(p)
-    assert out['v66_assets']['name']=='songleader-core-v66'
-    assert len([u for u in out['v66_assets']['entries'] if u.endswith('_hymns.json')])==9
-    assert all('/'+js+'.js?v=66' in out['v66_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync','backup-size','cloud-target'])
+    if review:
+        assert out.get('legacy_export')
+    out['v67_assets']=check_assets(p)
+    verify_cached_sources(p)
+    assert out['v67_assets']['name']=='songleader-core-v67'
+    assert len([u for u in out['v67_assets']['entries'] if u.endswith('_hymns.json')])==9
+    assert all('/'+js+'.js?v=67' in out['v67_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync','backup-size','cloud-target'])
     if out.get('legacy_export'):
         with p.expect_navigation():
             p.locator('#updateReload').click()
     else: p.reload()
     ready(p)
     assert p.locator('#updateAvailable').is_hidden()
-    out['v66_guest']=check(p)
-    assert out['v66_guest']['favorites']==['12']
-    assert out['v66_guest']['version']=='app.js?v=66'
+    out['v67_after_reload']=check(p)
+    assert out['v67_after_reload']['version']=='app.js?v=67'
     assert p.evaluate("!!window.SongLeaderMerge && !!window.SongLeaderPlan")
     assert p.evaluate("caches.match('/future-sheet').then(r=>!!r)")
     assert p.evaluate("caches.match('/test').then(r=>!!r)")
-    # Simulate a known local account record, without performing any Auth action.
-    p.evaluate("""()=>{
-       localStorage['songleader.library.v1.fixture']=JSON.stringify({values:{
-          pftl_onboarded_v1:'true',songleader_onboarding_seen_v1:'1'
-       },checkpoint:null});
-       localStorage['songleader.active-account.v1']='fixture';
-    }""")
-    p.reload()
-    ready(p)
-    p.evaluate("""async ()=>{
-      const data=structuredClone(SongLeaderPlan.defaults);
-      data.favorites=['45'];
-      data.setlists=[{id:'synthetic',name:'Sunday AM',date:'2026-12-27',loggedAt:null,notes:'Original',items:[
-        {hymnId:'45',slot:'Opening',cue:'One verse'},{type:'element',element:'Prayer',cue:'Test'}
-      ]}];
-      data.history=[{id:'hist_1',date:'2026-12-27',hymnId:'45',service:'AM',createdAt:123}];
-      await SongLeaderCloudBridge.applyCloudData(data,{base:data,revision:11,epoch:'1'.repeat(32)});
-    }""")
+    if not review:
+        assert out['v67_after_reload']['favorites'] == ['12']
+        seed_account(p)
+    else:
+        assert out['v67_after_reload']['notes'] == ['Unsynced before update']
+        assert p.evaluate("SongLeaderStore.checkpoint()") == before_checkpoint
+        assert p.evaluate("SongLeaderStore.recovery()") == before_recovery
+        assert p.evaluate("SongLeaderCloudBridge.getBackupPayload().data") == before_data
     out['stored_account']=check(p)
     assert out['stored_account']['favorites']==['45']
     assert out['stored_account']['checkpointRevision']==11
@@ -188,17 +270,25 @@ def main(pw,profile):
         result['fromWorker']=response.from_service_worker
         out['cold_offline_'+str(turn)]=result
         assert result['count']==900 and not result['online'] and result['fromWorker']
-        assert result['checkpointRevision']==11
+        assert result['version']=='app.js?v=67'
+        assert result['checkpointEpoch']=='1'*32 and result['checkpointRevision']==11
+        assert result['language']=='es' and result['recovery']==['15']
+        assert result['activeUid']=='fixture'
+        if review:
+            assert p.evaluate("SongLeaderStore.checkpoint()") == before_checkpoint
+            assert p.evaluate("SongLeaderStore.recovery()") == before_recovery
         assert result['checkpointNotes']==['Original']
         assert result['checkpointFavorites']==['45']
         assert result['historyCount']==1 and result['profileCurrent']
         assert p.is_visible('#syncNotice')
         assert p.evaluate('!leaveOfflineBtn.classList.contains("hidden")')
         if turn==1:
+            assert result['notes'] == (['Unsynced before update'] if review else ['Original'])
             p.locator('#hymnList .hymn-row[data-id="1"]').click()
             p.locator('#detailFavBtn').click()
-            p.locator('[data-tab="setlists"]').click()
-            p.locator('.setlist-card').click()
+            if review:
+                p.locator('#backToListBtn').click()
+            show_service(p)
             p.locator('#setlistNotesInput').fill('Saved offline')
             out['offline_after_edit']=check(p)
         else:
@@ -213,7 +303,13 @@ def main(pw,profile):
                }
             }""")
             assert stored['guest']==['12']
+            assert stored['account']==['45','1'] and stored['plan']=='Saved offline'
             out['storage']=stored
+            show_service(p)
+            lead_service(p)
+            p.locator('#runnerPrevBtn').click()
+            assert '778' in p.inner_text('#detailNumber')
+            out['cold_service_navigation'] = True
             root=p.goto(url)
             ready(p)
             out['root_offline']=root.from_service_worker
