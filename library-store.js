@@ -55,7 +55,8 @@
 
   const storage = {
     getItem(key) {
-      if (uid) return (staging || record).values[key] ?? null;
+      if (staging && Object.hasOwn(staging.values, key)) return staging.values[key];
+      if (uid) return record.values[key] ?? null;
       try { return disk?.getItem(key) ?? null; }
       catch { return null; }
     },
@@ -80,13 +81,41 @@
     },
   };
 
+  // Legacy guests use separate keys. A synchronous failure must unwind every
+  // successful write in reverse order, restoring the space each write used.
+  function commitGuest(values) {
+    const applied = [];
+    try {
+      for (const [key, value] of Object.entries(values)) {
+        if (!current()) throw new Error("Guest library changed");
+        const prior = disk.getItem(key);
+        if (prior === value) continue;
+        disk.setItem(key, value);
+        applied.push([key, prior]);
+      }
+    } catch (error) {
+      for (const [key, prior] of applied.reverse()) {
+        try {
+          if (disk.getItem(key) !== values[key]) throw new Error("Guest library changed");
+          if (prior === null) disk.removeItem(key);
+          else disk.setItem(key, prior);
+        } catch {
+          block("Guest restore interrupted. Export your original library now before reloading.");
+        }
+      }
+      throw error;
+    }
+  }
+
   // Commit restored fields and their common ancestor in the same storage write.
   // Roll back the in-memory view as well if the replacement cannot be saved.
   function batch(checkpoint, apply, rollback) {
+    if (!current() || staging) throw new Error("Saving is paused. Export your library before reloading.");
     staging = { ...record, values: { ...record.values }, checkpoint };
     try {
       apply();
-      commit(staging);
+      if (uid) commit(staging);
+      else commitGuest(staging.values);
     } catch (err) {
       rollback();
       throw err;

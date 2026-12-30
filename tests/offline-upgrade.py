@@ -8,14 +8,14 @@ from collections import Counter
 import json, os, mimetypes, hashlib
 from playwright.sync_api import sync_playwright
 
-v65 = Path(__file__).resolve().parents[1]
+v66 = Path(__file__).resolve().parents[1]
 v64 = Path(os.environ['SL_PREVIOUS']).resolve()
 if not (v64 / "sw.js").is_file() or "songleader-core-v64" not in (v64 / "sw.js").read_text():
     raise RuntimeError("Set SL_PREVIOUS to a checkout of the v64 client.")
 chrome = os.getenv("CHROME") or None
 current = v64
 requests, blocked, errors = [], Counter(), []
-out = {'source_sha256':{f:hashlib.sha256((v65/f).read_bytes()).hexdigest() for f in ['sw.js','index.html','cloud-plan.js','backup-size.js','cloud-target.js','app.js','library-store.js','library-merge.js','cloud-sync.js']}}
+out = {'source_sha256':{f:hashlib.sha256((v66/f).read_bytes()).hexdigest() for f in ['sw.js','index.html','cloud-plan.js','backup-size.js','cloud-target.js','app.js','library-store.js','library-merge.js','cloud-sync.js']}}
 class LocalServer(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path.lstrip('/') or 'index.html'
@@ -120,16 +120,16 @@ def main(pw,profile):
       window.controlChanges=0;
       navigator.serviceWorker.addEventListener('controllerchange',()=>controlChanges++);
     }""")
-    current=v65
+    current=v66
     p.evaluate("navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)")
     p.wait_for_function("window.controlChanges>0")
     for _ in range(60):
         names=p.evaluate('caches.keys()')
-        if 'songleader-core-v64' not in names and 'songleader-core-v65' in names: break
+        if 'songleader-core-v64' not in names and 'songleader-core-v66' in names: break
         p.wait_for_timeout(100)
     else: raise AssertionError('stale core caches '+str(names))
-    out['v64_while_v65_activated']=check(p)
-    assert out['v64_while_v65_activated']['version']=='app.js?v=64'
+    out['v64_while_v66_activated']=check(p)
+    assert out['v64_while_v66_activated']['version']=='app.js?v=64'
     # Already installed v64 copies pre-dating this notice also remain safe
     # under the backend rules. Only updated v64 pages can display this UI.
     if p.locator('#updateAvailable').count():
@@ -138,19 +138,19 @@ def main(pw,profile):
             p.locator('#updateExport').click()
         assert json.loads(export.value.path().read_text())['data']['favorites']==['12']
         out['legacy_export']=True
-    out['v65_assets']=check_assets(p)
-    assert out['v65_assets']['name']=='songleader-core-v65'
-    assert len([u for u in out['v65_assets']['entries'] if u.endswith('_hymns.json')])==9
-    assert all('/'+js+'.js?v=65' in out['v65_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync','backup-size','cloud-target'])
+    out['v66_assets']=check_assets(p)
+    assert out['v66_assets']['name']=='songleader-core-v66'
+    assert len([u for u in out['v66_assets']['entries'] if u.endswith('_hymns.json')])==9
+    assert all('/'+js+'.js?v=66' in out['v66_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync','backup-size','cloud-target'])
     if out.get('legacy_export'):
         with p.expect_navigation():
             p.locator('#updateReload').click()
     else: p.reload()
     ready(p)
     assert p.locator('#updateAvailable').is_hidden()
-    out['v65_guest']=check(p)
-    assert out['v65_guest']['favorites']==['12']
-    assert out['v65_guest']['version']=='app.js?v=65'
+    out['v66_guest']=check(p)
+    assert out['v66_guest']['favorites']==['12']
+    assert out['v66_guest']['version']=='app.js?v=66'
     assert p.evaluate("!!window.SongLeaderMerge && !!window.SongLeaderPlan")
     assert p.evaluate("caches.match('/future-sheet').then(r=>!!r)")
     assert p.evaluate("caches.match('/test').then(r=>!!r)")

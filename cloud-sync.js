@@ -14,7 +14,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-import { stagingConfig } from "./cloud-target.js?v=65";
+import { stagingConfig } from "./cloud-target.js?v=66";
 
 // Preview builds stay offline-only. Use an isolated localhost staging origin
 // and disposable identities until the policy and rollout are approved.
@@ -382,6 +382,10 @@ byId("cloudSignInBtn").onclick = async () => {
     await signInWithPopup(auth, provider);
   } catch (err) {
     if (err.code === "auth/popup-closed-by-user") return;
+    if (err.code === "auth/popup-blocked" && document.documentElement.dataset.review) {
+      notice("Open the test link directly in Chrome or Safari and allow pop-ups for this site. Then try Sign in with Google again.");
+      return;
+    }
     if (err.code === "auth/popup-blocked") {
       try {
         await signInWithRedirect(auth, provider);
@@ -393,7 +397,9 @@ byId("cloudSignInBtn").onclick = async () => {
 };
 
 if (!auth) {
-  notice("Cloud sync is disabled in this review build. Local libraries and file export are available.");
+  notice(document.documentElement.dataset.review
+    ? "Open your original phone test link online in this browser to enable staging sign-in."
+    : "Cloud sync is disabled in this review build. Local libraries and file export are available.");
   if (profiles.uid) bridge.showSyncNotice("Local copy only. Sync disabled.");
 } else onAuthStateChanged(auth, async user => {
   const event = ++authEvent;

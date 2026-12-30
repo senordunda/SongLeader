@@ -1081,7 +1081,7 @@
       }
       requestAnimationFrame(fitBrandTitle);
       }
-      document.title = multi ? "Song Leader" : `${(HYMNALS[activeIds[0]] || HYMNALS.pftl).name} — Song Leader`;
+      document.title = document.documentElement.dataset.review ? "Song Leader Test · PR 46" : multi ? "Song Leader" : `${(HYMNALS[activeIds[0]] || HYMNALS.pftl).name} — Song Leader`;
 
     // Update Book Filter dropdown on home screen
     if (multi) {
@@ -5645,12 +5645,20 @@ let qbLastQueryKey = "";
         }
         const raw = wrapped ? parsed.data : parsed;
         if (!raw || !Object.keys(raw).length) throw new Error("Empty backup");
-        const d = window.SongLeaderMerge.normalize(raw, buildBackupPayload().data);
-        applyBackupData(d, { notifyCloud: true });
+        const before = buildBackupPayload().data;
+        const d = window.SongLeaderMerge.normalize(raw, before);
+        // File imports preserve the last sync ancestor. Notify only after
+        // the entire restore has been saved, including settings and notes.
+        profiles.batch(profiles.checkpoint(),
+          () => applyBackupData(d, { notifyCloud: false }),
+          () => applyBackupData(before, { notifyCloud: false }));
+        notifyCloudDataChanged();
         syncActiveBooks();
         showBackupStatus("Backup restored successfully!");
       } catch (err) {
-        showBackupStatus("Import failed: " + err.message);
+        showBackupStatus("Import failed: " + (err.name === "QuotaExceededError"
+          ? "Storage is full. Keep your backup file and free space before retrying."
+          : err.message));
       }
     };
     reader.readAsText(file);
