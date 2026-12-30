@@ -85,6 +85,8 @@
   <link rel="stylesheet" href="styles.css?v=65" />
   <!-- Meta Pixel Code -->
   <script>
+  // Keep test sessions and preview page views out of live campaign data.
+  if (["songleaderapp.com", "www.songleaderapp.com"].includes(location.hostname)) {
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -95,6 +97,7 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '2142407619359077');
   fbq('track', 'PageView');
+  }
   </script>
   <noscript><img height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=2142407619359077&ev=PageView&noscript=1"

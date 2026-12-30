@@ -2,8 +2,8 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const stage = {
-  projectId: "song-leader-staging-12345", authDomain: "song-leader-staging-12345.firebaseapp.com",
-  apiKey: "AIza" + "x".repeat(35), appId: "1:123456:web:abcd1234"
+  projectId: "song-leader-staging", authDomain: "song-leader-staging.firebaseapp.com",
+  apiKey: "AIza" + "x".repeat(35), appId: "1:1043099655177:web:d0a202d30aae3b10f0acd8"
 };
 
 test("no project is selected on a live domain or deploy preview", async () => {
@@ -27,7 +27,8 @@ test("a local build accepts only a matching staging web registration", async () 
     for (const patch of [
       {projectId:"song-leader-app",authDomain:"song-leader-app.firebaseapp.com"},
       {authDomain:"song-leader-app.firebaseapp.com"}, {appId:null}, {apiKey:""}, {apiKey:"invalid"},
-      {appId:"1:469604828616:web:abc123"},
+      {appId:"1:1043099655177:web:abc123"},
+      {projectId:"song-leader-staging-2",authDomain:"song-leader-staging-2.firebaseapp.com"},
       {projectId:"unrelated",authDomain:"unrelated.firebaseapp.com"}
     ]) assert.equal(await load(patch), null);
     assert.equal(await stagingConfig({hostname}, async () => ({ok:false})), null);
