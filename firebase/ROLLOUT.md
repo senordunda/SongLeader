@@ -12,6 +12,8 @@ The [v64 baseline](https://github.com/senordunda/SongLeader/commit/4058b62c8aba6
 
 Before release, demonstrate how cached v64 installations will handle these reads safely. One option is a distinct v3 document path with a one-time migration, guarded reads of the legacy path, and a tested deletion policy for both copies. An ordinary owner check cannot distinguish old and new clients signed into the same account. Rehearse the chosen design before opening production access.
 
+The [separate-path rehearsal](isolation/README.md) passed all nine emulator groups, including interrupted and concurrent first migrations and a freeze across both paths. It is a proposed migration design. The phone app still exercises the staging policy on the existing path. Keep the release on hold until the chosen isolation approach is integrated into the browser, tested with installed devices and approved separately. Do not enable the experimental rules against the current draft.
+
 ## Phone rehearsal on the v66 preview
 
 Use the owner’s private setup link on each test browser, outside an embedded mail or chat browser. Only the exact HTTPS Deploy Preview for this PR can activate the hosted registration. Look for the gold staging label, choose Praise for the Lord and dismiss the welcome guide. Open Settings → Data & Backup → Sign in with Google. Choose a dedicated test account. Do not import any real library. Installation on Android should show **SL Test** or **Song Leader Test**. If the installed app opens in a different browser profile, verify the staging label and account before editing.

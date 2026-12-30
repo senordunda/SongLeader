@@ -1,0 +1,18 @@
+Isolation policy SHA-256 c9dd7686edd18ec83bd3171232f54801f1bef3f3189d7446c6770ca5a3d19598
+✔ v64 reads only v2 before migration and receives no restore after atomic cutover (5609.665257ms)
+✔ standalone changes, malformed successors and failure in a third write roll back the whole batch (639.438972ms)
+✔ anonymous, wrong owner and cross-account migration cannot write either path (744.327316ms)
+✔ fresh accounts stay empty until edited and then write v3 only (1040.432861ms)
+✔ deleting v2 directly, deleting v3 and opting out before first backup retain isolated markers (2728.989549ms)
+✔ ambiguous first sync and unreadable legacy records stay untouched (644.502783ms)
+✔ overlapping first syncs converge on the single committed revision (279.448538ms)
+✔ unexpected same-path v3 or a duplicate legacy copy requires operator review (483.969557ms)
+✔ maintenance freeze preserves both migrated and pending accounts, then resumes forward (1740.241717ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14013.78674
