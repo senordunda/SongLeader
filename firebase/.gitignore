@@ -1,3 +1,4 @@
+staging.local.json
 node_modules/
 .firebase/
 *-debug*.log

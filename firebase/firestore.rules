@@ -13,16 +13,21 @@ service cloud.firestore {
 
       // Check every field exported by buildBackupPayload(). The client must
       // also validate individual songs, IDs and entries within lists/maps.
-      function completeBackup(d) {
+      function completeBackup(d, previous) {
         let books = ['pftl', 'sfp', 'hfw', 'ss', 'phss', 'sotc', 'cgsh', 'sc21', 'sfwp'];
-        return d is map && exactKeys(d, [
+        let fields = [
           'favorites', 'customTags', 'dontSing', 'notes', 'transpositions',
           'manualKeys', 'startNotes', 'startNoteDisplay', 'keepAwake',
           'setlists', 'history', 'showSupplement', 'darkMode', 'readability',
           'bibleVersion', 'primaryHymnal', 'multiBookMode', 'enabledHymnals',
           'worshipElementsEnabled', 'customSongRoles', 'hiddenDefaultRoles',
           'hideSearchFooter', 'hideDontSing', 'hideTopicFilters', 'quickBuildTemplate'
-        ])
+        ];
+        // Historical v3 records lacked a preference. Require it on new
+        // writes so an older client cannot silently clear a language choice.
+        return d is map && d.keys().hasAll(fields)
+        && d.keys().hasOnly(fields.concat(['uiLanguage']))
+        && (('uiLanguage' in d) ? d.uiLanguage in ['en', 'es'] : previous)
         && d.favorites is list && d.setlists is list && d.history is list
         && d.customTags is map && d.dontSing is map && d.notes is map
         && d.transpositions is map && d.manualKeys is map && d.startNotes is map
@@ -41,7 +46,8 @@ service cloud.firestore {
         && d.quickBuildTemplate.size() > 0;
       }
 
-      function validV3(record, removingData) {
+      // Pass the successor only when validating an existing document.
+      function validV3(record, next) {
         let meta = ['app', 'version', 'status', 'revision', 'epoch', 'updatedAt'];
         return record.keys().hasAll(meta) && record.app == 'pftl-song-leader'
           && record.version is int && record.version == 3
@@ -50,11 +56,12 @@ service cloud.firestore {
           && record.epoch is string && record.epoch.matches('^[0-9a-f]{32}$')
           && ((record.status == 'deleted' && exactKeys(record, meta))
             || (record.status == 'active' && exactKeys(record, meta.concat(['data']))
-               && (removingData || completeBackup(record.data))));
+               && ((next != null && next.status == 'deleted')
+                   || completeBackup(record.data, next != null))));
       }
 
       function validWrite(record) {
-        return validV3(record, false) && record.updatedAt == request.time;
+        return validV3(record, null) && record.updatedAt == request.time;
       }
 
       // A v2 cloud document has an ISO string timestamp. Older clients can
@@ -70,7 +77,7 @@ service cloud.firestore {
 
       function advanceV3(previous, next) {
         // Permit removal of damaged data under an intact v3 envelope.
-        return validV3(previous, next.status == 'deleted')
+        return validV3(previous, next)
           && next.revision == previous.revision + 1
           && ((previous.status == 'active' && next.status == 'active'
                  && next.epoch == previous.epoch)

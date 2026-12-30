@@ -138,6 +138,7 @@
     setlists: (v, path) => list(v, path, setlist, row => row.id),
     startNoteDisplay: checked(v => v === "solfege" || v === "numbers"),
     readability: checked(v => v === "large" || v === "small"),
+    uiLanguage: checked(v => v === "en" || v === "es"),
     bibleVersion: (v, path) => {
       requireValid(text(v), path);
       const key = v.trim().toUpperCase();
@@ -182,9 +183,12 @@
   function normalize(raw, defaults = {}) {
     object(raw, "data", keys);
     object(defaults, "defaults", keys);
+    // Early v3 backups and device checkpoints predate this preference.
+    // Only an omitted field is eligible for a default. Reject invalid values.
+    const fallback = { uiLanguage: "en", ...defaults };
     const data = {};
     for (const key of keys) {
-      const source = own(raw, key) ? raw : defaults;
+      const source = own(raw, key) ? raw : fallback;
       requireValid(own(source, key), key);
       data[key] = fields[key](source[key], key);
     }

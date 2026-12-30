@@ -23,7 +23,7 @@ const data = {
   favorites: ['7', 'ss:1'], customTags: { '7': ['opening'] }, dontSing: {},
   notes: { '7': 'Fixture' }, transpositions: {}, manualKeys: {}, startNotes: {},
   startNoteDisplay: 'solfege', keepAwake: true, setlists: [], history: [],
-  showSupplement: false, darkMode: false, readability: 'large', bibleVersion: 'KJV',
+  showSupplement: false, darkMode: false, readability: 'large', bibleVersion: 'KJV', uiLanguage: 'en',
   primaryHymnal: 'pftl', multiBookMode: true, enabledHymnals: ['pftl', 'ss'],
   worshipElementsEnabled: true, customSongRoles: ['Welcome'], hiddenDefaultRoles: [],
   hideSearchFooter: false, hideDontSing: true, hideTopicFilters: false,
@@ -134,6 +134,7 @@ test('the active payload requires all exported fields, types and settings', asyn
   }
   for (const change of [
     { readability: 'invalid' }, { startNoteDisplay: 'invalid' }, { primaryHymnal: '' },
+    { uiLanguage: 'fr' }, { uiLanguage: 'es-MX' }, { uiLanguage: null },
     { bibleVersion: '' }, { enabledHymnals: [] }, { quickBuildTemplate: [] },
     { bibleVersion: 'invalid' }, { primaryHymnal: 'invalid' },
     { enabledHymnals: ['pftl', 'invalid'] }, { enabledHymnals: ['ss', 'ss'] },
@@ -143,6 +144,19 @@ test('the active payload requires all exported fields, types and settings', asyn
     ...data, readability: 'small', startNoteDisplay: 'numbers', customSongRoles: [],
     favorites: [], notes: {}, customTags: {}, multiBookMode: false
   }});
+});
+
+test('old v3 records can gain a language and a previous client cannot drop it', async () => {
+  const old = { ...active(), data: without(data, 'uiLanguage') };
+  const ref = await seed(old);
+  await setDoc(ref, { ...active(2), data: { ...data, uiLanguage: 'es' } });
+  await denied(setDoc(ref, { ...active(3), data: old.data }));
+  assert.equal((await getDocFromServer(ref)).data().data.uiLanguage, 'es');
+  await setDoc(ref, active(3));
+  await setDoc(await seed(old), deleted(2, second));
+  for (const invalid of [{ ...old.data, uiLanguage: 'future' }, { ...old.data, unknown: 1 }]) {
+    await denied(setDoc(await seed({ ...old, data: invalid }), active(2)));
+  }
 });
 
 test('v2 to active or deleted starts at 1, including older settings and corrupt-data deletion', async () => {
@@ -281,7 +295,7 @@ test('app planner and real SDK transactions migrate, merge, pause and re-enroll'
   const shared = checkpoint(initial);
   await Promise.all([
     sync(phone, {
-      checkpoint: shared, local: { ...shared.base, favorites: ['7', '8'], darkMode: true }
+      checkpoint: shared, local: { ...shared.base, favorites: ['7', '8'], darkMode: true, uiLanguage: 'es' }
     }, waitForBoth),
     sync(tablet, {
       checkpoint: shared, local: { ...shared.base, favorites: ['7', 'ss:1'], notes: { '7': 'Tablet' } }
@@ -294,7 +308,7 @@ test('app planner and real SDK transactions migrate, merge, pause and re-enroll'
   assert.equal(merged.revision, 3);
   assert.equal(merged.epoch, first);
   assert.deepEqual(merged.data, {
-    ...initial.data, darkMode: true, notes: { '7': 'Tablet' }, favorites: ['7', '8', 'ss:1']
+    ...initial.data, darkMode: true, uiLanguage: 'es', notes: { '7': 'Tablet' }, favorites: ['7', '8', 'ss:1']
   });
 
   const current = { checkpoint: checkpoint(merged), local: merged.data };

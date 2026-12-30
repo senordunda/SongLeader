@@ -2,6 +2,16 @@
 
 **Proposed policy for review.** The tested file is `firestore.rules`. The local test project has no production configuration. Merging these files does not publish a Firestore ruleset. The live rules, indexes, authorized domains, API restrictions and administrative permissions require separate verification.
 
+## Isolated staging
+
+This draft deliberately contains no production Firebase configuration. The review build keeps local library features and file export available. The sync module starts only on a loopback origin with a separate staging web registration. Releasing this exact draft would disable cloud sync on the public site.
+
+1. Use a dedicated Firebase Spark project whose ID is `song-leader-staging` or that name with an alphanumeric suffix separated by a hyphen. Match the production database region. Start with locked Firestore rules. Configure Google sign-in, its support address and the authorized localhost domain in staging only. Do not import user data, enable billing or change the production project.
+2. Confirm the project ID before applying the reviewed policy to the staging database. Verify its effective revision in the console. Keep the database locked if the comparison is inconclusive.
+3. Put only the staging web registration's `projectId`, `authDomain`, `apiKey` and `appId` in a local ignored file named `firebase/staging.local.json`. Use values from a single web app. Never paste an admin credential or service account key. The local module refuses the audited production web key and project number. A different or rotated key requires an independent check.
+4. Serve the static app locally in a separate browser profile with a fresh origin, e.g. `python -m http.server 48965 --bind 127.0.0.1` from the checkout root, then open `http://localhost:48965/`. Use synthetic accounts and block the production marketing pixel. Inspect the staging project and the persisted account after every switch. Never reuse a production app's browser storage for this test. Do not deploy the local registration.
+5. Before any approved production cutover, review the remaining checklist below, replace the staging-only gate in a separate reviewed commit, and bump the worker and asset versions. A staging test alone does not authorize release.
+
 ## Reproduce locally
 
 Run from this directory inside the checkout. The integration test imports the sibling application modules `../cloud-plan.js` and `../library-merge.js`. Use Node.js 22 or 24, npm, and a JDK compatible with the selected Firestore emulator. The recorded run used Node.js 24, JDK 21 and the official Firestore emulator 1.19.8 from the Firebase CLI 14.27.0 distribution manifest. Newer emulators may require a newer JDK. The pinned Web SDK matches the app under review. The test dependencies are separate from the PWA.
@@ -27,10 +37,10 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:18080 npm test
 
 ### Recorded local verification
 
-- All 11 test groups passed with zero skipped after a clean dependency install. The cases include authenticated and anonymous access, cross-account isolation, disallowed paths, all 25 exported fields, settings, migration, damaged payload removal, stale writes, deletion and re-enrollment. When two independent clients submitted the next revision, one succeeded and one received `permission-denied`.
+- All 12 test groups passed with zero skipped after a clean dependency install. The cases include authenticated and anonymous access, cross-account isolation, disallowed paths, all 26 exported fields, settings, migration, damaged payload removal, stale writes, deletion and re-enrollment. When two independent clients submitted the next revision, one succeeded and one received `permission-denied`.
 - The integration test calls the app's planner and merge code through Web SDK transactions. After a v2 migration, two clients read revision 1 together. Both edits survived at revision 3, including independent favorites, a setting and a note. A clean sync and a conflicting edit left the document untouched. Deleting at revision 4 and resuming at revision 5 prevented the old device from republishing its copy. This test uses synthetic authentication and local inputs. It does not exercise Google sign-in or browser storage.
 - In the emulator, a competing write sometimes receives `permission-denied` before the Web SDK can retry the transaction. The app can rerun a denied write once with a fresh read and a new merge decision. The test confirms that a lasting denial surfaces after that attempt and a denied read is never retried.
-- The SHA-256 of the tested rules was `e49cc390c6ebff619af3aecbebf79fac943ba18a3d6e2478b0740ff81a4cf979`.
+- The SHA-256 of the tested rules was `d72d4216ce8283a063a85af58208857239fbfb036a312b2c5659bf6b7206da61`.
 - The emulator JAR matched the official CLI manifest SHA-256 of `9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d`.
 
 ## Contract

@@ -11,6 +11,7 @@ node --test tests/*.test.cjs
 python -m pip install playwright
 python -m playwright install chromium
 python tests/catalog-recovery.py
+python tests/catalog-worker.py
 python tests/cloud-sync.py
 ```
 
@@ -28,12 +29,16 @@ The optional cloud backend test runs separately. Follow [the emulator instructio
 
 | Area | Evidence | Limit |
 | --- | --- | --- |
-| Catalog | Seven browser cases cover failed, delayed and mixed editions, retries, previously saved references and restart. | Identifiers and shape are checked. Unexpected changes to the content of a correctly numbered catalog require editorial review. |
+| Catalog | Seven browser cases and three worker cases cover failed, delayed and mixed editions, retries, previously saved references and restart. | Identifiers and shape are checked. Unexpected changes to the content of a correctly numbered catalog require editorial review. |
 | Storage | Seven Node tests cover guest transfer, quota rollback, stale tabs, account changes, immutable checkpoints and damaged profile storage. | Browser storage remains local to the browser profile. It provides no device-level access control. Concurrent tabs pause on detected changes. |
-| Reconciliation | Twelve merge and 15 planner tests cover old exports, schema validation, conflicting edits, revisions, clock independence, deletion and re-enrollment. | A whole songlist is one conflict unit. Comparing slots by position could attach a cue to the wrong song. |
-| Coordination | Fourteen Chromium tests use the app and a simulated auth/transaction boundary. They cover A → B → empty → A, changed guest data, disjoint edits, conflicting notes, interrupted requests, reset, deletion, re-enrollment, offline guest switch and undo during a service. | The simulated boundary does not establish live Google login, redirect or token behavior. |
+| Reconciliation | Merge and planner tests cover old exports, schema validation, conflicting edits, revisions, clock independence, deletion and re-enrollment. | A whole songlist is one conflict unit. Comparing slots by position could attach a cue to the wrong song. |
+| Coordination | Eighteen Chromium tests use the app and a simulated auth/transaction boundary. They cover A → B → empty → A, changed guest data, disjoint edits, conflicting notes, interrupted requests, reset, deletion, re-enrollment, offline guest switch and undo during a service. | The simulated boundary does not establish live Google login, redirect or token behavior. |
 | Offline | A real service worker upgrades v64 to v65. Two subsequent Chromium launches run with the local server shut down. Both the saved service and its independent sync checkpoint survive. The test preserves an unrelated cache and a sheet cache. | This does not certify every sheet image for offline use or cover iOS storage eviction. |
-| Policy | Eleven emulator test groups use the actual rules file and Firebase Web SDK. A forced collision verifies that the client recalculates the merge after reading the newer revision. | The emulator does not establish which rules are deployed. |
+| Policy | Twelve emulator test groups use the actual rules file and Firebase Web SDK. A forced collision verifies that the client recalculates the merge after reading the newer revision. | The emulator does not establish which rules are deployed. |
+
+Use the current PR #45 checkout as `SL_PREVIOUS` to exercise the export prompt before reloading. The older baseline above exercises the upgrade without that prompt. Both variants use disposable profiles. The worker tests use synthetic catalogs and the upgrade test substitutes empty optional lyrics and MIDI indexes.
+
+The cloud coordinator tests include refusal of migration, recovery after another failed read, a denied edit on a second device, a large multibyte note, and a synced language preference. The local fixture bypasses Firebase bootstrapping. The separate target-selection tests verify that preview hosts and production registrations cannot select the staging backend.
 
 ## Review and recovery
 
@@ -41,8 +46,8 @@ The optional cloud backend test runs separately. Follow [the emulator instructio
 - The browser keeps the current account library for offline use. Sign-out returns to the guest view. The offline switch records a sign-out request for that account before returning to guest mode. Reopen online to finish. Anyone with control of the browser profile can access its stored data.
 - A successful cloud commit has a monotonically increasing revision and a backup generation. A clean v3 check performs no write. A recognized v2 backup upgrades once. A read with an unknown schema stops. If a tab closes while committing, review the copies when the outcome is uncertain.
 - A device reset pauses automatic sync. A confirmed cloud deletion removes the data field and leaves only the marker. If deletion fails, automatic backup remains paused. An old retry cannot remove a replacement generation without a fresh decision.
-- Each active backup still occupies one Firestore document. The local snapshot, ancestor, and optional recovery copy consume browser storage. Test representative large libraries for quotas and latency before rollout. This work does not partition history or introduce background sync while the PWA is closed.
-- The proposed policy explicitly enumerates the current export fields and hymnal IDs. Coordinate the Spanish interface preference, new editions, migration, validators and policy before adding them. Keep the interface language independent of which book is selected.
+- Each active backup still occupies one Firestore document. The local snapshot, ancestor, and optional recovery copy consume browser storage. The client estimates the final Firestore document size using UTF-8 and nested field overhead. It warns at 512 KiB and stops a write at or above 1 MiB before changing the checkpoint. This is a client safeguard. Test real index limits, browser quotas and latency in staging. This work does not partition history or introduce background sync while the PWA is closed.
+- The proposed policy explicitly enumerates the current export fields and hymnal IDs. The synced uiLanguage field accepts en or es and defaults to en for older libraries. The UI remains English pending translation review. Add new book IDs to validators and rules together. Keep the interface language independent of which book is selected.
 
 ## Release hold
 

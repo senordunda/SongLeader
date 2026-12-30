@@ -49,6 +49,33 @@
     }
   }
   </script>
+  <style>
+/* Compact, in-flow alerts leave the service runner and navigation usable. */
+.sync-notice {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .45rem;
+  padding: .18rem .75rem;
+  background: var(--accent-tint);
+  color: var(--ink-primary);
+  border-block-end: 1px solid var(--border-strong);
+  font-size: .85rem;
+  line-height: 1.3;
+}
+.sync-notice span { flex: 1; overflow-wrap: anywhere; }
+.sync-notice button {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  padding: 0 .2rem;
+  min-height: 44px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+  </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -132,6 +159,11 @@
   </div>
 
   <div id="app" class="app-shell">
+    <aside id="syncNotice" class="sync-notice hidden" aria-label="Cloud status">
+      <span id="syncSummary" role="status"></span>
+      <button type="button" id="syncDetails">Details</button>
+      <button type="button" id="syncExport">Export</button>
+    </aside>
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-inner">
@@ -144,6 +176,12 @@
         </button>
       </div>
     </header>
+
+    <aside id="updateAvailable" class="sync-notice hidden" aria-label="App update">
+      <span role="status">Update ready. Export local edits before reloading.</span>
+      <button type="button" id="updateExport">Export</button>
+      <button type="button" id="updateReload">Reload</button>
+    </aside>
 
     <!-- Main Workspace (Split-pane on tablet/desktop, stacked on phone) -->
     <main class="workspace" id="workspace">     
@@ -640,6 +678,8 @@
               <p id="cloudAccountLabel" class="setting-desc" style="margin-bottom: 4px;"></p>
               <p class="setting-desc">Sign out before sharing this device. Your local copy stays in this browser for offline use.</p>
               <p id="cloudSyncStatus" class="backup-status" style="margin-top: 0 !important; margin-bottom: 10px !important;" aria-live="polite"></p>
+              <p id="backupSize" class="setting-desc hidden"></p>
+              <button type="button" id="exportLegacyBtn" class="btn-secondary hidden">Export original cloud backup</button>
               <div id="cloudReview" class="hidden">
                 <p class="setting-desc" id="cloudComparison"></p>
                 <div class="backup-actions">
@@ -1617,9 +1657,28 @@
   <script src="vendor/soundfont-player.min.js"></script>
   <script src="library-store.js?v=65"></script>
   <script src="library-merge.js?v=65"></script>
+  <script src="backup-size.js?v=65"></script>
   <script src="cloud-plan.js?v=65"></script>
   <script src="app.js?v=65"></script>
   <script type="module" src="cloud-sync.js?v=65"></script>
   
+  <script>
+    // A new worker may control a running service. Never force a reload.
+    if ("serviceWorker" in navigator) {
+      const worker = navigator.serviceWorker;
+      const currentVersion = new URL(document.querySelector('script[src^="app.js?"]').src).searchParams.get("v");
+      const checkBuild = () => worker.controller?.postMessage({ type: "songleader-build" });
+      worker.addEventListener("message", event => {
+        if (event.source !== worker.controller || event.data?.type !== "songleader-build") return;
+        if (Number(event.data.version) > Number(currentVersion)) {
+          document.getElementById("updateAvailable").classList.remove("hidden");
+        }
+      });
+      worker.addEventListener("controllerchange", checkBuild);
+      window.addEventListener("pageshow", checkBuild);
+      document.getElementById("updateExport").onclick = () => document.getElementById("exportBackupBtn").click();
+      document.getElementById("updateReload").onclick = () => location.reload();
+    }
+  </script>
 </body>
 </html>

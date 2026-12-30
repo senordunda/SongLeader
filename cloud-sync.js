@@ -14,20 +14,15 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// Replace with your Firebase project's web config values
-const firebaseConfig = {
-  apiKey: "AIzaSyAxKau75xdIiwPwrAQJwKqW_P7B15zTegY",
-  authDomain: "song-leader-app.firebaseapp.com",
-  projectId: "song-leader-app",
-  storageBucket: "song-leader-app.firebasestorage.app",
-  messagingSenderId: "469604828616",
-  appId: "1:469604828616:web:e921a8fc1c53defcc46cfd",
-};
+import { stagingConfig } from "./cloud-target.js?v=65";
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
+// Preview builds stay offline-only. Use an isolated localhost staging origin
+// and disposable identities until the policy and rollout are approved.
+const firebaseConfig = await stagingConfig(location, fetch).catch(() => null);
+const app = firebaseConfig && initializeApp(firebaseConfig);
+const auth = app && getAuth(app);
+const db = app && getFirestore(app);
+const provider = app && new GoogleAuthProvider();
 
 // Account session and sync coordinator
 const profiles = window.SongLeaderStore;
@@ -36,7 +31,18 @@ const { normalize, equal, merge } = window.SongLeaderMerge;
 const { decide, defaults, runWithRetry } = window.SongLeaderPlan;
 const byId = id => document.getElementById(id);
 const show = (id, visible) => byId(id).classList.toggle("hidden", !visible);
-const status = message => { byId("cloudSyncStatus").textContent = message; };
+function status(message, summary) {
+  byId("cloudSyncStatus").textContent = message;
+  if (summary !== undefined) bridge.showSyncNotice(summary);
+}
+
+function showSize(size) {
+  show("backupSize", Boolean(size));
+  if (!size) return;
+  byId("backupSize").textContent = "Estimated backup size · " +
+    Math.ceil(size.bytes / 1024) + " KiB of 1,024 KiB." +
+    (size.warning ? " Keep a separate export before making changes." : "");
+}
 const snapshot = () => normalize(bridge.getBackupPayload().data);
 const newEpoch = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
   n => n.toString(16).padStart(2, "0")).join("");
@@ -52,6 +58,9 @@ function startSession(uid) {
   clearTimeout(session?.timer);
   session = uid ? { uid, busy: false, pending: false, review: null } : null;
   show("cloudReview", false);
+  show("exportLegacyBtn", false);
+  showSize(null);
+  bridge.showSyncNotice("");
   show("previousCopyBtn", Boolean(uid && profiles.recovery()));
   byId("cloudSyncNowBtn").disabled = false;
   return session;
@@ -108,7 +117,8 @@ function reviewCopies(s, review) {
     interrupted: "Sync was interrupted. Check both copies before choosing.",
   };
   s.review = review;
-  status((descriptions[reason] || "Review both libraries.") + " Automatic sync is paused.");
+  status((descriptions[reason] || "Review both libraries.") + " Automatic sync is paused.",
+    reason === "deleted" ? "Cloud backup is off." : "Sync paused. Review your copies.");
   byId("cloudComparison").textContent = hasCloud ?
     compareCopies(bridge.getBackupPayload().data, remote.data) :
     "Enable backup again only if you want to upload this device’s library.";
@@ -138,7 +148,7 @@ async function synchronize(s, action = "sync") {
   }
   if (bridge.inService() && action !== "delete") {
     s.deferred = true;
-    status("Sync will check again after the service.");
+    status("Sync will check again after the service.", "Sync pending until the service ends.");
     return;
   }
 
@@ -148,8 +158,9 @@ async function synchronize(s, action = "sync") {
   byId("cloudSyncNowBtn").disabled = true;
   show("cloudReview", false);
   status(action === "delete" ? "Deleting the cloud library…" : "Checking the cloud library…");
+  let checkpoint, marked = false;
   try {
-    const checkpoint = profiles.checkpoint();
+    checkpoint = profiles.checkpoint();
     const local = action === "delete" ? null : snapshot();
     const expected = action === "sync" ? null : s.review?.remote;
     if (action === "cloud" || action === "local") {
@@ -161,7 +172,7 @@ async function synchronize(s, action = "sync") {
     const freshEpoch = newEpoch();
     const ref = doc(db, "users", s.uid, "backups", "main");
     let deletionTarget = checkpoint?.target;
-    let marked = false;
+
     const result = await runWithRetry(markWriting => runTransaction(db, async tx => {
       if (!live(s)) throw new Error("Account changed");
       const snap = await tx.get(ref);
@@ -178,8 +189,16 @@ async function synchronize(s, action = "sync") {
           throw new Error("Library changed during deletion");
         }
       }
+      s.legacy = null;
+      show("exportLegacyBtn", false);
       const plan = decide({ raw, checkpoint, local, action, expected, freshEpoch });
+      // Only offer a validated, same-account snapshot on a failed upgrade.
+      if (raw?.version === 2 && plan.write?.status === "active") {
+        s.legacy = normalize(raw.data, defaults);
+      }
       if (plan.write) {
+        const size = window.SongLeaderSize.measure(s.uid, plan.write);
+        if (size.blocked) throw Object.assign(new Error("Backup too large"), { size });
         // Persist an idempotent fence before a possible server write. If the
         // tab closes before acknowledgement, never assume which copy won.
         if (action !== "delete" && !marked) {
@@ -193,15 +212,17 @@ async function synchronize(s, action = "sync") {
     }));
     if (!live(s)) return;
     s.review = null;
+    s.legacy = null;
+    showSize(null);
     if (marked && !result.write) profiles.saveCheckpoint(checkpoint);
     if (result.deleted) {
       profiles.saveCheckpoint({ paused: "deleted" });
-      status("Cloud library deleted. Automatic backup is off. Sync Now lets you review re-enrollment.");
+      status("Cloud library deleted. Automatic backup is off. Sync Now lets you review re-enrollment.", "Cloud backup is off.");
       return;
     }
     if (result.review) return reviewCopies(s, result.review);
     if (result.empty) {
-      status("Ready. Your first change will start a cloud backup.");
+      status("Ready. Your first change will start a cloud backup.", "");
       return;
     }
 
@@ -221,7 +242,7 @@ async function synchronize(s, action = "sync") {
       if (bridge.inService()) {
         profiles.saveCheckpoint({ ...next, deferred: local });
         s.deferred = true;
-        status("Cloud checked. Finish the service to refresh this device.");
+        status("Cloud checked. Finish the service to refresh this device.", "Cloud changes waiting.");
         return;
       }
       await bridge.applyCloudData(rebased.data, next);
@@ -230,18 +251,39 @@ async function synchronize(s, action = "sync") {
     }
     if (!live(s)) return;
     if (edited && !equal(rebased.data, result.data)) s.pending = true;
-    status(s.pending ? "New changes waiting to sync." : "Up to date. Cloud revision " + revision + ".");
+    const size = window.SongLeaderSize.measure(s.uid, {
+      app: "pftl-song-leader", version: 3, epoch, revision, status: "active", data: result.data,
+    });
+    showSize(size);
+    status(s.pending ? "New changes waiting to sync." : "Up to date. Cloud revision " + revision + ".",
+      s.pending ? "Changes waiting to sync." : size.warning ? "Large backup. Keep an export." : "");
   } catch (err) {
     if (!live(s)) return;
     if (s.review) show("cloudReview", true);
+    if (s.legacy) show("exportLegacyBtn", true);
+    // A definitive refusal differs from a lost acknowledgment. Preserve the
+    // original ancestor on refusal, keep the interrupted fence on uncertainty.
+    if (marked && (err.code === "permission-denied" || err.size?.blocked)) {
+      try { profiles.saveCheckpoint(checkpoint); }
+      catch { /* Leave the durable interrupted marker in place. */ }
+    }
     if (action === "delete") {
       status(err.message === "Library changed during deletion" ?
         "Deletion canceled. The cloud library was replaced. Use Sync Now to review it." :
-        "Deletion not confirmed. Automatic backup is paused. Reconnect and retry Delete Cloud Data.");
+        "Deletion not confirmed. Automatic backup is paused. Reconnect and retry Delete Cloud Data.",
+        "Cloud deletion unconfirmed.");
+    } else if (err.size?.blocked) {
+      showSize(err.size);
+      status("Backup is too large to sync. Export your library before shortening notes or history. The cloud copy is unchanged.",
+        "Backup too large. Export your edits.");
+    } else if (err.code === "permission-denied") {
+      status("Sync was refused. Export your device copy. Reopen the latest version online, check the signed-in account and try Sync Now." +
+        (s.legacy ? " You can also export the original cloud backup below." : ""),
+        "Sync refused. Check for an update.");
     } else if (/^Invalid or unsupported library|^Unsupported backup/.test(err.message)) {
-      status("Unrecognized backup data. Sync stopped. Export your device copy before seeking help.");
+      status("Unrecognized backup data. Sync stopped. Export your device copy before seeking help.", "Unrecognized backup. Sync stopped.");
     } else {
-      status("Sync incomplete. Your device copy is still here. Check storage and connectivity, then use Sync Now.");
+      status("Sync incomplete. Your device copy is still here. Check storage and connectivity, then use Sync Now.", "Sync incomplete. Your edits are local.");
     }
   } finally {
     if (s === session) {
@@ -262,6 +304,9 @@ byId("resumeCloudBtn").onclick = () => choose("resume", "Turn on cloud backup ag
 byId("exportRemoteBtn").onclick = () => {
   if (live(session) && session.review?.remote.data) download(session.review.remote.data, "cloud");
 };
+byId("exportLegacyBtn").onclick = () => {
+  if (live(session) && session.legacy) download(session.legacy, "before-upgrade");
+};
 byId("previousCopyBtn").onclick = () => {
   if (live(session) && profiles.recovery()) download(profiles.recovery(), "previous");
 };
@@ -281,12 +326,17 @@ byId("cloudDeleteBtn").onclick = () => {
     profiles.saveCheckpoint({ paused: "deleting", target });
     synchronize(s, "delete");
   } catch {
-    status("Could not save the pause. No deletion was requested. Check device storage and retry.");
+    status("Could not save the pause. No deletion was requested. Check device storage and retry.", "Cloud deletion unconfirmed.");
   }
 };
 
 window.SongLeaderCloud = {
-  notifyDataChanged() { schedule(session); },
+  notifyDataChanged() {
+    if (live(session) && !session.review && !profiles.checkpoint()?.paused) {
+      bridge.showSyncNotice(navigator.onLine ? "Changes waiting to sync." : "Offline. Changes on this device only.");
+    }
+    schedule(session);
+  },
   afterService() {
     const s = session;
     if (live(s) && s.deferred && !bridge.inService()) {
@@ -297,7 +347,7 @@ window.SongLeaderCloud = {
   onLocalReset() {
     if (!profiles.uid) return;
     startSession(profiles.uid);
-    status("Automatic sync paused after reset. Use Sync Now to review your cloud library.");
+    status("Automatic sync paused after reset. Use Sync Now to review your cloud library.", "Cloud sync paused after reset.");
   },
 };
 window.addEventListener("online", () => schedule(session, 0));
@@ -342,7 +392,10 @@ byId("cloudSignInBtn").onclick = async () => {
   }
 };
 
-onAuthStateChanged(auth, async user => {
+if (!auth) {
+  notice("Cloud sync is disabled in this review build. Local libraries and file export are available.");
+  if (profiles.uid) bridge.showSyncNotice("Local copy only. Sync disabled.");
+} else onAuthStateChanged(auth, async user => {
   const event = ++authEvent;
   startSession(null);
   if (dialog.open) dialog.close("cancel");
@@ -377,7 +430,7 @@ onAuthStateChanged(auth, async user => {
     if (!uid) return;
     byId("cloudAccountLabel").textContent = "Signed in as " + (user.email || "a Google user");
     if (!profiles.current()) {
-      status("Sync is unavailable until this device’s storage is ready.");
+      status("Sync is unavailable until this device’s storage is ready.", "Sync paused. Check storage.");
       return;
     }
     synchronize(startSession(uid));
@@ -395,4 +448,5 @@ onAuthStateChanged(auth, async user => {
   startSession(null);
   show("leaveOfflineBtn", Boolean(profiles.uid));
   notice("Cannot verify your account. Reopen online to retry.");
+  bridge.showSyncNotice("Account unavailable. Reopen online.");
 });

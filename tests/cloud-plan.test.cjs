@@ -78,6 +78,31 @@ test("legacy v2 fills absent settings and migrates once, never mixing in unrelat
   review({ raw: legacy(library), local: library, checkpoint: checkpoint() }, "generation");
 });
 
+test("language migrates across v2 and v3 and syncs independently without a redundant write", () => {
+  const spanish = data({ uiLanguage: "es" });
+  checkActive({ local: spanish }, spanish, 1, second);
+  checkActive({ raw: legacy({}) }, data({ uiLanguage: "en" }), 1, second);
+  checkActive({ raw: legacy({ uiLanguage: "es" }) }, spanish, 1, second);
+
+  const old = data();
+  delete old.uiLanguage;
+  const raw = active(old);
+  const prior = checkpoint(old);
+  assert.deepEqual(plan({ raw, local: old, checkpoint: prior }),
+    { data: data({ uiLanguage: "en" }), revision: 7, epoch: first });
+  // Mismatching an explicit setting under the same revision still pauses sync.
+  review({ raw: active(spanish), checkpoint: prior }, "generation");
+
+  const phone = checkActive({ raw, local: spanish, checkpoint: prior }, spanish, 8, first);
+  const tablet = checkActive({ raw: phone, local: { ...old, favorites: ["23"] }, checkpoint: prior },
+    { ...spanish, favorites: ["23"] }, 9, first);
+  const received = plan({ raw: tablet, local: spanish, checkpoint: checkpoint(spanish, 8) });
+  assert.equal(received.write, undefined);
+  assert.deepEqual(received.data, tablet.data);
+  checkActive({ raw: tablet, local: data({ favorites: ["23"] }), checkpoint: checkpoint(tablet.data, 9) },
+    data({ favorites: ["23"] }), 10, first);
+});
+
 test("legacy import requires a current choice if the library on this device differs", () => {
   const options = { raw: legacy({ favorites: ["12"] }), local: data({ darkMode: true }) };
   const expected = review(options, "first");
@@ -196,7 +221,8 @@ test("unsupported envelopes, mismatched schemas, partial v3 data and malformed e
     { ...active(), unknownField: true }, { ...deleted(), data: library },
     { ...legacy(library), updatedAt: 5 }, { ...active(), status: "pending" },
     active(library, 0), active(library, 1.5), active(library, 8, "bad"),
-    active({ favorites: ["12"] }), active(data({ uiLanguage: "es" })),
+    active({ favorites: ["12"] }), active(data({ futureField: "es" })),
+    active(data({ uiLanguage: "xx" })), legacy({ uiLanguage: null }),
     legacy({ history: [null] }), active(data({ history: [null] })),
   ]) assert.throws(() => plan({ raw, local: library }));
 });

@@ -10,7 +10,7 @@ function library(overrides = {}) {
     favorites: [], customTags: {}, dontSing: {}, notes: {}, transpositions: {},
     manualKeys: {}, startNotes: {}, startNoteDisplay: "solfege", keepAwake: true,
     setlists: [], history: [], showSupplement: false, darkMode: false,
-    readability: "small", bibleVersion: "KJV", primaryHymnal: "pftl",
+    readability: "small", bibleVersion: "KJV", primaryHymnal: "pftl", uiLanguage: "en",
     multiBookMode: false, enabledHymnals: ["pftl"], worshipElementsEnabled: false,
     customSongRoles: [], hiddenDefaultRoles: [], hideSearchFooter: false,
     hideDontSing: false, hideTopicFilters: false,
@@ -100,9 +100,23 @@ test("real v2 collection shapes round-trip, including repeated songs and explici
   assert.deepEqual(success(library(), data, data), data);
 });
 
+test("language is independent of hymnal, scripture version and editing device", () => {
+  const base = library();
+  delete base.uiLanguage;
+  assert.deepEqual(normalize(base), library());
+  const spanish = library({ uiLanguage: "es" });
+  const changedBook = { primaryHymnal: "ss", enabledHymnals: ["ss"], bibleVersion: "ASV" };
+  const merged = success(base, spanish, { ...base, ...changedBook });
+  assert.deepEqual(merged, { ...spanish, ...changedBook });
+  // A partial file import preserves existing settings when the file omits them.
+  assert.equal(normalize({ favorites: ["1"] }, spanish).uiLanguage, "es");
+  assert.equal(normalize({ uiLanguage: "en" }, spanish).uiLanguage, "en");
+});
+
 test("reject corrupt, unsupported or ambiguous inputs before writing any fields", () => {
   for (const patch of [
-    null, [], 4, new Date(), { uiLanguage: "es" }, { version: 3, data: {} },
+    null, [], 4, new Date(), { futureField: "es" }, { version: 3, data: {} },
+    { uiLanguage: "" }, { uiLanguage: null }, { uiLanguage: "es-MX" }, { uiLanguage: ["es"] },
     { primaryHymnal: "future" }, { enabledHymnals: ["ss", "newBook"] },
     { favorites: ["12", "pftl:12"] }, { favorites: ["future:2"] }, { favorites: [null] },
     { favorites: [12.5] }, { darkMode: "false" }, { bibleVersion: "unknown" },
@@ -127,7 +141,8 @@ test("reject corrupt, unsupported or ambiguous inputs before writing any fields"
 
 test("merge rejects unknown or missing fields, even when another side is unchanged", () => {
   const base = library();
-  for (const bad of [library({ uiLanguage: "es" }), { favorites: [] }, library({ history: [null] })]) {
+  for (const bad of [library({ futureField: "es" }), library({ uiLanguage: "fr" }),
+    { favorites: [] }, library({ history: [null] })]) {
     for (const args of [[base, bad, base], [bad, base, base], [base, base, bad]]) {
       const result = merge(...args);
       assert.equal(result.data, null);

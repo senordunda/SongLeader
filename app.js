@@ -24,6 +24,7 @@
     HISTORY: "pftl_history_v1",
     DARK_MODE: "pftl_dark_mode_v1",
     BIBLE_VERSION: "pftl_bible_version_v1",
+    UI_LANGUAGE: "pftl_ui_language_v1",
     READABILITY: "pftl_readability_v1",
     PRIMARY_HYMNAL: "pftl_primary_hymnal_v1",
     MULTI_BOOK: "pftl_multi_book_v1",
@@ -414,6 +415,7 @@
   // Validate before the first render as well as during cloud reconciliation.
   // Legacy song IDs must have the same representation in editors and backups.
   const storedFields = {
+    [STORAGE_KEYS.UI_LANGUAGE]: "uiLanguage",
     [STORAGE_KEYS.ENABLED_HYMNALS]: "enabledHymnals",
     [STORAGE_KEYS.TRANSPOSITIONS]: "transpositions",
     [STORAGE_KEYS.MANUAL_KEYS]: "manualKeys",
@@ -451,6 +453,8 @@
     keepAwake: libraryStorage.getItem(STORAGE_KEYS.WAKE_LOCK) !== "false",
     wakeLockSentinel: null,
     bibleVersion: normalizeBibleVersion(libraryStorage.getItem(STORAGE_KEYS.BIBLE_VERSION) || "KJV"),
+    // Preserve a synced preference even before translated screens ship.
+    uiLanguage: loadJSON(STORAGE_KEYS.UI_LANGUAGE, window.SongLeaderPlan.defaults.uiLanguage),
     readability: libraryStorage.getItem(STORAGE_KEYS.READABILITY) === "large" ? "large" : "small",
     startNoteDisplay: libraryStorage.getItem(STORAGE_KEYS.START_NOTE_DISPLAY) === "numbers" ? "numbers" : "solfege",
     activeTab: "hymnal",
@@ -1951,6 +1955,9 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
   }
 
   const bookRequests = new Map();
+  // An explicit retry (including an "Also in" link) must bypass the copy
+  // that just failed. Keep this separate from the currently visible errors.
+  const booksToRefresh = new Set();
   const failedBooks = new Set();
   let bookSelection = 0;
 
@@ -1959,7 +1966,10 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
     if (bookRequests.has(bookId)) return bookRequests.get(bookId);
     const meta = HYMNALS[bookId];
     if (!meta) throw new Error("Unknown hymnal");
-    const request = fetch(meta.file, { cache: "no-cache" }).then(async (resp) => {
+    const options = booksToRefresh.has(bookId)
+      ? { cache: "reload", headers: { "X-SongLeader-Refresh": "1" } }
+      : { cache: "no-cache" };
+    const request = fetch(meta.file, options).then(async (resp) => {
       if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${meta.file}`);
       const data = await resp.json();
       // Verify every ID before writing either map. Only PFTL has unprefixed IDs.
@@ -1974,7 +1984,15 @@ const visibleScanUrls = isPublicDomain ? scanUrls : [];
         }
         seen.add(expected);
       }
-      return prepareBookData(bookId, data);
+      const book = prepareBookData(bookId, data);
+      booksToRefresh.delete(bookId);
+      if (resp.headers.get("X-SongLeader-Offline") === "unavailable") {
+        showToast(`${meta.name} opened, but couldn't be saved offline. Free up storage and reopen the app.`, 6000);
+      }
+      return book;
+    }).catch((err) => {
+      booksToRefresh.add(bookId);
+      throw err;
     }).finally(() => bookRequests.delete(bookId));
     bookRequests.set(bookId, request);
     return request;
@@ -5349,6 +5367,7 @@ let qbLastQueryKey = "";
         darkMode: state.darkMode,
         readability: state.readability,
         bibleVersion: state.bibleVersion,
+        uiLanguage: state.uiLanguage,
         primaryHymnal: state.primaryHymnal,
         multiBookMode: state.multiBookMode,
         enabledHymnals: state.enabledHymnals,
@@ -5453,6 +5472,10 @@ let qbLastQueryKey = "";
       state.bibleVersion = normalizeBibleVersion(d.bibleVersion);
       if (el.bibleVersionSelect) el.bibleVersionSelect.value = state.bibleVersion;
       libraryStorage.setItem(STORAGE_KEYS.BIBLE_VERSION, state.bibleVersion);
+    }
+    if (d.uiLanguage === "en" || d.uiLanguage === "es") {
+      state.uiLanguage = d.uiLanguage;
+      saveJSON(STORAGE_KEYS.UI_LANGUAGE, state.uiLanguage);
     }
     if (typeof d.primaryHymnal === "string" && HYMNALS[d.primaryHymnal]) {
       state.primaryHymnal = d.primaryHymnal;
@@ -7161,6 +7184,28 @@ window.addEventListener("appinstalled", () => {
     await syncActiveBooks();
   }
 
+  function showSyncNotice(message) {
+    document.getElementById("syncSummary").textContent = message;
+    document.getElementById("syncNotice").classList.toggle("hidden", !message);
+  }
+  document.getElementById("syncExport").onclick = exportBackup;
+  document.getElementById("syncDetails").onclick = () => {
+    switchTab("settings");
+    const section = document.getElementById("cloudSyncSection");
+    section.closest("details").open = true;
+    section.querySelector("h3").tabIndex = -1;
+    section.querySelector("h3").focus({ preventScroll: true });
+    section.scrollIntoView({ block: "start" });
+  };
+  // The Firebase modules cannot load on a cold offline start.
+  if (profiles.uid) {
+    const checkConnection = () => {
+      if (!window.SongLeaderCloud) showSyncNotice("Sync unavailable. Reopen online.");
+    };
+    if (!navigator.onLine) checkConnection();
+    else window.addEventListener("load", checkConnection, { once: true });
+  }
+
   // Firebase may be unavailable at cold start. Disconnect the local view
   // immediately and finish the matching sign-out when authentication returns.
   const guestButton = document.getElementById("leaveOfflineBtn");
@@ -7176,6 +7221,7 @@ window.addEventListener("appinstalled", () => {
   }
 
   window.SongLeaderCloudBridge = {
+    showSyncNotice,
     getBackupPayload: buildBackupPayload,
     guestKeys: [...Object.values(STORAGE_KEYS), ONBOARDING_KEY],
     inService: () => Boolean(state.runner || serviceReview),

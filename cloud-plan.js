@@ -7,7 +7,7 @@
   const defaults = {
     favorites: [], customTags: {}, dontSing: {}, notes: {}, transpositions: {},
     manualKeys: {}, startNotes: {}, startNoteDisplay: "solfege", keepAwake: true,
-    setlists: [], history: [], showSupplement: false, darkMode: false, readability: "small",
+    setlists: [], history: [], showSupplement: false, darkMode: false, readability: "small", uiLanguage: "en",
     bibleVersion: "KJV", primaryHymnal: "pftl", multiBookMode: false, enabledHymnals: ["pftl"],
     worshipElementsEnabled: false, customSongRoles: [], hiddenDefaultRoles: [],
     hideSearchFooter: false, hideDontSing: false, hideTopicFilters: false,
@@ -83,7 +83,8 @@
       if (status !== "active" || epoch !== checkpoint.epoch ||
           !Number.isSafeInteger(checkpoint.revision) || checkpoint.revision < 1 ||
           revision < checkpoint.revision ||
-          (revision === checkpoint.revision && !equal(remote.data, checkpoint.base))) {
+          (revision === checkpoint.revision &&
+            !equal(remote.data, { uiLanguage: defaults.uiLanguage, ...checkpoint.base }))) {
         return review("generation");
       }
       // The server committed while a service was in progress. The displayed

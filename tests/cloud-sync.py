@@ -102,6 +102,7 @@ class CloudTests(unittest.TestCase):
 
     def setUp(self):
         self.cloud, self.writes, self.errors = {}, [], []
+        self.refusals = 0
 
     def tearDown(self):
         for context in self.browser.contexts:
@@ -114,6 +115,9 @@ class CloudTests(unittest.TestCase):
     def commit(self, path, before, after):
         uid = path.split('/')[1]
         self.assertEqual(path, f'users/{uid}/backups/main')
+        if self.refusals:
+            self.refusals -= 1
+            return False
         if self.cloud.get(uid) != before:
             return False
         self.cloud[uid] = after
@@ -145,7 +149,7 @@ class CloudTests(unittest.TestCase):
         p.on('pageerror', lambda e: self.errors.append(str(e)))
         p.on('dialog', lambda d: d.accept())
         p.goto(SITE, wait_until='commit')
-        p.wait_for_function('() => guestLibraryDialog.open' if prompt else READY)
+        p.wait_for_function('() => window.guestLibraryDialog?.open' if prompt else READY)
         return p
 
     def test_guest_is_separate_until_explicitly_moved(self):
@@ -361,7 +365,7 @@ class CloudTests(unittest.TestCase):
         p = self.device(guest={'pftl_favorites_v1': '[12]'}, prompt=True)
         p.evaluate('localStorage.pftl_favorites_v1 = "[12, 15]"')
         p.locator('dialog [value=move]').click()
-        p.wait_for_function('guestLibraryDialog.open && guestLibrarySummary.textContent.includes("2 favorites")')
+        p.wait_for_function('window.guestLibraryDialog?.open && guestLibrarySummary.textContent.includes("2 favorites")')
         self.assertEqual(self.writes, [])
         self.assertIsNone(p.evaluate('SongLeaderStore.uid'))
         self.assertEqual(p.evaluate('localStorage.pftl_favorites_v1'), '[12, 15]')
@@ -376,6 +380,108 @@ class CloudTests(unittest.TestCase):
         self.assertFalse(q.evaluate('SongLeaderStore.current()'))
         self.assertEqual(q.evaluate('localStorage.pftl_setlists_v1'), 'null')
         self.assertEqual(self.writes, [])
+
+
+    def test_rejected_upgrade_exports_both_copies_and_recovers(self):
+        self.seed(favorites=['12'], notes={'12': 'Only on server'})
+        before = copy.deepcopy(self.cloud)
+        self.refusals = 2
+        p = self.device()
+        self.assertEqual(self.refusals, 0)
+        self.assertEqual(self.cloud, before)
+        self.assertEqual(self.writes, [])
+        self.assertIsNone(p.evaluate('SongLeaderStore.checkpoint()'))
+        self.assertTrue(p.is_visible('#syncNotice'))
+        self.assertIn('refused', p.inner_text('#syncSummary'))
+        p.set_viewport_size({'width': 320, 'height': 568})
+        self.assertTrue(p.evaluate('syncNotice.scrollWidth <= syncNotice.clientWidth'))
+        with p.expect_download() as result:
+            p.click('#syncExport')
+        self.assertEqual(json.loads(result.value.path().read_text())['data']['favorites'], [])
+        p.click('#syncDetails')
+        self.assertTrue(p.is_visible('#cloudSyncStatus'))
+        p.evaluate('window.disconnected = true')
+        sync(p)
+        self.assertTrue(p.is_visible('#exportLegacyBtn'))
+        p.evaluate('window.disconnected = false')
+        with p.expect_download() as result:
+            p.click('#exportLegacyBtn')
+        self.assertEqual(json.loads(result.value.path().read_text())['data']['notes'], {'12': 'Only on server'})
+        self.assertEqual(sync(p)['favorites'], ['12'])
+        self.assertTrue(p.is_hidden('#syncNotice'))
+        self.assertTrue(p.is_hidden('#exportLegacyBtn'))
+        self.assertEqual(self.writes, ['A'])
+
+    def test_denied_edit_preserves_ancestor_and_reconciles_again(self):
+        self.seed(favorites=['12'])
+        p, q = self.device(), self.device()
+        favorite(p, '18')
+        before = p.evaluate('SongLeaderStore.checkpoint()')
+        self.refusals = 2
+        sync(p)
+        self.assertEqual(p.evaluate('SongLeaderStore.checkpoint()'), before)
+        self.assertEqual(self.cloud['A']['data']['favorites'], ['12'])
+        favorite(q, '15')
+        sync(q)
+        self.assertEqual(set(sync(p)['favorites']), {'12', '15', '18'})
+        self.assertTrue(p.is_hidden('#syncNotice'))
+
+    def test_large_warning_and_over_limit_edits_preserve_cloud(self):
+        self.seed(favorites=['12'])
+        p = self.device()
+        # Bypass the editor's normal input length to represent a large import.
+        p.evaluate("""() => {
+            const data = SongLeaderCloudBridge.getBackupPayload().data;
+            data.notes = {'12': 'ñ'.repeat(270 * 1024)};
+            return SongLeaderCloudBridge.applyCloudData(data, SongLeaderStore.checkpoint());
+        }""")
+        sync(p)
+        self.assertIn('Large backup', p.inner_text('#syncSummary'))
+        self.assertIn('KiB', p.inner_text('#backupSize'))
+        self.assertEqual(len(self.cloud['A']['data']['notes']['12']), 270 * 1024)
+        saved = copy.deepcopy(self.cloud)
+        p.evaluate("""() => {
+            const data = SongLeaderCloudBridge.getBackupPayload().data;
+            data.notes = {'12': 'ñ'.repeat(530 * 1024)};
+            return SongLeaderCloudBridge.applyCloudData(data, SongLeaderStore.checkpoint());
+        }""")
+        sync(p)
+        self.assertIn('too large', p.inner_text('#syncSummary'))
+        self.assertEqual(self.cloud, saved)
+        self.assertEqual(p.evaluate("SongLeaderStore.checkpoint().revision"), 2)
+        self.assertEqual(p.evaluate(PAYLOAD + ".notes['12'].length"), 530 * 1024)
+        note(p, 'Shortened')
+        sync(p)
+        self.assertEqual(self.cloud['A']['data']['notes']['12'], 'Shortened')
+        self.assertTrue(p.is_hidden('#syncNotice'))
+
+    def test_language_survives_interleaved_edits_and_export(self):
+        self.seed(favorites=['12'])
+        p, q = self.device(), self.device()
+        def import_choice(language):
+            obj = {'app': LEGACY['app'], 'version': 2, 'data': {'uiLanguage': language}}
+            p.set_input_files('#importBackupInput', {
+                'name': 'preferences.json', 'mimeType': 'application/json',
+                'buffer': json.dumps(obj).encode()
+            })
+        import_choice('es')
+        p.wait_for_function(PAYLOAD + ".uiLanguage === 'es'")
+        favorite(q, '18')
+        sync(q)
+        updated = sync(p)
+        self.assertEqual(updated['favorites'], ['12','18'])
+        self.assertEqual(updated['primaryHymnal'], 'pftl')
+        self.assertEqual(updated['uiLanguage'], 'es')
+        self.assertEqual(sync(q), updated)
+        q.reload()
+        q.wait_for_function(READY)
+        with q.expect_download() as result:
+            click(q, 'exportBackupBtn')
+        self.assertEqual(json.loads(result.value.path().read_text())['data']['uiLanguage'], 'es')
+        import_choice('unsupported')
+        p.wait_for_function('backupStatusMsg.textContent.includes("Import failed")')
+        self.assertEqual(p.evaluate(PAYLOAD), updated)
+        self.assertEqual(len(self.writes), 3)
 
 
 if __name__ == '__main__':

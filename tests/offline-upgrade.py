@@ -15,14 +15,16 @@ if not (v64 / "sw.js").is_file() or "songleader-core-v64" not in (v64 / "sw.js")
 chrome = os.getenv("CHROME") or None
 current = v64
 requests, blocked, errors = [], Counter(), []
-out = {'source_sha256':{f:hashlib.sha256((v65/f).read_bytes()).hexdigest() for f in ['sw.js','index.html','cloud-plan.js','app.js','library-store.js','library-merge.js','cloud-sync.js']}}
+out = {'source_sha256':{f:hashlib.sha256((v65/f).read_bytes()).hexdigest() for f in ['sw.js','index.html','cloud-plan.js','backup-size.js','cloud-target.js','app.js','library-store.js','library-merge.js','cloud-sync.js']}}
 class LocalServer(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path.lstrip('/') or 'index.html'
         requests.append([current.name,path])
         if path == 'seed':
             payload,typ=b'<!doctype html><title>Local fixture</title>', 'text/html'
-        elif path in {'app.js','sw.js','index.html','cloud-sync.js','library-store.js','library-merge.js','cloud-plan.js','styles.css','favicon.ico','icon-192.png','icon-512.png','logo-wide.png','manifest.json','vendor/soundfont-player.min.js','pd_lyrics.json','pd_midi_index.json'} or path in {x.name for x in current.glob('*_hymns.json')}:
+        elif path in {'pd_lyrics.json','pd_midi_index.json'}:
+            payload,typ=b'{}','application/json'
+        elif path in {'app.js','sw.js','index.html','cloud-sync.js','library-store.js','library-merge.js','cloud-plan.js','backup-size.js','cloud-target.js','styles.css','favicon.ico','icon-192.png','icon-512.png','logo-wide.png','manifest.json','vendor/soundfont-player.min.js','pd_lyrics.json','pd_midi_index.json'} or path in {x.name for x in current.glob('*_hymns.json')}:
             payload,typ=(current/path).read_bytes(),mimetypes.guess_type(path)[0] or 'application/octet-stream'
         else:
             self.send_error(404)
@@ -127,12 +129,25 @@ def main(pw,profile):
         p.wait_for_timeout(100)
     else: raise AssertionError('stale core caches '+str(names))
     out['v64_while_v65_activated']=check(p)
+    assert out['v64_while_v65_activated']['version']=='app.js?v=64'
+    # Already installed v64 copies pre-dating this notice also remain safe
+    # under the backend rules. Only updated v64 pages can display this UI.
+    if p.locator('#updateAvailable').count():
+        p.locator('#updateAvailable').wait_for(state='visible')
+        with p.expect_download() as export:
+            p.locator('#updateExport').click()
+        assert json.loads(export.value.path().read_text())['data']['favorites']==['12']
+        out['legacy_export']=True
     out['v65_assets']=check_assets(p)
     assert out['v65_assets']['name']=='songleader-core-v65'
     assert len([u for u in out['v65_assets']['entries'] if u.endswith('_hymns.json')])==9
-    assert all('/'+js+'.js?v=65' in out['v65_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync'])
-    p.reload()
+    assert all('/'+js+'.js?v=65' in out['v65_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync','backup-size','cloud-target'])
+    if out.get('legacy_export'):
+        with p.expect_navigation():
+            p.locator('#updateReload').click()
+    else: p.reload()
     ready(p)
+    assert p.locator('#updateAvailable').is_hidden()
     out['v65_guest']=check(p)
     assert out['v65_guest']['favorites']==['12']
     assert out['v65_guest']['version']=='app.js?v=65'
@@ -177,6 +192,7 @@ def main(pw,profile):
         assert result['checkpointNotes']==['Original']
         assert result['checkpointFavorites']==['45']
         assert result['historyCount']==1 and result['profileCurrent']
+        assert p.is_visible('#syncNotice')
         assert p.evaluate('!leaveOfflineBtn.classList.contains("hidden")')
         if turn==1:
             p.locator('#hymnList .hymn-row[data-id="1"]').click()
