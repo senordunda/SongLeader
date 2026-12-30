@@ -18,6 +18,18 @@
     document.head.append(robots);
   }
   </script>
+  <style>
+.review-label { display: none; }
+html[data-review] .review-label {
+  display: block;
+  background: #ffdb87;
+  color: #3b2600;
+  text-align: center;
+  font: 650 .82rem/1.3 system-ui, sans-serif;
+  padding: .35rem .45rem;
+  flex: none;
+}
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#7A1F2B" />
   <title>Song Leader - Hymn Planning, Tracking, & Learning</title>
@@ -66,16 +78,6 @@
   }
   </script>
   <style>
-.review-label { display: none; }
-html[data-review] .review-label {
-  display: block;
-  background: #ffdb87;
-  color: #3b2600;
-  text-align: center;
-  font: 650 .82rem/1.3 system-ui, sans-serif;
-  padding: .35rem .45rem;
-  flex: none;
-}
 /* Compact, in-flow alerts leave the service runner and navigation usable. */
 .sync-notice {
   display: flex;
@@ -102,17 +104,18 @@ html[data-review] .review-label {
   cursor: pointer;
 }
   </style>
-  <link rel="manifest" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Song Leader" />
   <script>
     if (document.documentElement.dataset.review === "46") {
       document.title = "Song Leader Test · PR 46";
-      document.querySelector('link[rel="manifest"]').href = "./manifest-review.json";
+      const manifest = document.querySelector('link[rel="manifest"]');
+      // The team preview requires the browser's Netlify session for the manifest too.
+      manifest.crossOrigin = "use-credentials";
+      manifest.href = "./manifest-review.json";
       document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "SL Test";
-    } else {
-      document.querySelector('link[rel="manifest"]').href = "./manifest.json";
     }
   </script>
   <link rel="apple-touch-icon" href="./icon-192.png" />
