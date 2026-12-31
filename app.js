@@ -1,4 +1,4 @@
-// Song Leader build 74
+// Song Leader build 75
 /* ==========================================================================
    Song Leader — Stage 4 Complete Application Logic
    - Hymnal Search, Quick Topics (Inv / LS), Favorites, Custom Tags, With Scans

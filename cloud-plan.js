@@ -1,4 +1,4 @@
-// Song Leader build 74
+// Song Leader build 75
 // Pure transaction decisions. Firestore can replay a transaction after a
 // concurrent edit. This calculation never mutates storage or UI.
 (() => {

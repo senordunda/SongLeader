@@ -1,4 +1,4 @@
-const CACHE_NAME = 'songleader-core-v74';
+const CACHE_NAME = 'songleader-core-v75';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 const BUILD = CACHE_NAME.split('-v').pop();
@@ -86,7 +86,7 @@ function validEntry(html) {
 // launch paths still need to pass access and build checks. Never use those
 // response bodies as the source for the offline app.
 const PREVIEW_FILE = './preview-shell-v' + BUILD + '.json';
-const PREVIEW_SHA256 = '1b90307d75a5ef02c0abfc26b7568c9de396c1ed38136d8f4bbba0dc95c4cd73';
+const PREVIEW_SHA256 = '885ac17e4a4cbdab64626d70bc1cafdb277c546f983b39a1332755bad2d1292d';
 
 function validatePreviewPage(html) {
   let last = -1;

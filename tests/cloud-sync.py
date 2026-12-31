@@ -33,6 +33,7 @@ function onAuthStateChanged(_, cb) {
 const signOut = () => window.switchAccount(null);
 const signInWithPopup = () => window.switchAccount("A");
 const doc = (_, ...parts) => parts.join("/");
+class Timestamp {}
 const serverTimestamp = () => ({ seconds: 1800000000, nanoseconds: 0 });
 async function runTransaction(_, run) {
   const owner = auth.currentUser.uid;
@@ -42,6 +43,9 @@ async function runTransaction(_, run) {
       if (changes.length) throw Error("Read after write");
       const {raw, denied} = await fixtureGet(owner, ref);
       if (denied) throw Object.assign(Error("Read refused"), {code: "permission-denied"});
+      if (raw?.updatedAt?.seconds === 1800000000 && raw.updatedAt.nanoseconds === 0) {
+        Object.setPrototypeOf(raw.updatedAt, Timestamp.prototype);
+      }
       reads[ref] = raw;
       if (window.pauseRead === true || window.pauseRead === ref) {
         await new Promise(resolve => window.resumeRead = resolve);
