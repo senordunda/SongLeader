@@ -99,6 +99,28 @@ class Confirmations(unittest.TestCase):
         self.assertIn(str(before["A"]["revision"]), a.evaluate("window.promptText"))
         self.assertEqual(self.f.cloud, before)
 
+    def test_changed_replacement_never_offers_stale_device_upload(self):
+        a, b = self.pair()
+        original = b.evaluate(app.PAYLOAD)
+        sync(a, "cloudDeleteBtn")
+        sync(a)
+        note(a, "new generation")
+        sync(a, "resumeCloudBtn")
+        sync(b)  # B never observed the deletion marker.
+        self.assertTrue(b.evaluate("useDeviceBtn.classList.contains('hidden')"))
+        note(a, "newer edit")
+        sync(a)
+        newest = copy.deepcopy(self.f.cloud)
+        sync(b, "useRemoteBtn")
+        self.assertIn("changed again", b.inner_text("#cloudSyncStatus"))
+        self.assertTrue(b.evaluate("useDeviceBtn.classList.contains('hidden')"))
+        self.assertEqual(b.evaluate(app.PAYLOAD), original)
+        sync(b, "useDeviceBtn")  # A stale handler cannot bypass the guard.
+        self.assertEqual(self.f.cloud, newest)
+        self.assertEqual(sync(b, "useRemoteBtn"), newest["A"]["data"])
+        self.assertEqual(b.evaluate("SongLeaderStore.recovery()"), original)
+        self.assertEqual(self.f.cloud, newest)
+
     def test_delete_is_bound_to_the_displayed_revision_across_replay(self):
         a, b = self.pair()
         a.evaluate("window.pauseCommit=true")
@@ -140,6 +162,40 @@ class Confirmations(unittest.TestCase):
         sync(t, "useDeviceBtn")
         self.assertEqual(self.download(t, "previousCopyBtn"), "changed")
         self.assertEqual(self.f.cloud["A"]["data"]["notes"]["12"], "tablet")
+
+    def test_reset_discards_earlier_file_reads_and_import_text(self):
+        p = self.f.device()
+        saved = copy.deepcopy(self.f.cloud)
+        p.evaluate("""() => {
+          importFavText.value = "12, 18";
+          importFavTextBtn.click();
+          window.delayedReads = [];
+          const read = FileReader.prototype.readAsText;
+          FileReader.prototype.readAsText = function(file) {
+            delayedReads.push(() => new Promise(resolve => {
+              this.addEventListener("loadend", resolve, { once: true });
+              read.call(this, file);
+            }));
+          };
+        }""")
+        p.set_input_files("#importBackupInput", {
+            "name": "trial.json", "mimeType": "application/json",
+            "buffer": b'{"notes":{"12":"delayed"},"favorites":["12"]}',
+        })
+        p.set_input_files("#importFavCsvInput", {
+            "name": "trial.csv", "mimeType": "text/csv", "buffer": b"18",
+        })
+        self.assertEqual(p.evaluate("delayedReads.length"), 2)
+        click(p, "clearDataBtn")
+        self.assertEqual(p.input_value("#importFavText"), "")
+        p.evaluate("async () => { for (const read of delayedReads) await read(); }")
+        self.assertEqual(p.input_value("#importFavText"), "")
+        self.assertEqual(p.evaluate(app.PAYLOAD)["favorites"], [])
+        p.reload()
+        p.wait_for_function(app.READY)
+        self.assertEqual(p.evaluate(app.PAYLOAD)["notes"], {})
+        self.assertEqual(p.evaluate(app.PAYLOAD)["favorites"], [])
+        self.assertEqual(self.f.cloud, saved)
 
     def test_quota_fails_before_upload_or_local_replacement(self):
         _, t = self.conflict()

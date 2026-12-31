@@ -14,7 +14,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-import { stagingConfig } from "./cloud-target.js?v=68";
+import { stagingConfig } from "./cloud-target.js?v=71";
 
 // A failed or unapproved registration must leave the client local-only.
 const firebaseConfig = await stagingConfig(location, fetch).catch(() => null);
@@ -90,6 +90,7 @@ function startSession(uid) {
   showSize(null);
   bridge.showSyncNotice("");
   byId("cloudSyncNowBtn").disabled = false;
+  byId("cloudDeleteBtn").disabled = false;
   byId("upgradeStagingBtn").disabled = false;
   return session;
 }
@@ -154,14 +155,16 @@ function reviewCopies(s, review) {
     "Enable backup again only if you want to upload this device’s library.";
   show("exportRemoteBtn", hasCloud);
   show("useRemoteBtn", hasCloud);
-  show("useDeviceBtn", hasCloud &&
-    (!profiles.checkpoint()?.paused || reason === "interrupted") && reason !== "generation");
+  const checkpoint = profiles.checkpoint();
+  show("useDeviceBtn", hasCloud && reason !== "generation" &&
+    (!checkpoint || reason === "interrupted" ||
+      (!checkpoint.paused && window.SongLeaderPlan.sameGeneration(checkpoint, remote))));
   show("resumeCloudBtn", !hasCloud);
   show("cloudReview", true);
 }
 
 function schedule(s, delay = 4000) {
-  if (!live(s) || profiles.checkpoint()?.paused || s.review || s.pendingMove) return;
+  if (!live(s) || s.pauseFailed || profiles.checkpoint()?.paused || s.review || s.pendingMove) return;
   clearTimeout(s.timer);
   if (s.busy) {
     s.pending = true;
@@ -172,6 +175,11 @@ function schedule(s, delay = 4000) {
 
 async function synchronize(s, action = "sync") {
   if (!live(s)) return;
+  if (s.pauseFailed) {
+    status("No deletion was requested. Fix device storage and retry Delete Cloud Data. This tab won’t upload while you wait.",
+      "Deletion did not start. Check storage.");
+    return;
+  }
   if (s.busy) {
     if (action === "sync") s.pending = true;
     return;
@@ -375,7 +383,7 @@ async function synchronize(s, action = "sync") {
     }
     if (action === "delete") {
       status(err.message === "Library changed during deletion" ?
-        "Deletion canceled. The cloud library changed. Use Sync Now to review it." :
+        "Deletion canceled. The cloud library changed. Backup is paused. Use Sync Now to review it." :
         "Deletion not confirmed. Automatic backup is paused. Reconnect and retry Delete Cloud Data.",
         "Cloud deletion unconfirmed.");
     } else if (err.message === "Unresolved replacement") {
@@ -391,7 +399,7 @@ async function synchronize(s, action = "sync") {
         (s.legacy ? " You can also export the original cloud backup below." : ""),
         "Sync refused. Check for an update.");
     } else if (/^Invalid or unsupported library|^Unsupported backup/.test(err.message)) {
-      status("Unrecognized backup data. Sync stopped. Export your device copy before seeking help.", "Unrecognized backup. Sync stopped.");
+      status("Unrecognized backup data. Sync stopped. Export your device copy. Open Cloud deletion help below if you need to remove an unreadable backup.", "Unrecognized backup. Sync stopped.");
     } else {
       status("Sync incomplete. Your device copy is still here. Check storage and connectivity, then use Sync Now.", "Sync incomplete. Your edits are local.");
     }
@@ -408,7 +416,7 @@ async function synchronize(s, action = "sync") {
 
 function choose(action, prompt) {
   const s = session;
-  if (live(s) && !s.busy && s.review && confirm(prompt)) synchronize(s, action);
+  if (live(s) && !s.busy && !s.pauseFailed && s.review && confirm(prompt)) synchronize(s, action);
 }
 byId("useRemoteBtn").onclick = () => choose("cloud", "Replace this device’s library with the reviewed cloud copy? The previous copy will be available for export until your next successful replacement or local reset.");
 byId("useDeviceBtn").onclick = () => choose("local", "Replace the reviewed cloud library with this device’s entire copy? The previous cloud copy will be saved on this device until your next successful replacement or local reset.");
@@ -447,7 +455,8 @@ byId("upgradeStagingBtn").onclick = () => {
   }
 };
 byId("cloudDeleteBtn").onclick = () => {
-  if (!live(session) || session.pendingMove) return;
+  const before = session;
+  if (!live(before) || before.pendingMove || before.deleting) return;
   const previous = profiles.checkpoint();
   const reviewed = session.review?.remote;
   const target = window.SongLeaderPlan.deletionTarget(previous, reviewed);
@@ -455,19 +464,33 @@ byId("cloudDeleteBtn").onclick = () => {
   const replacement = reviewed && (previous?.paused || previous?.epoch !== target.epoch);
   const prompt = (replacement ? "This is a replacement cloud library. " : "") +
     "Delete cloud revision " + target.revision + " and stop automatic backup? Device copies stay intact. A deletion marker prevents stale uploads.";
-  if (!confirm(prompt) || !live(session)) return;
+  if (!confirm(prompt) || !live(before)) return;
+  // Stop queued uploads even if there is no room to persist the pause. Keep
+  // the reviewed target available for a retry. Never retry a deletion on a timer.
   const s = startSession(profiles.uid);
   try {
     profiles.saveCheckpoint({ paused: "deleting", target });
-    synchronize(s, "delete");
   } catch {
-    status("Could not save the pause. No deletion was requested. Check device storage and retry.", "Cloud deletion unconfirmed.");
+    s.pauseFailed = true;
+    s.review = before.review;
+    refreshActions(s);
+    status("Could not save the pause. No deletion was requested. This tab has stopped uploads. Check device storage and retry before reloading.", "Cloud deletion unconfirmed.");
+    return;
   }
+  s.deleting = true;
+  byId("cloudDeleteBtn").disabled = true;
+  synchronize(s, "delete").finally(() => {
+    if (s === session) {
+      s.deleting = false;
+      byId("cloudDeleteBtn").disabled = false;
+    }
+  });
 };
 
 window.SongLeaderCloud = {
   notifyDataChanged() {
-    if (live(session) && !session.review && !session.pendingMove && !profiles.checkpoint()?.paused) {
+    if (live(session) && !session.pauseFailed && !session.review &&
+        !session.pendingMove && !profiles.checkpoint()?.paused) {
       bridge.showSyncNotice(navigator.onLine ? "Changes waiting to sync." : "Offline. Changes on this device only.");
     }
     schedule(session);
@@ -478,6 +501,9 @@ window.SongLeaderCloud = {
       s.deferred = false;
       synchronize(s);
     }
+  },
+  syncInProgress() {
+    return Boolean(session?.busy);
   },
   onLocalReset() {
     if (!profiles.uid) return;

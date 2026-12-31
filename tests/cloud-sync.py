@@ -354,7 +354,8 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(p.evaluate(PAYLOAD)['favorites'], ['12'])
         p.evaluate('void switchAccount("B")')
         p.locator('dialog [value=move]').click()
-        p.wait_for_function(READY)
+        # The old signed-out page can still be ready before the profile reload.
+        p.wait_for_function("() => window.SongLeaderStore?.uid === 'B' && (" + READY + ")()")
         self.assertEqual(self.cloud['B']['data']['favorites'], ['12'])
         self.assertIsNone(p.evaluate('localStorage.getItem("pftl_favorites_v1")'))
         self.assertNotIn('A', self.cloud)

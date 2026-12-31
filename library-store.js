@@ -1,4 +1,4 @@
-// Song Leader build 68
+// Song Leader build 71
 // Pin all personal writes in this page to one identity, including before Firebase
 // is available. The old unscoped keys are a guest library of unknown ownership.
 (() => {
@@ -244,8 +244,12 @@
     cancelReplacement(checkpoint) {
       commit({ ...record, checkpoint, pendingRecovery: undefined });
     },
-    pauseForReset() {
-      if (uid) commit({ values: record.values, checkpoint: { paused: "reset" } });
+    resetPersonalData(cleared) {
+      if (!current() || staging) throw new Error("Library is not ready to reset.");
+      // For a signed-in user, clear entries and recovery copies and pause
+      // sync with one write. Guests use the existing rollback-aware writer.
+      if (uid) commit({ values: { ...record.values, ...cleared }, checkpoint: { paused: "reset" } });
+      else commitGuest(cleared);
     },
   });
 })();

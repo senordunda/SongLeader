@@ -1,4 +1,4 @@
-// Song Leader build 68
+// Song Leader build 71
 /* ==========================================================================
    Song Leader — Stage 4 Complete Application Logic
    - Hymnal Search, Quick Topics (Inv / LS), Favorites, Custom Tags, With Scans
@@ -5666,9 +5666,13 @@ let qbLastQueryKey = "";
     showBackupStatus(`Exported backup to pftl_backup_${dateStr}.json`);
   }
 
+  // A slow read from a file provider must not restore data after a reset.
+  let resetVersion = 0;
   function importBackupFile(file) {
+    const requestedAt = resetVersion;
     const reader = new FileReader();
     reader.onload = () => {
+      if (requestedAt !== resetVersion) return;
       try {
         const parsed = JSON.parse(String(reader.result));
         const wrapped = parsed && Object.hasOwn(parsed, "data");
@@ -5698,47 +5702,43 @@ let qbLastQueryKey = "";
   }
 
   function resetAllPersonalData() {
-    const ok = window.confirm(
-      "Clear all Favorites, Custom Tags, Don't Sing flags, Personal Notes, Transpositions, Songlists, and Singing History on this device? Cloud sync will pause for this account. Cloud data stays intact. Export a backup first if you may need these local changes."
-    );
-    if (!ok) return;
-
-    try {
-      profiles.pauseForReset();
-      window.SongLeaderCloud?.onLocalReset?.();
-    } catch {
-      showBackupStatus("Could not pause sync. No personal data was reset.");
+    if (window.SongLeaderCloud?.syncInProgress?.()) {
+      showBackupStatus("Wait for the current cloud check to finish, then try the local reset again.");
       return;
     }
-    state.favorites = new Set();
-    state.customTags = {};
-    state.dontSing = {};
-    state.notes = {};
-    state.transpositions = {};
-    state.manualKeys = {};
-    state.startNotes = {};
-    state.setlists = [];
-    state.history = [];
-    state.activeSetlistId = null;
-    state.worshipElementsEnabled = false;
-    state.customSongRoles = [];
-    state.hiddenDefaultRoles = [];
-    state.quickBuildTemplate = [...window.SongLeaderPlan.defaults.quickBuildTemplate];
-    saveJSON(STORAGE_KEYS.QUICK_BUILD_TEMPLATE, state.quickBuildTemplate);
-    exitRunner();
+    const extra = profiles.recovery() || profiles.pendingRecovery()
+      ? " This also removes previous and interrupted recovery copies. They are separate from Export Backup. Cancel and reopen online to export those copies first."
+      : "";
+    if (!window.confirm("Reset personal data for this library on this device? This clears favorites, tags, Don't Sing flags, notes, keys, starting notes, songlists, history, roles and the custom template. Display and hymnal preferences stay. Cloud data stays intact and automatic backup pauses for this account." + extra)) return;
 
-    saveJSON(STORAGE_KEYS.FAVORITES, []);
-    saveJSON(STORAGE_KEYS.CUSTOM_TAGS, {});
-    saveJSON(STORAGE_KEYS.DONT_SING, {});
-    saveJSON(STORAGE_KEYS.NOTES, {});
-    saveJSON(STORAGE_KEYS.TRANSPOSITIONS, {});
-    saveJSON(STORAGE_KEYS.MANUAL_KEYS, {});
-    saveJSON(STORAGE_KEYS.START_NOTES, {});
-    saveJSON(STORAGE_KEYS.SETLISTS, []);
-    saveJSON(STORAGE_KEYS.HISTORY, []);
-    libraryStorage.setItem(STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED, "false");
-    saveJSON(STORAGE_KEYS.CUSTOM_SONG_ROLES, []);
-    saveJSON(STORAGE_KEYS.HIDDEN_DEFAULT_ROLES, []);
+    const defaults = window.SongLeaderPlan.defaults;
+    const values = { [STORAGE_KEYS.WORSHIP_ELEMENTS_ENABLED]: "false" };
+    const cleared = {};
+    for (const field of ["FAVORITES", "CUSTOM_TAGS", "DONT_SING", "NOTES",
+      "TRANSPOSITIONS", "MANUAL_KEYS", "START_NOTES", "SETLISTS", "HISTORY",
+      "CUSTOM_SONG_ROLES", "HIDDEN_DEFAULT_ROLES", "QUICK_BUILD_TEMPLATE"]) {
+      const key = STORAGE_KEYS[field];
+      const name = storedFields[key];
+      values[key] = JSON.stringify(defaults[name]);
+      cleared[name] = JSON.parse(values[key]);
+    }
+    try {
+      profiles.resetPersonalData(values);
+    } catch {
+      showBackupStatus("Reset could not finish. Check browser storage and any warning before retrying.");
+      return;
+    }
+    resetVersion += 1;
+    if (el.importFavText) el.importFavText.value = "";
+    if (el.importFavStatus) {
+      el.importFavStatus.textContent = "";
+      el.importFavStatus.classList.add("hidden");
+    }
+    window.SongLeaderCloud?.onLocalReset?.();
+    Object.assign(state, cleared, {
+      favorites: new Set(), activeSetlistId: null, worshipElementsEnabled: false,
+    });
+    exitRunner();
     syncRoleDropdowns();
     syncSetlistFooterElementsUI();
 
@@ -6677,8 +6677,10 @@ window.addEventListener("appinstalled", () => {
       el.importFavCsvInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        const requestedAt = resetVersion;
         const reader = new FileReader();
         reader.onload = () => {
+          if (requestedAt !== resetVersion) return;
           const text = String(reader.result || "");
           if (el.importFavText) el.importFavText.value = text;
           importFavoritesFromRawText(text);

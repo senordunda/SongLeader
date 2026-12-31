@@ -1,4 +1,4 @@
-const CACHE_NAME = 'songleader-core-v68';
+const CACHE_NAME = 'songleader-core-v71';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 const BUILD = CACHE_NAME.split('-v').pop();

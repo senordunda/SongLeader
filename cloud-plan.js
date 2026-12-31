@@ -1,4 +1,4 @@
-// Song Leader build 68
+// Song Leader build 71
 // Pure transaction decisions. Firestore can replay a transaction after a
 // concurrent edit. This calculation never mutates storage or UI.
 (() => {
@@ -36,6 +36,17 @@
     return remote;
   }
 
+  // A newer review can change the displayed reason from "generation" to
+  // "changed". Check lineage independently before offering or honoring a
+  // whole-device replacement, just as we do for automatic reconciliation.
+  function sameGeneration(checkpoint, remote) {
+    return remote.status === "active" && remote.epoch === checkpoint.epoch &&
+      Number.isSafeInteger(checkpoint.revision) && checkpoint.revision >= 1 &&
+      (remote.revision > checkpoint.revision ||
+        (remote.revision === checkpoint.revision &&
+          equal(remote.data, { uiLanguage: defaults.uiLanguage, ...checkpoint.base })));
+  }
+
   function decide({ raw, checkpoint, local, action, expected, freshEpoch }) {
     const remote = read(raw, action === "delete");
     const { revision, epoch, status } = remote;
@@ -61,7 +72,11 @@
       return { data: local, write: write("active", local) };
     }
     if (status === "deleted") return review("deleted");
-    if (status === "active" && checkpoint?.paused === "deleted") return review("generation");
+    // If the device saw a deletion, never publish its old library into a
+    // replacement generation. Accept only an explicit restore that passed
+    // the exact reviewed-record check above, including epoch and revision.
+    if (status === "active" && checkpoint?.paused === "deleted" &&
+        !(action === "cloud" && expected)) return review("generation");
     if (status === "absent") {
       if (checkpoint) return review("missing");
       if (equal(local, defaults)) return { empty: true };
@@ -74,21 +89,15 @@
       if (!equal(local, remote.data) && !(action === "local" && expected)) return review("interrupted");
       data = local;
     }
-    else if (action === "local" && expected && !checkpoint?.paused) data = local;
     else if (checkpoint?.paused) return review(checkpoint.paused);
+    else if (checkpoint && !sameGeneration(checkpoint, remote)) return review("generation");
+    else if (action === "local" && expected) data = local;
     else if (!checkpoint) {
       // No common ancestor. The user must explicitly approve a divergent
       // import, even if the two copies have plausible device timestamps.
       if (!equal(local, defaults) && !equal(local, remote.data)) return review("first");
       data = remote.data;
     } else {
-      if (status !== "active" || epoch !== checkpoint.epoch ||
-          !Number.isSafeInteger(checkpoint.revision) || checkpoint.revision < 1 ||
-          revision < checkpoint.revision ||
-          (revision === checkpoint.revision &&
-            !equal(remote.data, { uiLanguage: defaults.uiLanguage, ...checkpoint.base }))) {
-        return review("generation");
-      }
       // The server committed while a service was in progress. The displayed
       // library still descends from the submitted snapshot until we rebase it.
       const result = merge(checkpoint.deferred ?? checkpoint.base, local, remote.data);
@@ -125,5 +134,5 @@
     }
   }
 
-  window.SongLeaderPlan = Object.freeze({ read, decide, defaults, runWithRetry, deletionTarget });
+  window.SongLeaderPlan = Object.freeze({ read, decide, defaults, runWithRetry, deletionTarget, sameGeneration });
 })();

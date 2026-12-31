@@ -176,6 +176,16 @@ test("lower revision, reused revision with altered data and epoch mismatch requi
   }
 });
 
+test("a fresh review cannot authorize a stale device to replace another generation", () => {
+  const options = { checkpoint: checkpoint(), local: data({ darkMode: true }) };
+  for (const raw of [active(library, 6), active(data(), 7), active(library, 10, third)]) {
+    const expected = review({ ...options, raw }, "generation");
+    review({ ...options, raw, expected, action: "local" }, "generation");
+    assert.deepEqual(plan({ ...options, raw, expected, action: "cloud" }),
+      { data: raw.data, revision: raw.revision, epoch: raw.epoch });
+  }
+});
+
 test("a broken checkpoint cannot authorize a blind write", () => {
   const options = { raw: active(), local: data({ ...library, darkMode: true }) };
   for (const revision of [undefined, null, 0, -1, 2.5, "2", Number.MAX_SAFE_INTEGER + 1]) {

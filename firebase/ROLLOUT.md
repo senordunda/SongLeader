@@ -6,17 +6,38 @@
 
 The [v64 baseline](https://github.com/senordunda/SongLeader/commit/4058b62c8aba64dab5aa981fca92ee34e9de6be1) and [tested v65 draft](https://github.com/senordunda/SongLeader/commit/fab85b6d62b909c00fc957eac0091643ae5085d8) share the Firestore path `users/{uid}/backups/main`.
 
-- **Publishing the draft unchanged would disable public sync.** The v68 draft permits the pinned staging registration only on loopback and the exact PR 46 phone preview. Production needs a separate reviewed configuration. Every preview must stay isolated from production.
+- **Publishing the draft unchanged would disable public sync.** The v71 draft permits the pinned staging registration only on loopback and the exact PR 46 phone preview. Production needs a separate reviewed configuration. Every preview must stay isolated from production.
 - **Old clients can outlive a deployment.** The v64 `cloud-sync.js` sends whole v2 documents with `setDoc`, uses a shared local sync timestamp and physically deletes backups. Permissive rules could let those requests replace a v3 library or remove its deletion marker. The new service worker can take control while the old page is still running.
 - **Write protection alone leaves a legacy read hazard.** In a local Firestore emulator the v64 sign-in coordinator sent active v3 data to the old restore bridge. Under an owner-read freeze it also reported a restore for a deletion marker and passed an empty object. The old app stores personal data in unscoped browser keys. That creates shared-device risk even when the server correctly checks ownership. This test used a simulated empty browser and observed the bridge call. It did not establish cross-owner server access.
 
 The [integrated v67 transaction](isolation/README.md) reads v3 first and checks main only after a confirmed miss. The strict policy rejects a legacy read after migration and preserves any unexpected pair of records. Earlier devices can still hold local data and read v2 before conversion. This design does not undo prior exposure or assign ownership of an unscoped local library.
 
-## Verifying a v68 candidate
+## Verifying the v71 candidate
 
-Treat the earlier v66 and v67 instructions and test records below as historical. Check the active staging policy and exact authorized origins before a new phone trial. An already migrated account uses the strict policy. Do not reopen the one-time transition for a normal update. The draft’s test-only registration must never be used for the public release.
+Treat the earlier v66, v67 and v68 instructions and test records below as historical. Check the active staging policy and exact authorized origins before a new phone trial. An already migrated account uses the strict policy. Do not reopen the one-time transition for a normal update. The draft’s test-only registration must never be used for the public release.
 
 Use a dedicated test account. Confirm the version, saved library and revision before changing anything. Repeat cold offline startup and Lead Service on the installed app. After reconnecting, compare both copies before editing. Use isolated disposable accounts for tests of deletion and re-enrollment. Run the [local tests](../tests/README.md) on the exact candidate before requesting a release decision.
+
+### v71 acceptance and release decision
+
+This is a staging build. Do not promote the deploy preview or merge this branch as configured. Build numbers v69 and v70 were reserved for private interim checks. If preparing a release, select a number higher than any installed worker, and a still higher one for recovery.
+
+1. Check the current registration, explicit origins and strict policy. The SHA-256 of the candidate rules is `7b8e75639616bbe6b77127fb024f1f0ade073c7e3929d7b745516bde806e8541`. Verify the deployed policy separately. No staging-only transition belongs in a public release.
+2. On two existing preview devices export before updating. Check both v71 banners, account, original service, favorites and actual starting revisions. With no pending changes verify clean checks add no writes. If a number differs, preserve both copies and investigate. Never infer a write from an assumed initial number.
+3. Test the installed phone offline. Navigate the practice service in both directions and exit without logging. Add one new test favorite, reconnect, and wait for automatic sync. Refresh the other device and confirm the same edit, existing service and final revision on both. Preserve the original five favorites. Never delete or reset the phone library during this check.
+4. On disposable identities verify cancel, deletion, stale edits, explicit re-enrollment and restoration by an observer and a device that missed the marker. Verify a second intervening edit forces fresh review. Reject legacy writes, standalone deletes and wrong-owner reads. Close temporary credentials after the trial. Keep deletion markers intact.
+5. Remove preview registration, transition handling and test UI from the separately reviewed public build. Bind cloud operations to the approved HTTPS origin and production app registration only. Repeat the host matrix, offline updates, marker and freeze drills on that exact candidate before approval. Verify the effective policy, operator, indexes, available recovery point and support process. Record the tested commit and artifact fingerprints in the approval request.
+
+### Cloud deletion and support
+
+- The public v64 client can report a refused delete and then replace the error with a queued sync result. A successful sync is not evidence of removal. Do not solve this by enabling an unrestricted delete or manually erasing a document. A stale device could recreate it.
+- The v71 client cancels queued saves, saves a local pause and checks the confirmed active revision and generation on every transaction attempt. If pause storage fails, no deletion is sent. The tab stops uploading until a retry or session change. A valid marker contains exactly six metadata fields, without data. A confirmed deletion leaves device copies and the authentication account intact.
+- Unexpected formats, duplicated records and unclear ownership require review. Keep both paths intact until a controlled operation is separately approved. Confirm the support inbox works. Establish identity through the approved account process. Distinguish library, local device, authentication and retained backup requests. Never request a password, code, token or library export by email.
+- Before confirming removal, verify the intended owner's active payload is gone, the marker survives, the old path is inaccessible, and a stale client cannot recreate it. Reconcile any retained backups and privileged jobs. Record only sanitized evidence. Deleting the sign-in identity alone does not establish any of these outcomes.
+
+### Recovery boundary
+
+A local reset pauses sync for this profile and clears the previous and interrupted exports. Save those separately first. If a file picker is slow, an older read must not undo a successful reset. Guest keys support rollback on synchronous errors, with no guarantee for process termination. Do not clear browser storage during incident response.
 
 ## Earlier instructions for the v67 staging upgrade
 
