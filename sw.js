@@ -1,4 +1,4 @@
-const CACHE_NAME = 'songleader-core-v72';
+const CACHE_NAME = 'songleader-core-v74';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 const BUILD = CACHE_NAME.split('-v').pop();
@@ -82,28 +82,54 @@ function validEntry(html) {
     && !/<base\b/i.test(html) && /<\/html>\s*$/i.test(html);
 }
 
-// The team preview can insert a toolbar just inside head or body. Cache only
-// the checked-in document, never the overlay. A stale core, access challenge,
-// or modification inside either marked block still fails the entire upgrade.
-const PREVIEW_SHA256 = 'c433adbe5835a35ab699d3f5d8fc0cbe85aa8075ed2323456e71fc91aaf2de61';
+// Preview hosts may insert markup anywhere in an HTML response. Both live
+// launch paths still need to pass access and build checks. Never use those
+// response bodies as the source for the offline app.
+const PREVIEW_FILE = './preview-shell-v' + BUILD + '.json';
+const PREVIEW_SHA256 = '1b90307d75a5ef02c0abfc26b7568c9de396c1ed38136d8f4bbba0dc95c4cd73';
 
-async function previewEntry(html) {
-  function block(name) {
-    const start = '<!-- sl-' + name + '-start -->';
-    const end = '<!-- sl-' + name + '-end -->';
-    const a = html.indexOf(start);
-    const b = html.indexOf(end);
-    if (a === -1 || b < a || a !== html.lastIndexOf(start) || b !== html.lastIndexOf(end)) {
-      throw Error('entry-markers');
-    }
-    return html.slice(a, b + end.length);
+function validatePreviewPage(html) {
+  let last = -1;
+  for (const name of ['head-start', 'build-' + BUILD, 'head-end', 'body-start', 'body-end']) {
+    const marker = '<!-- sl-' + name + ' -->';
+    const position = html.indexOf(marker);
+    if (position <= last || position !== html.lastIndexOf(marker)) throw Error('entry-markers');
+    last = position;
   }
-  const clean = ['<!DOCTYPE html>', '<html lang="en">', '<head>', block('head'),
-    '</head>', '<body>', block('body'), '</body>', '</html>', ''].join('\n');
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+  if (!html.includes('app.js?v=' + BUILD + '"')) throw Error('entry-version');
+}
+
+// A same-origin, authenticated, non-HTML asset contains the exact reviewed
+// document. Its hash is pinned in this worker. There is no HTML fallback.
+async function downloadPreviewShell() {
+  const url = new URL(PREVIEW_FILE, self.registration.scope);
+  const response = await fetch(url, {
+    cache: 'reload', mode: 'same-origin', credentials: 'same-origin', redirect: 'error',
+  });
+  if (response.status !== 200) throw Error('http-' + response.status);
+  if (response.redirected || response.url !== url.href) throw Error('redirect');
+  const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (mime !== 'application/json') throw Error('wrong-type');
+  let html;
+  try { html = await response.json(); } catch (_) { throw Error('invalid-json'); }
+  if (typeof html !== 'string') throw Error('invalid-json');
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(html));
   const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
-  if (hex !== PREVIEW_SHA256) throw Error('entry-changed');
-  return clean;
+  if (hex !== PREVIEW_SHA256) throw Error('shell-changed');
+  if (!validEntry(html)) throw Error('invalid');
+  validatePreviewPage(html);
+  return html;
+}
+
+function previewResponse(html, original) {
+  // Preserve the HTML route's security policy, never its entity metadata.
+  const headers = new Headers(original.headers);
+  for (const key of ['Content-Encoding', 'Content-Length', 'ETag', 'Content-MD5',
+      'Digest', 'Content-Digest', 'Repr-Digest', 'Content-Range', 'Last-Modified']) {
+    headers.delete(key);
+  }
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  return new Response(html, { headers });
 }
 
 // Only the dedicated preview page receives install diagnostics. Send fixed
@@ -124,7 +150,7 @@ async function checkedAsset(name, action) {
   try {
     return await action();
   } catch (err) {
-    const allowed = /^(?:http-\d{3}|entry-changed|entry-markers|wrong-type|redirect|invalid|cache-write)$/;
+    const allowed = /^(?:http-\d{3}|entry-version|entry-markers|shell-changed|invalid-json|wrong-type|redirect|invalid|cache-write)$/;
     const code = err?.name === 'QuotaExceededError' ? 'storage-full' :
       allowed.test(err?.message) ? err.message : 'download-or-storage';
     await reportInstall(code, name);
@@ -143,17 +169,11 @@ async function downloadShellAsset(path) {
       !(entry && ENTRIES.some(p => new URL(p, self.registration.scope).href === response.url))) invalid('redirect');
   if (entry) {
     if (mime !== 'text/html') invalid('wrong-type');
-    const original = await response.clone().text();
     if (PREVIEW) {
-      const clean = await previewEntry(original.replace(/\r\n/g, '\n'));
-      if (!validEntry(clean)) invalid();
-      const headers = new Headers(response.headers);
-      for (const key of ['Content-Encoding', 'Content-Length', 'ETag', 'Content-MD5', 'Digest']) {
-        headers.delete(key);
-      }
-      headers.set('Content-Type', 'text/html; charset=utf-8');
-      return [url.href, new Response(clean, { headers })];
+      validatePreviewPage(await response.text());
+      return [url.href, response];
     }
+    const original = await response.clone().text();
     if (!validEntry(original)) invalid();
   } else if (path === MANIFEST) {
     if (!['application/json', 'application/manifest+json'].includes(mime)) invalid('wrong-type');
@@ -179,11 +199,24 @@ async function downloadShellAsset(path) {
   return [url.href, copy];
 }
 
+async function downloadShell() {
+  const load = path => checkedAsset(path, () => downloadShellAsset(path));
+  if (!PREVIEW) return Promise.all(SHELL.map(load));
+
+  // Finish the protected pages and verified copy before opening more streams.
+  // Holding uncached responses can otherwise stall the next network request.
+  const pages = await Promise.all(ENTRIES.map(load));
+  const html = await checkedAsset(PREVIEW_FILE, downloadPreviewShell);
+  return Promise.all(SHELL.map(path => {
+    const page = pages[ENTRIES.indexOf(path)];
+    return page ? [page[0], previewResponse(html, page[1])] : load(path);
+  }));
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     await reportInstall('checking');
-    const assets = await Promise.all(SHELL.map(path =>
-      checkedAsset(path, () => downloadShellAsset(path))));
+    const assets = await downloadShell();
     const existed = await caches.has(CACHE_NAME);
     const cache = await checkedAsset('core', () => caches.open(CACHE_NAME));
     await reportInstall('saving');

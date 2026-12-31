@@ -1,4 +1,4 @@
-"""Run once per SL_PREVIOUS checkout (v64, v66, v67, v68 and v71). Local worker, no external network."""
+"""Run once per SL_PREVIOUS checkout (v64, v66, v67, v68, v71 and v72). Local worker, no external network."""
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlsplit
@@ -13,11 +13,11 @@ if not __debug__:
     raise RuntimeError("Assertions must be enabled.")
 previous = Path(os.environ['SL_PREVIOUS']).resolve()
 old = (previous / "sw.js").read_text()
-versions = [v for v in ('64', '66', '67', '68', '71') if f"songleader-core-v{v}'" in old]
+versions = [v for v in ('64', '66', '67', '68', '71', '72') if f"songleader-core-v{v}'" in old]
 if len(versions) != 1:
-    raise RuntimeError("Set SL_PREVIOUS to a checkout of the v64, v66, v67, v68 or v71 client.")
+    raise RuntimeError("Set SL_PREVIOUS to a checkout of the v64, v66, v67, v68, v71 or v72 client.")
 version = versions[0]
-review = version in ('66', '67', '68', '71')
+review = version in ('66', '67', '68', '71', '72')
 previous_cache = 'songleader-core-v' + version
 chrome = os.getenv("CHROME") or None
 current = previous
@@ -163,7 +163,7 @@ def assert_in_service(p):
 def verify_cached_sources(p):
     # Cache key names alone do not rule out a response body from an older deployment.
     actual = p.evaluate("""async () => {
-        const cache = await caches.open("songleader-core-v72");
+        const cache = await caches.open("songleader-core-v74");
         const hashes = {};
         for (const req of await cache.keys()) {
           const path = new URL(req.url).pathname.slice(1) || 'index.html';
@@ -175,7 +175,7 @@ def verify_cached_sources(p):
         }
         return hashes;
     }""")
-    assert '/' in actual and '/index.html' in actual and '/styles.css?v=72' in actual
+    assert '/' in actual and '/index.html' in actual and '/styles.css?v=74' in actual
     for key, digest in actual.items():
         name = urlsplit(key).path.lstrip('/') or 'index.html'
         assert digest == hashlib.sha256((candidate / name).read_bytes()).hexdigest(), key
@@ -214,7 +214,7 @@ def main(pw,profile):
       window.controlChanges=0;
       navigator.serviceWorker.addEventListener('controllerchange',()=>controlChanges++);
     }""")
-    if version in ('68', '71'):
+    if version in ('68', '71', '72'):
         paused = p.evaluate("""() => {
             const record = JSON.parse(localStorage['songleader.library.v1.fixture']);
             record.checkpoint = {paused: 'deleted'};
@@ -226,11 +226,11 @@ def main(pw,profile):
     p.wait_for_function("window.controlChanges>0")
     for _ in range(60):
         names=p.evaluate('caches.keys()')
-        if previous_cache not in names and 'songleader-core-v72' in names: break
+        if previous_cache not in names and 'songleader-core-v74' in names: break
         p.wait_for_timeout(100)
     else: raise AssertionError('stale core caches '+str(names))
-    out['while_v72_activated']=check(p)
-    assert out['while_v72_activated']['version']=='app.js?v=' + version
+    out['while_v74_activated']=check(p)
+    assert out['while_v74_activated']['version']=='app.js?v=' + version
     if review:
         assert_in_service(p)
         p.locator('#runnerPrevBtn').click()
@@ -251,27 +251,27 @@ def main(pw,profile):
         out['legacy_export']=True
     if review:
         assert out.get('legacy_export')
-    out['v72_assets']=check_assets(p)
+    out['v74_assets']=check_assets(p)
     verify_cached_sources(p)
-    assert out['v72_assets']['name']=='songleader-core-v72'
-    assert len([u for u in out['v72_assets']['entries'] if u.endswith('_hymns.json')])==9
-    assert all('/'+js+'.js?v=72' in out['v72_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync','backup-size','cloud-target'])
+    assert out['v74_assets']['name']=='songleader-core-v74'
+    assert len([u for u in out['v74_assets']['entries'] if u.endswith('_hymns.json')])==9
+    assert all('/'+js+'.js?v=74' in out['v74_assets']['entries'] for js in ['app','library-store','library-merge','cloud-plan','cloud-sync','backup-size','cloud-target'])
     if out.get('legacy_export'):
         with p.expect_navigation():
             p.locator('#updateReload').click()
     else: p.reload()
     ready(p)
     assert p.locator('#updateAvailable').is_hidden()
-    out['v72_after_reload']=check(p)
-    assert out['v72_after_reload']['version']=='app.js?v=72'
+    out['v74_after_reload']=check(p)
+    assert out['v74_after_reload']['version']=='app.js?v=74'
     assert p.evaluate("!!window.SongLeaderMerge && !!window.SongLeaderPlan")
     assert p.evaluate("caches.match('/future-sheet').then(r=>!!r)")
     assert p.evaluate("caches.match('/test').then(r=>!!r)")
     if not review:
-        assert out['v72_after_reload']['favorites'] == ['12']
+        assert out['v74_after_reload']['favorites'] == ['12']
         seed_account(p)
     else:
-        assert out['v72_after_reload']['notes'] == ['Unsynced before update']
+        assert out['v74_after_reload']['notes'] == ['Unsynced before update']
         assert p.evaluate("SongLeaderStore.checkpoint()") == before_checkpoint
         assert p.evaluate("SongLeaderStore.recovery()") == before_recovery
         assert p.evaluate("SongLeaderCloudBridge.getBackupPayload().data") == before_data
@@ -280,7 +280,7 @@ def main(pw,profile):
     assert out['stored_account']['checkpointRevision']==11
     # A different account may have seen a confirmed deletion before the
     # upgrade. Its device-only edits and pause must survive worker turnover.
-    if version in ('68', '71'):
+    if version in ('68', '71', '72'):
         assert p.evaluate("localStorage.getItem('songleader.library.v1.paused')") == paused
     c.close()
     # Shut down the origin as well as putting each new browser in offline mode.
@@ -295,7 +295,7 @@ def main(pw,profile):
         result['fromWorker']=response.from_service_worker
         out['cold_offline_'+str(turn)]=result
         assert result['count']==900 and not result['online'] and result['fromWorker']
-        assert result['version']=='app.js?v=72'
+        assert result['version']=='app.js?v=74'
         assert result['checkpointEpoch']=='1'*32 and result['checkpointRevision']==11
         assert result['language']=='es' and result['recovery']==['15']
         assert result['activeUid']=='fixture'
@@ -339,7 +339,7 @@ def main(pw,profile):
             ready(p)
             out['root_offline']=root.from_service_worker
             assert root.from_service_worker
-            if version in ('68', '71'):
+            if version in ('68', '71', '72'):
                 assert p.evaluate("localStorage.getItem('songleader.library.v1.paused')") == paused
                 p.evaluate("localStorage.setItem('songleader.active-account.v1','paused')")
                 assert p.goto(url + '?utm_source=offline').from_service_worker
