@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- sl-head-start -->
   <meta charset="UTF-8" />
   <script>
   // Run before navigation history and third-party modules. The setup fragment
@@ -120,7 +121,7 @@ html[data-review] .review-label {
   </script>
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="styles.css?v=71" />
+  <link rel="stylesheet" href="styles.css?v=72" />
   <!-- Meta Pixel Code -->
   <script>
   // Keep test sessions and preview page views out of live campaign data.
@@ -138,8 +139,10 @@ html[data-review] .review-label {
   }
   </script>
   <!-- End Meta Pixel Code -->
+<!-- sl-head-end -->
 </head>
 <body>
+<!-- sl-body-start -->
   <div id="libraryWarning" hidden role="alert"></div>
   <dialog id="guestLibraryDialog" aria-labelledby="guestLibraryTitle" aria-describedby="guestLibrarySummary">
     <h2 id="guestLibraryTitle">Keep guest data separate?</h2>
@@ -198,7 +201,7 @@ html[data-review] .review-label {
   </div>
 
   <div id="app" class="app-shell">
-    <div class="review-label">Staging · PR 46 · v71 · Test data only</div>
+    <div class="review-label">Staging · PR 46 · v72 · Test data only</div>
     <aside id="syncNotice" class="sync-notice hidden" aria-label="Cloud status">
       <span id="syncSummary" role="status"></span>
       <button type="button" id="syncDetails">Details</button>
@@ -1704,12 +1707,12 @@ html[data-review] .review-label {
 </div>
 
   <script src="vendor/soundfont-player.min.js"></script>
-  <script src="library-store.js?v=71"></script>
-  <script src="library-merge.js?v=71"></script>
-  <script src="backup-size.js?v=71"></script>
-  <script src="cloud-plan.js?v=71"></script>
-  <script src="app.js?v=71"></script>
-  <script type="module" src="cloud-sync.js?v=71"></script>
+  <script src="library-store.js?v=72"></script>
+  <script src="library-merge.js?v=72"></script>
+  <script src="backup-size.js?v=72"></script>
+  <script src="cloud-plan.js?v=72"></script>
+  <script src="app.js?v=72"></script>
+  <script type="module" src="cloud-sync.js?v=72"></script>
   
   <script>
     // A new worker may control a running service. Never force a reload.
@@ -1729,5 +1732,6 @@ html[data-review] .review-label {
       document.getElementById("updateReload").onclick = () => location.reload();
     }
   </script>
+<!-- sl-body-end -->
 </body>
 </html>

@@ -14,7 +14,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-import { stagingConfig } from "./cloud-target.js?v=71";
+import { stagingConfig } from "./cloud-target.js?v=72";
 
 // A failed or unapproved registration must leave the client local-only.
 const firebaseConfig = await stagingConfig(location, fetch).catch(() => null);

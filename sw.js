@@ -1,4 +1,4 @@
-const CACHE_NAME = 'songleader-core-v71';
+const CACHE_NAME = 'songleader-core-v72';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
 const BUILD = CACHE_NAME.split('-v').pop();
@@ -45,7 +45,7 @@ const SHELL = CORE_ASSETS.filter(path => {
 // persisting, and independently in loadBook before publishing to the UI.
 async function fetchBook(url, cache, installing = false) {
   const response = await fetch(url, { cache: 'reload', mode: 'same-origin' });
-  if (response.status !== 200) throw new Error(`Hymnal request failed: ${response.status}`);
+  if (response.status !== 200) throw new Error('http-' + response.status);
   const rows = await response.clone().json();
   const book = BOOKS.get(url);
   if (!Array.isArray(rows) || !rows.length) throw new Error(`Empty hymnal: ${book}`);
@@ -82,27 +82,89 @@ function validEntry(html) {
     && !/<base\b/i.test(html) && /<\/html>\s*$/i.test(html);
 }
 
+// The team preview can insert a toolbar just inside head or body. Cache only
+// the checked-in document, never the overlay. A stale core, access challenge,
+// or modification inside either marked block still fails the entire upgrade.
+const PREVIEW_SHA256 = 'c433adbe5835a35ab699d3f5d8fc0cbe85aa8075ed2323456e71fc91aaf2de61';
+
+async function previewEntry(html) {
+  function block(name) {
+    const start = '<!-- sl-' + name + '-start -->';
+    const end = '<!-- sl-' + name + '-end -->';
+    const a = html.indexOf(start);
+    const b = html.indexOf(end);
+    if (a === -1 || b < a || a !== html.lastIndexOf(start) || b !== html.lastIndexOf(end)) {
+      throw Error('entry-markers');
+    }
+    return html.slice(a, b + end.length);
+  }
+  const clean = ['<!DOCTYPE html>', '<html lang="en">', '<head>', block('head'),
+    '</head>', '<body>', block('body'), '</body>', '</html>', ''].join('\n');
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+  const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+  if (hex !== PREVIEW_SHA256) throw Error('entry-changed');
+  return clean;
+}
+
+// Only the dedicated preview page receives install diagnostics. Send fixed
+// asset names and short status codes, never document text, URLs or exceptions.
+async function reportInstall(code, asset = '') {
+  if (!PREVIEW) return;
+  try {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      if (/^\/update-check(?:\.html)?\/?$/.test(new URL(client.url).pathname)) {
+        client.postMessage({ type: 'sl-install', build: BUILD, code, asset });
+      }
+    }
+  } catch (_) { /* Diagnostics cannot prevent activation. */ }
+}
+
+async function checkedAsset(name, action) {
+  try {
+    return await action();
+  } catch (err) {
+    const allowed = /^(?:http-\d{3}|entry-changed|entry-markers|wrong-type|redirect|invalid|cache-write)$/;
+    const code = err?.name === 'QuotaExceededError' ? 'storage-full' :
+      allowed.test(err?.message) ? err.message : 'download-or-storage';
+    await reportInstall(code, name);
+    throw err;
+  }
+}
+
 async function downloadShellAsset(path) {
   const url = new URL(path, self.registration.scope);
   const response = await fetch(url, { cache: 'reload', mode: 'same-origin' });
   const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
   const entry = ENTRIES.includes(path);
-  const invalid = () => { throw new Error(`Invalid build ${BUILD} asset: ${path}`); };
-  if (response.status !== 200) invalid();
+  const invalid = (code = 'invalid') => { throw new Error(code); };
+  if (response.status !== 200) invalid('http-' + response.status);
   if (response.url !== url.href &&
-      !(entry && ENTRIES.some(p => new URL(p, self.registration.scope).href === response.url))) invalid();
+      !(entry && ENTRIES.some(p => new URL(p, self.registration.scope).href === response.url))) invalid('redirect');
   if (entry) {
-    if (mime !== 'text/html' || !validEntry(await response.clone().text())) invalid();
+    if (mime !== 'text/html') invalid('wrong-type');
+    const original = await response.clone().text();
+    if (PREVIEW) {
+      const clean = await previewEntry(original.replace(/\r\n/g, '\n'));
+      if (!validEntry(clean)) invalid();
+      const headers = new Headers(response.headers);
+      for (const key of ['Content-Encoding', 'Content-Length', 'ETag', 'Content-MD5', 'Digest']) {
+        headers.delete(key);
+      }
+      headers.set('Content-Type', 'text/html; charset=utf-8');
+      return [url.href, new Response(clean, { headers })];
+    }
+    if (!validEntry(original)) invalid();
   } else if (path === MANIFEST) {
-    if (!['application/json', 'application/manifest+json'].includes(mime)) invalid();
+    if (!['application/json', 'application/manifest+json'].includes(mime)) invalid('wrong-type');
     const manifest = await response.clone().json();
     if (manifest.start_url !== (PREVIEW ? '/' : './index.html') || manifest.scope !== './') invalid();
   } else if (path === STYLE) {
-    if (mime !== 'text/css') invalid();
+    if (mime !== 'text/css') invalid('wrong-type');
   } else if (path.endsWith('.png')) {
-    if (mime !== 'image/png') invalid();
+    if (mime !== 'image/png') invalid('wrong-type');
   } else {
-    if (!['application/javascript', 'text/javascript'].includes(mime)) invalid();
+    if (!['application/javascript', 'text/javascript'].includes(mime)) invalid('wrong-type');
     const js = await response.clone().text();
     if (!js.trim() || /^\s*</.test(js)) invalid();
     // Check the bodies of the version-sensitive modules too. A CDN can return
@@ -117,18 +179,26 @@ async function downloadShellAsset(path) {
   return [url.href, copy];
 }
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    // Validate both launch URLs and their dependencies before touching caches.
-    const assets = await Promise.all(SHELL.map(downloadShellAsset));
+    await reportInstall('checking');
+    const assets = await Promise.all(SHELL.map(path =>
+      checkedAsset(path, () => downloadShellAsset(path))));
     const existed = await caches.has(CACHE_NAME);
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await checkedAsset('core', () => caches.open(CACHE_NAME));
+    await reportInstall('saving');
     try {
       await Promise.all([
-        ...assets.map(([url, response]) => cache.put(url, response)),
+        ...assets.map(([url, response], i) => checkedAsset(SHELL[i], async () => {
+          try { await cache.put(url, response); }
+          catch (error) {
+            if (error.name === 'QuotaExceededError') throw error;
+            throw Error('cache-write');
+          }
+        })),
         ...Array.from(BOOKS.keys(), async url => {
           try {
-            await fetchBook(url, cache, true);
+            await checkedAsset(new URL(url).pathname, () => fetchBook(url, cache, true));
           } catch (error) {
             // Keep a working older release. On first install allow book retry.
             if (self.registration.active) throw error;
@@ -140,6 +210,7 @@ self.addEventListener('install', (event) => {
       if (!existed) await caches.delete(CACHE_NAME);
       throw error;
     }
+    await reportInstall('activating');
     await self.skipWaiting();
   })());
 });

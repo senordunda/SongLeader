@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#76212e">
+<title>Offline update · Song Leader Test</title>
+<style>
+* { box-sizing: border-box }
+body { margin:0; color:#302b2b; background:#faf7f1; font:1rem/1.5 system-ui,sans-serif }
+header { background:#76212e; color:white; padding:1rem; text-align:center; font: bold 1.32rem Georgia,serif }
+aside { padding:.45rem; text-align:center; background:#ffdb87; color:#392605; font-size:.9rem; font-weight:700 }
+main { margin:clamp(1.2rem,6vh,4rem) auto; width:min(92%,31rem) }
+section { background:white; padding:clamp(1.15rem,5vw,1.8rem); border:1px solid #ded6ce; border-radius:14px }
+h1 { font: bold 1.57rem/1.2 Georgia,serif; color:#76212e; margin:.7rem 0 }
+p { margin:.6rem 0 1.1rem; overflow-wrap:anywhere }
+dl { margin:0; padding:0 0 .75rem; border-bottom:1px solid #e8ded3; display:flex; justify-content:space-between; gap:1rem }
+dd { margin:0; font-weight:bold; text-align:right }
+button,a { display:block; width:100%; padding:.85rem; border:none; border-radius:7px; color:white; background:#76212e; font:inherit; font-weight:700; text-align:center; text-decoration:none }
+[hidden] { display:none }
+button:disabled { opacity:.7 }
+button:focus-visible,a:focus-visible { outline:3px solid #005d77; outline-offset:3px }
+[data-state="ready"] h1 { color:#075e48 }
+[data-state="error"] h1 { color:#8d3210 }
+footer { font-size:.92rem; margin:1rem .4rem; color:#615b57 }
+</style>
+</head>
+<body>
+<aside>Staging · PR 46 · Test data only</aside>
+<header>Song Leader Test</header>
+<main>
+<section id="result" data-state="initial">
+  <dl><dt>Offline version</dt><dd id="version">Checking…</dd></dl>
+  <div role="status" aria-live="polite" aria-atomic="true">
+    <h1 id="title">Check the offline app</h1>
+    <p id="detail">Use the same Chrome profile as SL Test. Stay online and keep this page open until the check finishes.</p>
+  </div>
+  <button id="check" disabled>Check and update</button>
+  <a href="/" id="open" hidden>Open SL Test</a>
+</section>
+<footer>For the protected staging preview only. Finish any service and save your edits before updating. This check uses only app files. It never opens your library or signs you in.</footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const build = '72';
+  const origin = 'https://deploy-preview-46--songleader-z8gz.netlify.app';
+  const byId = id => document.getElementById(id);
+  const button = byId('check');
+  const sw = navigator.serviceWorker;
+  let registration, activeRun = false, failure = '';
+  function render(state, title, detail) {
+    byId('title').textContent = title;
+    byId('detail').textContent = detail;
+    byId('result').dataset.state = state;
+    button.disabled = state === 'busy' || state === 'blocked';
+    button.hidden = state === 'ready' || state === 'blocked';
+    byId('open').hidden = state !== 'ready';
+    button.textContent = state === 'busy' ? 'Checking…' : state === 'error' ? 'Try again' : 'Check and update';
+  }
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const showBusy = msg => render('busy', 'Checking v' + build, msg);
+  const blocked = (title, msg) => {
+    byId('version').textContent = 'Unavailable';
+    render('blocked', title, msg);
+  };
+  function version(worker) {
+    if (!worker) return Promise.resolve('');
+    return new Promise(resolve => {
+      const finish = value => {
+        clearTimeout(timer);
+        sw.removeEventListener('message', receive);
+        resolve(value);
+      };
+      const receive = e => {
+        if (e.source === worker && e.data?.type === 'songleader-build' && /^\d+$/.test(e.data.version)) {
+          finish(String(e.data.version));
+        }
+      };
+      const timer = setTimeout(() => finish(''), 2200);
+      sw.addEventListener('message', receive);
+      try { worker.postMessage({ type: 'songleader-build' }); } catch (_) { finish(''); }
+    });
+  }
+  const progress = {
+    checking: 'Checking the app pages and scripts…',
+    saving: 'Saving the app and nine hymnals for offline use…',
+    activating: 'Starting the new offline version…',
+  };
+  function updateNotice(e) {
+    const d = e.data;
+    if (!activeRun || e.source?.scriptURL !== origin + '/sw.js' ||
+        d?.type !== 'sl-install' || d.build !== build) return;
+    if (Object.hasOwn(progress, d.code)) return showBusy(progress[d.code]);
+    if (!failure && /^[a-z0-9-]{1,32}$/.test(d.code) && /^[./?=\w-]{1,70}$/.test(d.asset)) {
+      failure = d.code + ' · ' + d.asset;
+    }
+  }
+  // Verify the worker controlling this page, not just the version of online HTML.
+  // Only read existing application caches. Never open the account database.
+  async function verify() {
+    const worker = sw.controller;
+    if (!worker || worker !== registration.active || worker.state !== 'activated') return false;
+    const number = await version(worker);
+    if (number) byId('version').textContent = 'v' + number;
+    if (number !== build) return false;
+    showBusy('Checking both launch pages, the offline files and nine hymnals…');
+    const name = 'songleader-core-v' + build;
+    if (!(await caches.has(name))) throw Error('missing-cache');
+    const cache = await caches.open(name);
+    const urls = ['/', '/index.html', '/manifest-review.json', '/icon-192.png', '/icon-512.png',
+      '/vendor/soundfont-player.min.js', '/styles.css?v=' + build,
+      ...['app','cloud-plan','cloud-sync','cloud-target','library-store','library-merge','backup-size']
+        .map(n => '/' + n + '.js?v=' + build),
+      ...['pftl','cgsh','hfw','phss','sc21','sfp','sfwp','sotc','ss'].map(n => '/' + n + '_hymns.json')];
+    for (const path of urls) {
+      const entry = await cache.match(path);
+      if (entry?.status !== 200) throw Error('missing · ' + path);
+      if (path === '/' || path === '/index.html') {
+        const text = await entry.text();
+        if (!text.includes('Staging · PR 46 · v' + build + ' · Test data only') ||
+            !text.includes('src="app.js?v=' + build + '"')) throw Error('stale · ' + path);
+      }
+    }
+    if (sw.controller !== worker || registration.active !== worker) return false;
+    render('ready', 'v' + build + ' is ready offline', 'Both launch pages and all nine hymnals are saved in this browser. Close the old test windows and reopen SL Test from its icon. Check the gold v' + build + ' banner before editing.');
+    return true;
+  }
+  async function check() {
+    if (!registration || activeRun) return;
+    activeRun = true;
+    failure = '';
+    showBusy('Contacting the protected preview. Keep this page open.');
+    const started = Date.now();
+    let failedWorker = false;
+    function follow() {
+      const worker = registration.installing || registration.waiting;
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'redundant') failedWorker = true;
+      });
+    }
+    registration.addEventListener('updatefound', follow);
+    try {
+      if (await verify()) return;
+      if (!navigator.onLine) throw Error('offline');
+      follow();
+      if (!registration.installing && !registration.waiting) {
+        // update() may resolve before installation, validation or activation.
+        await Promise.race([
+          registration.update().catch(() => { throw Error('worker-request'); }),
+          wait(30000).then(() => { throw Error('worker-timeout'); }),
+        ]);
+      }
+      while (Date.now() - started < 100000) {
+        if (await verify()) return;
+        if (failure || failedWorker) break;
+        if (!registration.installing && !registration.waiting && Date.now() - started > 10000 &&
+            registration.active?.state === 'activated') break;
+        await wait(450);
+      }
+      throw Error(failedWorker ? 'install-stopped' : 'activation-pending');
+    } catch (e) {
+      const code = failure || (/^(offline|worker-request|worker-timeout|install-stopped|activation-pending|missing-cache|(missing|stale) · [./?=\w-]+)$/.test(e.message) ? e.message : 'browser-storage');
+      render('error', 'Update not verified', 'Keep the app installed and leave its storage intact. Send this status and the offline version shown above. ' + code);
+    } finally {
+      registration.removeEventListener('updatefound', follow);
+      activeRun = false;
+    }
+  }
+  async function start() {
+    if (location.origin !== origin || !sw || !window.caches) {
+      return blocked('Open in Chrome', 'Use the protected PR 46 link in the same Chrome profile as SL Test.');
+    }
+    sw.addEventListener('message', updateNotice);
+    registration = await sw.getRegistration('/');
+    if (registration?.scope !== origin + '/' || registration.active?.scriptURL !== origin + '/sw.js') {
+      return blocked('No installed copy here', 'Open this page in the same regular Chrome profile used for SL Test. If this is that profile, send this message. Do not reinstall.');
+    }
+    const current = await version(sw.controller || registration.active);
+    byId('version').textContent = current ? 'v' + current : 'Checking required';
+    if (Number(current) > Number(build)) return blocked('Newer version detected', 'Use the latest staging update link.');
+    button.onclick = check;
+    button.disabled = false;
+  }
+  start().catch(() => blocked('Browser check unavailable', 'Open this link in the original Chrome profile and leave app storage intact.'));
+})();
+</script>
+</body>
+</html>
