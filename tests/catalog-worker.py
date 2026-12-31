@@ -15,7 +15,7 @@ from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SS = 'ss_hymns.json'
@@ -41,16 +41,32 @@ class LocalApp(BaseHTTPRequestHandler):
             data = b'{' if mode == 'malformed' else json.dumps(rows).encode()
         elif name == 'seed':
             data = b'<!doctype html><title>Fixture</title>'
-        elif name in ('cloud-sync.js', 'vendor/soundfont-player.min.js') or name.endswith('.png'):
-            data = b''
-        elif name in ('manifest.json', 'pd_lyrics.json', 'pd_midi_index.json'):
+        elif name in ('vendor/soundfont-player.min.js', 'manifest.json', 'icon-192.png', 'icon-512.png'):
+            data = (ROOT / name).read_bytes()
+        elif name in ('pd_lyrics.json', 'pd_midi_index.json'):
             data = b'{}'
         elif re.fullmatch(r'[a-z0-9_-]+\.js|index\.html|styles\.css', name) and (ROOT / name).is_file():
             data = (ROOT / name).read_bytes()
         else:
             return self.send_error(404)
+        mime = mimetypes.guess_type(name)[0] or 'text/html'
+        # Served with HTTP 200, as happens when a host has mixed versions
+        # or returns an authentication page instead of an asset.
+        fault = self.server.shell_fault
+        if fault == 'bootstrap' and name == 'sw.js':
+            data = b"self.onactivate = e => e.waitUntil(self.clients.claim());"
+        elif fault == 'old-entry' and self.path == '/index.html':
+            data = re.sub(rb'app\.js\?v=\d+', b'app.js?v=63', data)
+        elif fault == 'old-script' and name == 'app.js':
+            data = re.sub(rb'Song Leader build \d+', b'Song Leader build 63', data)
+        elif fault == 'wrong-type' and name == 'styles.css':
+            mime = 'text/html'
+        elif fault == 'sign-in' and self.path == '/':
+            data = b'<!doctype html><title>Please sign in</title>'
+        elif fault == 'bad-manifest' and name == 'manifest.json':
+            data = b'{"start_url":"/elsewhere","scope":"./"}'
         self.send_response(503 if mode == 'unavailable' else 200)
-        self.send_header('Content-Type', mimetypes.guess_type(name)[0] or 'text/html')
+        self.send_header('Content-Type', mime)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         if mode == 'blocked':
@@ -86,6 +102,7 @@ class WorkerRecovery(unittest.TestCase):
     def start(self):
         self.server = ThreadingHTTPServer(('127.0.0.1', self.port), LocalApp)
         self.server.mode = 'good'
+        self.server.shell_fault = None
         self.server.hits = self.hits
         self.port = self.server.server_port
         self.origin = f'http://127.0.0.1:{self.port}/'
@@ -196,6 +213,59 @@ class WorkerRecovery(unittest.TestCase):
 
     def test_corrupt(self):
         self.recovery('[]')
+
+    def test_inconsistent_shell_rejected_then_retry(self):
+        # Keep the same registration throughout. A clean retry must not
+        # require clearing site data or changing the new worker's bytes.
+        self.server.shell_fault = 'bootstrap'
+        self.page.evaluate("navigator.serviceWorker.register('./sw.js').then(() => true)")
+        self.page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"')
+        for fault in ('old-entry', 'old-script', 'sign-in', 'wrong-type', 'bad-manifest', None):
+            self.server.shell_fault = fault
+            result = self.page.evaluate("""async () => {
+                const reg = await navigator.serviceWorker.ready;
+                return new Promise((resolve, reject) => {
+                    const timer = setTimeout(() => reject(Error('No update result')), 15000);
+                    reg.addEventListener('updatefound', () => {
+                        const worker = reg.installing;
+                        worker.addEventListener('statechange', () => {
+                            if (['activated','redundant'].includes(worker.state)) {
+                                clearTimeout(timer);
+                                resolve(worker.state);
+                            }
+                        });
+                    }, { once: true });
+                    reg.update().catch(reject);
+                });
+            }""")
+            self.assertEqual(result, 'redundant' if fault else 'activated', fault)
+            names = self.page.evaluate('caches.keys()')
+            cores = [name for name in names if name.startswith('songleader-core-v')]
+            self.assertEqual(len(cores), 1, fault)
+            self.assertEqual(cores[0] == 'songleader-core-v63', bool(fault), fault)
+        self.ctx.close()
+        self.stop()
+        self.open_browser(offline=True)
+        self.assertTrue(self.page.goto(self.origin + 'index.html').from_service_worker)
+        self.page.click('button[data-book="ss"]')
+        self.page.click('#onboardingStartBtn')
+        expect(self.rows).to_have_count(2)
+
+    def test_tracked_entry_offline(self):
+        self.install()
+        self.ctx.close()
+        self.stop()
+        self.open_browser(offline=True)
+        for path in ('?utm_source=a&utm_medium=b', 'index.html?fbclid=sample'):
+            self.assertTrue(self.page.goto(self.origin + path).from_service_worker)
+            expect(self.rows).to_have_count(2)
+            self.assertEqual(self.page.url, self.origin + path)
+        # No query stripping on subresource requests, even for a page URL.
+        self.assertFalse(self.page.evaluate("fetch('./?utm_source=a').then(() => true, () => false)"))
+        for path in ('?utm_source=a&code=sample', 'index.html?other=x',
+                     'app.js?utm_source=a', 'elsewhere?utm_source=a'):
+            with self.assertRaises(Error, msg=path):
+                self.page.goto(self.origin + path)
 
     def test_partial_first_install_and_storage_denied(self):
         self.server.mode = 'wrong'

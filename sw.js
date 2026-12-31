@@ -1,13 +1,23 @@
-const CACHE_NAME = 'songleader-core-v64';
+const CACHE_NAME = 'songleader-core-v75';
 const SHEET_MUSIC_CACHE = 'songleader-sheets-v1';
 
-// 1. Add the exact relative paths to all your JSON data files here
+const BUILD = CACHE_NAME.split('-v').pop();
+const PREVIEW = self.location.origin === 'https://deploy-preview-46--songleader-z8gz.netlify.app';
+const MANIFEST = PREVIEW ? './manifest-review.json' : './manifest.json';
+const ENTRIES = ['./', './index.html'];
+const STYLE = `styles.css?v=${BUILD}`;
+const TARGET = `./cloud-target.js?v=${BUILD}`;
+const SCRIPTS = [
+  'vendor/soundfont-player.min.js',
+  ...['library-store', 'library-merge', 'backup-size', 'cloud-plan', 'app', 'cloud-sync']
+    .map(name => `${name}.js?v=${BUILD}`),
+];
 const CORE_ASSETS = [
-  './',
-  './index.html',
-  './styles.css?v=63',
-  './app.js?v=64',
-  './manifest.json',
+  ...ENTRIES,
+  STYLE,
+  ...SCRIPTS,
+  TARGET,
+  MANIFEST,
   './icon-192.png',
   './icon-512.png',
   './hfw_hymns.json',
@@ -16,7 +26,6 @@ const CORE_ASSETS = [
   './sfp_hymns.json',
   './sotc_hymns.json',
   './ss_hymns.json',
-  './cloud-sync.js',
   './cgsh_hymns.json',
   './sc21_hymns.json',
   './sfwp_hymns.json',
@@ -36,7 +45,7 @@ const SHELL = CORE_ASSETS.filter(path => {
 // persisting, and independently in loadBook before publishing to the UI.
 async function fetchBook(url, cache, installing = false) {
   const response = await fetch(url, { cache: 'reload', mode: 'same-origin' });
-  if (response.status !== 200) throw new Error(`Hymnal request failed: ${response.status}`);
+  if (response.status !== 200) throw new Error('http-' + response.status);
   const rows = await response.clone().json();
   const book = BOOKS.get(url);
   if (!Array.isArray(rows) || !rows.length) throw new Error(`Empty hymnal: ${book}`);
@@ -62,23 +71,179 @@ async function fetchBook(url, cache, installing = false) {
   return response;
 }
 
-self.addEventListener('install', (event) => {
+// A successful HTTP status can still be a stale page or a login interstitial.
+// Workers have no DOMParser. Match this app's static entry tags in load order.
+function validEntry(html) {
+  const scripts = [...html.matchAll(/<script\b[^>]*?\ssrc="([^"]*)"/gi)].map(m => m[1]);
+  return scripts.length === SCRIPTS.length && scripts.every((src, i) => src === SCRIPTS[i])
+    && html.includes(`<link rel="stylesheet" href="${STYLE}"`)
+    && html.includes('<link rel="manifest" href="./manifest.json"')
+    && (!PREVIEW || html.includes(`manifest.href = "${MANIFEST}"`))
+    && !/<base\b/i.test(html) && /<\/html>\s*$/i.test(html);
+}
+
+// Preview hosts may insert markup anywhere in an HTML response. Both live
+// launch paths still need to pass access and build checks. Never use those
+// response bodies as the source for the offline app.
+const PREVIEW_FILE = './preview-shell-v' + BUILD + '.json';
+const PREVIEW_SHA256 = '885ac17e4a4cbdab64626d70bc1cafdb277c546f983b39a1332755bad2d1292d';
+
+function validatePreviewPage(html) {
+  let last = -1;
+  for (const name of ['head-start', 'build-' + BUILD, 'head-end', 'body-start', 'body-end']) {
+    const marker = '<!-- sl-' + name + ' -->';
+    const position = html.indexOf(marker);
+    if (position <= last || position !== html.lastIndexOf(marker)) throw Error('entry-markers');
+    last = position;
+  }
+  if (!html.includes('app.js?v=' + BUILD + '"')) throw Error('entry-version');
+}
+
+// A same-origin, authenticated, non-HTML asset contains the exact reviewed
+// document. Its hash is pinned in this worker. There is no HTML fallback.
+async function downloadPreviewShell() {
+  const url = new URL(PREVIEW_FILE, self.registration.scope);
+  const response = await fetch(url, {
+    cache: 'reload', mode: 'same-origin', credentials: 'same-origin', redirect: 'error',
+  });
+  if (response.status !== 200) throw Error('http-' + response.status);
+  if (response.redirected || response.url !== url.href) throw Error('redirect');
+  const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (mime !== 'application/json') throw Error('wrong-type');
+  let html;
+  try { html = await response.json(); } catch (_) { throw Error('invalid-json'); }
+  if (typeof html !== 'string') throw Error('invalid-json');
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(html));
+  const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+  if (hex !== PREVIEW_SHA256) throw Error('shell-changed');
+  if (!validEntry(html)) throw Error('invalid');
+  validatePreviewPage(html);
+  return html;
+}
+
+function previewResponse(html, original) {
+  // Preserve the HTML route's security policy, never its entity metadata.
+  const headers = new Headers(original.headers);
+  for (const key of ['Content-Encoding', 'Content-Length', 'ETag', 'Content-MD5',
+      'Digest', 'Content-Digest', 'Repr-Digest', 'Content-Range', 'Last-Modified']) {
+    headers.delete(key);
+  }
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  return new Response(html, { headers });
+}
+
+// Only the dedicated preview page receives install diagnostics. Send fixed
+// asset names and short status codes, never document text, URLs or exceptions.
+async function reportInstall(code, asset = '') {
+  if (!PREVIEW) return;
+  try {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      if (/^\/update-check(?:\.html)?\/?$/.test(new URL(client.url).pathname)) {
+        client.postMessage({ type: 'sl-install', build: BUILD, code, asset });
+      }
+    }
+  } catch (_) { /* Diagnostics cannot prevent activation. */ }
+}
+
+async function checkedAsset(name, action) {
+  try {
+    return await action();
+  } catch (err) {
+    const allowed = /^(?:http-\d{3}|entry-version|entry-markers|shell-changed|invalid-json|wrong-type|redirect|invalid|cache-write)$/;
+    const code = err?.name === 'QuotaExceededError' ? 'storage-full' :
+      allowed.test(err?.message) ? err.message : 'download-or-storage';
+    await reportInstall(code, name);
+    throw err;
+  }
+}
+
+async function downloadShellAsset(path) {
+  const url = new URL(path, self.registration.scope);
+  const response = await fetch(url, { cache: 'reload', mode: 'same-origin' });
+  const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  const entry = ENTRIES.includes(path);
+  const invalid = (code = 'invalid') => { throw new Error(code); };
+  if (response.status !== 200) invalid('http-' + response.status);
+  if (response.url !== url.href &&
+      !(entry && ENTRIES.some(p => new URL(p, self.registration.scope).href === response.url))) invalid('redirect');
+  if (entry) {
+    if (mime !== 'text/html') invalid('wrong-type');
+    if (PREVIEW) {
+      validatePreviewPage(await response.text());
+      return [url.href, response];
+    }
+    const original = await response.clone().text();
+    if (!validEntry(original)) invalid();
+  } else if (path === MANIFEST) {
+    if (!['application/json', 'application/manifest+json'].includes(mime)) invalid('wrong-type');
+    const manifest = await response.clone().json();
+    if (manifest.start_url !== (PREVIEW ? '/' : './index.html') || manifest.scope !== './') invalid();
+  } else if (path === STYLE) {
+    if (mime !== 'text/css') invalid('wrong-type');
+  } else if (path.endsWith('.png')) {
+    if (mime !== 'image/png') invalid('wrong-type');
+  } else {
+    if (!['application/javascript', 'text/javascript'].includes(mime)) invalid('wrong-type');
+    const js = await response.clone().text();
+    if (!js.trim() || /^\s*</.test(js)) invalid();
+    // Check the bodies of the version-sensitive modules too. A CDN can return
+    // yesterday's script even when the request has the correct version query.
+    if (/^(app|library-store|cloud-plan)\.js\?/.test(path)
+        && js.split(/\r?\n/, 1)[0] !== `// Song Leader build ${BUILD}`) invalid();
+    if (path.startsWith('cloud-sync.js?') && !js.includes(`from "${TARGET}"`)) invalid();
+  }
+  // Some hosts canonicalize /index.html to /. Don't replay a redirect for
+  // an offline navigation that requires a non-redirected response.
+  const copy = response.redirected ? new Response(response.body, { headers: response.headers }) : response;
+  return [url.href, copy];
+}
+
+async function downloadShell() {
+  const load = path => checkedAsset(path, () => downloadShellAsset(path));
+  if (!PREVIEW) return Promise.all(SHELL.map(load));
+
+  // Finish the protected pages and verified copy before opening more streams.
+  // Holding uncached responses can otherwise stall the next network request.
+  const pages = await Promise.all(ENTRIES.map(load));
+  const html = await checkedAsset(PREVIEW_FILE, downloadPreviewShell);
+  return Promise.all(SHELL.map(path => {
+    const page = pages[ENTRIES.indexOf(path)];
+    return page ? [page[0], previewResponse(html, page[1])] : load(path);
+  }));
+}
+
+self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await Promise.all([
-      cache.addAll(SHELL),
-      ...Array.from(BOOKS.keys(), async url => {
-        try {
-          await fetchBook(url, cache, true);
-        } catch (error) {
-          // Don't displace an older working offline release with a partial
-          // update. On first install, keep the other books and allow Retry.
-          if (self.registration.active) throw error;
-        }
-      }),
-      // Keep lyric search available offline without making it a requirement for installation.
-      cache.add('./pd_lyrics.json').catch(() => {}),
-    ]);
+    await reportInstall('checking');
+    const assets = await downloadShell();
+    const existed = await caches.has(CACHE_NAME);
+    const cache = await checkedAsset('core', () => caches.open(CACHE_NAME));
+    await reportInstall('saving');
+    try {
+      await Promise.all([
+        ...assets.map(([url, response], i) => checkedAsset(SHELL[i], async () => {
+          try { await cache.put(url, response); }
+          catch (error) {
+            if (error.name === 'QuotaExceededError') throw error;
+            throw Error('cache-write');
+          }
+        })),
+        ...Array.from(BOOKS.keys(), async url => {
+          try {
+            await checkedAsset(new URL(url).pathname, () => fetchBook(url, cache, true));
+          } catch (error) {
+            // Keep a working older release. On first install allow book retry.
+            if (self.registration.active) throw error;
+          }
+        }),
+        cache.add('./pd_lyrics.json').catch(() => {}),
+      ]);
+    } catch (error) {
+      if (!existed) await caches.delete(CACHE_NAME);
+      throw error;
+    }
+    await reportInstall('activating');
     await self.skipWaiting();
   })());
 });
@@ -157,6 +322,20 @@ self.addEventListener('fetch', (event) => {
       return fetchBook(url.href, cache);
     })());
     return;
+  }
+
+  // Treat only known campaign-only navigations as the matching entry.
+  // Keep the visible URL. Never drop authentication, asset or unknown queries.
+  if (event.request.mode === 'navigate' && url.origin === self.location.origin && url.search &&
+      [...url.searchParams.keys()].every(k =>
+        /^(utm_(source|medium|campaign|content|term|id)|fbclid|gclid)$/.test(k))) {
+    const entry = ENTRIES.find(p => new URL(p, self.registration.scope).pathname === url.pathname);
+    if (entry) {
+      const key = new URL(entry, self.registration.scope).href;
+      event.respondWith(caches.match(key, { cacheName: CACHE_NAME })
+        .then(cached => cached || fetch(event.request)));
+      return;
+    }
   }
 
   // Strategy B1: Network-first for public content pages so updates surface promptly

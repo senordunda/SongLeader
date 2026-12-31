@@ -1,7 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- sl-head-start -->
+<!-- sl-build-75 -->
   <meta charset="UTF-8" />
+  <script>
+  // Run before navigation history and third-party modules. The setup fragment
+  // contains no Google login information and never selects a project.
+  if (location.origin === "https://deploy-preview-46--songleader-z8gz.netlify.app") {
+    document.documentElement.dataset.review = "46";
+    const match = /^#preview=([0-9a-f]{32})$/.exec(location.hash);
+    if (match) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      try { sessionStorage.setItem("songleader.preview46.setup", match[1]); } catch {}
+    }
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex,nofollow";
+    document.head.append(robots);
+  }
+  </script>
+  <style>
+.review-label { display: none; }
+html[data-review] .review-label {
+  display: block;
+  background: #ffdb87;
+  color: #3b2600;
+  text-align: center;
+  font: 650 .82rem/1.3 system-ui, sans-serif;
+  padding: .35rem .45rem;
+  flex: none;
+}
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#7A1F2B" />
   <title>Song Leader - Hymn Planning, Tracking, & Learning</title>
@@ -80,11 +110,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Song Leader" />
+  <script>
+    if (document.documentElement.dataset.review === "46") {
+      document.title = "Song Leader Test · PR 46";
+      const manifest = document.querySelector('link[rel="manifest"]');
+      // The team preview requires the browser's Netlify session for the manifest too.
+      manifest.crossOrigin = "use-credentials";
+      manifest.href = "./manifest-review.json";
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "SL Test";
+    }
+  </script>
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="styles.css?v=63" />
+  <link rel="stylesheet" href="styles.css?v=75" />
   <!-- Meta Pixel Code -->
   <script>
+  // Keep test sessions and preview page views out of live campaign data.
+  if (location.origin === "https://songleaderapp.com") {
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -95,18 +137,31 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '2142407619359077');
   fbq('track', 'PageView');
+  }
   </script>
-  <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=2142407619359077&ev=PageView&noscript=1"
-  /></noscript>
   <!-- End Meta Pixel Code -->
+<!-- sl-head-end -->
 </head>
 <body>
+<!-- sl-body-start -->
+  <div id="libraryWarning" hidden role="alert"></div>
+  <dialog id="guestLibraryDialog" aria-labelledby="guestLibraryTitle" aria-describedby="guestLibrarySummary">
+    <h2 id="guestLibraryTitle">Keep guest data separate?</h2>
+    <p id="guestLibrarySummary"></p>
+    <p>Keep libraries separate on shared devices. Move guest data only if it belongs to you.</p>
+    <form method="dialog" class="backup-actions">
+      <button class="btn-primary" value="separate" autofocus>Keep separate</button>
+      <button class="btn-secondary" value="move">Move guest library to my account</button>
+      <button id="guestExportBtn" type="button" class="btn-secondary">Export guest backup</button>
+      <button class="btn-secondary" value="cancel">Cancel sign-in</button>
+    </form>
+  </dialog>
   <!-- First-Visit Hymnal Picker Landing Screen -->
   <div id="landingScreen" class="landing-screen hidden" role="dialog" aria-modal="true" aria-labelledby="landingTitle">
     <div class="landing-inner">
       <div class="landing-header">
         <p class="landing-kicker">Song Leader</p>
+        <p class="review-label">Staging · Test data only</p>
       
         <p class="landing-subtitle">Song Leader is a digital hymnal directory, pitch pipe, and worship planning tool for a cappella song leaders in the church.</p>
         <h1 id="landingTitle" class="landing-title">Choose Your Hymnal</h1>
@@ -147,6 +202,12 @@
   </div>
 
   <div id="app" class="app-shell">
+    <div class="review-label">Staging · PR 46 · v75 · Test data only</div>
+    <aside id="syncNotice" class="sync-notice hidden" aria-label="Cloud status">
+      <span id="syncSummary" role="status"></span>
+      <button type="button" id="syncDetails">Details</button>
+      <button type="button" id="syncExport">Export</button>
+    </aside>
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-inner">
@@ -326,7 +387,7 @@
             <div class="setlist-meta-card">
               <div class="setlist-meta-row">
                 <input type="text" id="setlistNameInput" class="setlist-name-input" placeholder="e.g. Sunday AM" autocomplete="off" />
-                <input type="date" id="setlistDateInput" class="setlist-date-input" />
+                <input type="date" max="9999-12-31" id="setlistDateInput" class="setlist-date-input" />
               </div>
               <input type="text" id="setlistNotesInput" class="setlist-notes-input" placeholder="Optional service notes (sermon topic, scripture…)" autocomplete="off" />
             </div>
@@ -647,23 +708,46 @@
 
           <div class="settings-section" id="cloudSyncSection">
             <h3 class="settings-subheading">Cloud Backup &amp; Sync</h3>
-            <p class="setting-desc" style="margin-bottom: 10px;">
+            <p class="review-label">Use a test Google account. Do not import your real library.</p>
+            <p class="setting-desc" id="cloudIntro" style="margin-bottom: 10px;">
               Optional — sign in with Google to automatically sync your songlists, singing history, favorites, tags, and notes across devices.
             </p>
 
-            <div id="cloudSignedOutBox">
+            <p id="cloudAvailability" class="backup-status" role="status">Cloud sync is unavailable until connected. Reopen online to connect.</p>
+            <button type="button" id="leaveOfflineBtn" class="btn-secondary hidden">Switch to guest on this device</button>
+            <div id="cloudSignedOutBox" class="hidden">
               <button type="button" id="cloudSignInBtn" class="btn-secondary">Sign in with Google</button>
             </div>
 
             <div id="cloudSignedInBox" class="hidden">
               <p id="cloudAccountLabel" class="setting-desc" style="margin-bottom: 4px;"></p>
+              <p class="setting-desc">Sign out before sharing this device. Your local copy stays in this browser for offline use.</p>
               <p id="cloudSyncStatus" class="backup-status" style="margin-top: 0 !important; margin-bottom: 10px !important;" aria-live="polite"></p>
+              <p id="backupSize" class="setting-desc hidden"></p>
+              <button type="button" id="exportLegacyBtn" class="btn-secondary hidden">Export original cloud backup</button>
+              <div id="cloudReview" class="hidden">
+                <p class="setting-desc" id="cloudComparison"></p>
+                <div class="backup-actions">
+                  <button type="button" class="btn-secondary" id="exportRemoteBtn">Export cloud copy</button>
+                  <button type="button" class="btn-secondary" id="useRemoteBtn">Use cloud copy</button>
+                  <button type="button" class="btn-secondary" id="useDeviceBtn">Use this device’s copy</button>
+                  <button type="button" class="btn-secondary" id="resumeCloudBtn">Enable backup again</button>
+                </div>
+              </div>
               <div class="backup-actions">
+                <button type="button" class="btn-secondary hidden" id="previousCopyBtn">Export previous copy</button>
+                <button type="button" class="btn-secondary hidden" id="pendingCopyBtn">Export interrupted copy</button>
+                <button type="button" class="btn-secondary hidden" id="clearPendingBtn">Discard interrupted copy</button>
                 <button type="button" id="cloudSyncNowBtn" class="btn-primary btn-sm">Sync Now</button>
                 <button type="button" id="cloudSignOutBtn" class="btn-secondary btn-sm">Sign Out</button>
-                <button type="button" id="cloudDeleteBtn" class="btn-danger-outline">Delete Cloud Data</button>
+                <button type="button" id="cloudDeleteBtn" class="btn-danger-outline hidden">Delete Cloud Data</button>
               </div>
             </div>
+            <details id="cloudDeletionHelp" class="setting-desc">
+              <summary>Cloud deletion help</summary>
+              <p>Check the signed-in account and use Sync Now to review the current backup. Delete Cloud Data removes the confirmed cloud library. A small record stays to stop older devices from uploading it again. Device copies and your sign-in account remain.</p>
+              <p>If deletion is unavailable or unconfirmed, keep your local copy and contact <a href="mailto:help@songleaderapp.com">help@songleaderapp.com</a>. Wait for confirmation. Never send passwords, sign-in codes or library files.</p>
+            </details>
           </div>
 
           <div class="settings-section">
@@ -702,7 +786,7 @@
           </div>
 
           <div class="settings-section settings-danger">
-            <button type="button" id="clearDataBtn" class="btn-danger-outline">Reset All Personal Data</button>
+            <button type="button" id="clearDataBtn" class="btn-danger-outline">Reset Personal Data on This Device</button>
           </div>
           </details>
 
@@ -1258,7 +1342,7 @@
             </div>
             <div class="form-field">
               <label for="inlineSetlistDate">Date</label>
-              <input type="date" id="inlineSetlistDate" class="form-input" />
+              <input type="date" max="9999-12-31" id="inlineSetlistDate" class="form-input" />
             </div>
           </div>
         </div>
@@ -1362,7 +1446,7 @@
         <div class="form-row-2">
           <div class="form-field">
             <label for="markSungDateInput">Date Sung</label>
-            <input type="date" id="markSungDateInput" class="form-input" required />
+            <input type="date" max="9999-12-31" id="markSungDateInput" class="form-input" required />
           </div>
           <div class="form-field">
             <label for="markSungServiceInput">Service (optional)</label>
@@ -1485,7 +1569,7 @@
         </div>
         <div class="form-field">
           <label for="qbServiceDate">Date</label>
-          <input type="date" id="qbServiceDate" class="form-input" />
+          <input type="date" max="9999-12-31" id="qbServiceDate" class="form-input" />
         </div>
       </div>
 
@@ -1623,8 +1707,12 @@
 </div>
 
   <script src="vendor/soundfont-player.min.js"></script>
-  <script src="app.js?v=64"></script>
-  <script type="module" src="cloud-sync.js"></script>
+  <script src="library-store.js?v=75"></script>
+  <script src="library-merge.js?v=75"></script>
+  <script src="backup-size.js?v=75"></script>
+  <script src="cloud-plan.js?v=75"></script>
+  <script src="app.js?v=75"></script>
+  <script type="module" src="cloud-sync.js?v=75"></script>
   
   <script>
     // A new worker may control a running service. Never force a reload.
@@ -1644,5 +1732,6 @@
       document.getElementById("updateReload").onclick = () => location.reload();
     }
   </script>
+<!-- sl-body-end -->
 </body>
 </html>
